@@ -78,6 +78,11 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
+    @GetMapping("/asdasdsa")
+    public void helllo(){
+
+    }
+
 
 
 }
