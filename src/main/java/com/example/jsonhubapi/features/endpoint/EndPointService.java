@@ -1,0 +1,26 @@
+package com.example.jsonhubapi.features.endpoint;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+public interface EndPointService {
+    void insertData(UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException;
+
+    UUID getCurrentId(String usernameOfCurrentUser);
+
+    String deleteEndpointByOwner(String controllerName, UUID currentEndpoint);
+
+    Object getDataEndPoint(UUID endpoint) throws JsonProcessingException;
+
+
+    String UpdateEndPoint(UUID endpoint, String newData) throws JsonProcessingException;
+
+
+    Object getData(String route) throws JsonProcessingException;
+
+    void editURL(String path, String newPath);
+
+}

@@ -1,0 +1,83 @@
+package com.example.jsonhubapi.features.controller;
+
+import com.example.jsonhubapi.model.response.ResponseMessages;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+@SecurityRequirement(name = "bearerAuth")
+@CrossOrigin
+public class MyController {
+
+    private final ControllerService controllerService;
+
+    public MyController(ControllerService controllerService) {
+        this.controllerService = controllerService;
+    }
+
+    //Get Controller of Projects
+    @GetMapping("/controller/{projectId}")
+    @Operation(summary = "get-Controller-of-Project")
+    public ResponseEntity<ResponseMessages<List<String>>> getController(@PathVariable UUID projectId){
+        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.getAll(projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Create Controller of Projects
+    @PostMapping("/insert")
+    @Operation(summary = "Create-Controller")
+    public ResponseEntity<ResponseMessages<String>> createController(@RequestBody Controller controller,
+                                                                     @RequestParam UUID projectId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.insertController(controller,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Update Controller
+    @PutMapping("/update")
+    @Operation(summary = "Update-Controller")
+    public ResponseEntity<ResponseMessages<String>> updateController(@RequestParam String newControllerName, @RequestParam UUID controllerId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.updateController(newControllerName,controllerId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Delete Controller
+    @DeleteMapping("/delete/{controllerId}")
+    @Operation(summary = "Delete-Controller")
+    public ResponseEntity<ResponseMessages<String>> deleteController(@PathVariable UUID controllerId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.deleteController(controllerId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get Endpoint of Controller
+    @GetMapping("/list-endpoint/{controllerName}")
+    @Operation(summary = "endpoint-Controller")
+    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@PathVariable String controllerName, @RequestParam UUID projectId){
+        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.endpointController(controllerName,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+
+
+}

@@ -1,0 +1,96 @@
+package com.example.jsonhubapi.features.user;
+
+import com.example.jsonhubapi.model.response.ResponseUserInfo;
+import org.apache.ibatis.annotations.*;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+@Mapper
+public interface UserRepository {
+
+    @Select("""
+            select username from app_user where email = #{emailByUserID}
+            """)
+    String getUsernameByEmail(String emailByUserID);
+
+    @Select("""
+            SELECT full_name,username,email,profile_image,cover_image,created_at from app_user
+            """)
+    @Results(id = "infoMapping", value = {
+            @Result(property = "fullName", column = "full_name"),
+            @Result(property = "userName", column = "username"),
+            @Result(property = "userEmail", column = "email"),
+            @Result(property = "profileImages", column = "profile_image"),
+            @Result(property = "coverImages", column = "cover_image"),
+            @Result(property = "created_at", column = "created_at"),
+    })
+    List<ResponseUserInfo> getInfo();
+
+    @Select("""
+            SELECT full_name,username,email,profile_image,cover_image,created_at from app_user where email = #{email}
+            """)
+    @ResultMap("infoMapping")
+    ResponseUserInfo getCurrentUser(String email);
+
+    @Select("""
+            update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_at = #{updatedAt} where email = #{email}
+            """)
+    void updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage, LocalDateTime updatedAt, String email);
+
+    @Select("""
+            update app_user set username = #{username} where email = #{email}
+            """)
+    void updateUsername(String username, String email);
+
+    @Select("""
+            select username from app_user
+            """)
+    List<String> findUsername();
+
+    @Select("""
+            update temp_otp set otp_code = #{otp} , expired_date = #{updateDate} where user_id = #{id}
+            """)
+    void updateCode(int otp, UUID id, LocalDateTime updateDate);
+
+    @Select("""
+            Select user_id from app_user where email = #{usernameOfCurrentUser}
+            """)
+    UUID getUserId(String email);
+
+    @Select("""
+            update app_user set profile_image = #{profileImages}, cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateProfileAndCoverImage(String profileImages, String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
+
+    @Select("""
+            update app_user set full_name = #{fullName}, cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateFullNameAndCoverImage(String fullName, String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
+
+    @Select("""
+            update app_user set full_name = #{fullName}, profile_image = #{profileImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateFullNameAndProfileImage(String fullName, String profileImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
+    @Select("""
+            update app_user set cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateCoverImage(String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
+    @Select("""
+            update app_user set full_name = #{fullName}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateFullName(String fullName, LocalDateTime updatedAt, String usernameOfCurrentUser);
+    @Select("""
+            update app_user set profile_image = #{profileImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            """)
+    void updateProfileImages(String profileImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
+
+    @Select("""
+            SELECT username from app_user
+            """)
+    List<String> getListUsername();
+}

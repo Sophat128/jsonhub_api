@@ -1,0 +1,85 @@
+package com.example.jsonhubapi.features.user;
+
+import com.example.jsonhubapi.model.response.ResponseMessages;
+import com.example.jsonhubapi.model.response.ResponseUserInfo;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+@SecurityRequirement(name = "bearerAuth")
+@CrossOrigin
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    //get-all-user
+    @GetMapping("/all-user-info")
+    @Operation(summary = "get-all-user")
+    public ResponseEntity<List<ResponseUserInfo>> userInfo (){
+        List<ResponseUserInfo> info = userService.getInfo();
+        return ResponseEntity.ok().body(info);
+    }
+
+    //current-user
+    @GetMapping("/user-info")
+    @Operation(summary = "current-user-info")
+    public ResponseEntity<ResponseMessages<ResponseUserInfo>> currentUserInfo(){
+        ResponseMessages<ResponseUserInfo> currentUserInfo = new ResponseMessages<>();
+        currentUserInfo.setDate(LocalDateTime.now());
+        currentUserInfo.setStatus(true);
+        currentUserInfo.setPayload(userService.getCurrentUser());
+        return ResponseEntity.ok().body(currentUserInfo);
+    }
+
+    //update info
+    @PutMapping(value = "/info-update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @Operation(summary = "update-info")
+    public ResponseEntity<ResponseMessages<String>> updateInfo(@RequestParam(required = false) String fullName,
+                                                               @RequestParam(required = false) MultipartFile profileImage,
+                                                               @RequestParam(required = false) MultipartFile coverImage) throws IOException {
+        ResponseMessages<String> response = new ResponseMessages<>();
+        response.setPayload(userService.updateUserInfo(fullName,profileImage,coverImage));
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        return ResponseEntity.ok().body(response);
+    }
+
+    //update username
+    @PutMapping("/username")
+    @Operation(summary = "update-username")
+    public ResponseEntity<ResponseMessages<String>> updateUsername(@RequestParam String username){
+        ResponseMessages<String> response = new ResponseMessages<>();
+        response.setPayload(userService.updateUsername(username));
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        return ResponseEntity.ok().body(response);
+    }
+
+    //Get all username
+    @GetMapping("/list-username")
+    @Operation(summary = "get-all-username")
+    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
+        ResponseMessages<List<String>> response = new ResponseMessages<>();
+        response.setPayload(userService.listUsername());
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        return ResponseEntity.ok().body(response);
+    }
+
+
+}

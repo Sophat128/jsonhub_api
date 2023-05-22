@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+</head>
+<body>
+<div>
+    <div style="background-color: #7F91CB; text-align: center; width:570px; height: 100px; border-top-left-radius: 15px; border-top-right-radius: 15px" >
+        <p style=" font-family:'Romnea';font-size: 28px; font-weight: bold; padding-top: 30px; color: white; margin: 0;">Google Verification Code</p>
+    </div>
+    <div style="background-color: #E7EAF5;width:570px; height: fit-content; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; font-family: 'iSeth First' ">
+        <div style="margin-left: 10px;font-size: 15px; padding-top: 10px; margin-right: 10px">
+            Well received a request to access your Google account through
+            your email address : <p th:text="${name}" style="margin: 0; padding-top: 5px;">{{name}}</p>
+            <p style="margin: 0; font-size: 15px ; padding-top: 5px;"> Your Google verification code is : </p>
+        </div>
+        <h2 style="text-align: center; font-size: 27px; font-family: Romnea" th:text="${otp}">{{otp}}</h2>
+        <p style="margin-left: 10px; font-size: 15px">Thank you for registering on our website. To complete your registration, please enter the following One-Time Password
+            (OTP) in the registration form:</p>
+
+        <p style="margin-left: 10px; font-size: 15px">This OTP is valid for 10 minutes.</p>
+        <p style="margin-left: 10px; font-size: 15px">If you did not attempt to register on our website, please ignore this email.</p>
+        <br>
+        <p style="margin-left: 10px; font-size: 15px">Thanks,</p>
+        <p style="margin-left: 10px; font-size: 15px">The Website Team</p>
+    </div>
+</div>
+</body>
+</html>
