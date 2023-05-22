@@ -1,9 +1,6 @@
 package com.example.jsonhubapi.features.auth;
 
 import com.example.jsonhubapi.email.EmailService;
-import com.example.jsonhubapi.features.user.UserService;
-import com.example.jsonhubapi.jwt.AuthenticationRequest;
-import com.example.jsonhubapi.jwt.AuthenticationResponse;
 import com.example.jsonhubapi.jwt.JwtTokenUtils;
 import com.example.jsonhubapi.model.request.MyUserRequest;
 import com.example.jsonhubapi.model.response.MyUserDTO;
@@ -31,15 +28,12 @@ import java.util.UUID;
 @CrossOrigin
 public class AuthController {
 
-    private final UserService userService;
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtils jwtTokenUtils;
     private final EmailService emailService;
-    String myUsername;
 
-    public AuthController(UserService userService, AuthService authService, AuthenticationManager authenticationManager, JwtTokenUtils jwtTokenUtils, EmailService emailService) {
-        this.userService = userService;
+    public AuthController(AuthService authService, AuthenticationManager authenticationManager, JwtTokenUtils jwtTokenUtils, EmailService emailService) {
         this.authService = authService;
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtils = jwtTokenUtils;
@@ -50,7 +44,7 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "register")
     public ResponseEntity<ResponseMessages<Object>> register(@Valid @RequestBody MyUserRequest myUserRequest) throws MessagingException {
-        MyUserDTO myUserDTO = userService.insertUser(myUserRequest);
+        MyUserDTO myUserDTO = authService.insertUser(myUserRequest);
         //getVerifyCode
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
         responseMessagesObjects.setPayload(myUserDTO);
@@ -63,11 +57,11 @@ public class AuthController {
     @PostMapping("/verification")
     @Operation(summary = "Verify-Code OTP")
     public ResponseEntity<ResponseMessages<Object>> verifyOTP(@RequestParam String email,@RequestParam int otp) {
-        boolean isVerified = userService.checkVerify(email,otp);
+        boolean isVerified = authService.checkVerify(email,otp);
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
         if (isVerified) {
             responseMessagesObjects.setPayload("Verification Successfully");
-            userService.isVerified(email);
+            authService.isVerified(email);
             responseMessagesObjects.setStatus(true);
         } else {
             responseMessagesObjects.setPayload("Verification failed");
@@ -93,7 +87,7 @@ public class AuthController {
     @Operation(summary = "Input Email for Navigator to Reset Password")
     @PostMapping("/forget-password")
     public Boolean username(@RequestParam String email) throws MessagingException {
-        List<String> myEmailRepo = userService.getEmailRepo();
+        List<String> myEmailRepo = authService.getEmailRepo();
         for(String s : myEmailRepo) {
             if (email.equalsIgnoreCase(s)) {
                 emailService.resendCode(email);
@@ -106,9 +100,10 @@ public class AuthController {
     //Forget Password
     @PostMapping("/reset-password")
     @Operation(summary = "Reset-Password")
-    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String forgetPassword){
+    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String forgetPassword,
+                                                                   @RequestParam String myUsername){
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
-        userService.forgetPassword(myUsername,forgetPassword);
+        authService.forgetPassword(myUsername,forgetPassword);
         responseMessagesObjects.setPayload("Password Changed Successful");
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);
@@ -120,6 +115,9 @@ public class AuthController {
     @Operation(summary = "login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest) throws Exception {
 
+        System.out.println("Check 1: " +authenticationRequest.getEmail());
+        System.out.println("Check 2: " +authenticationRequest.getPassword());
+
         try {
             authenticate(authenticationRequest.getEmail(), authenticationRequest.getPassword());
         } catch (BadCredentialsException e) {
@@ -127,18 +125,18 @@ public class AuthController {
         }
 
         AuthenticationResponse authenticationResponse = new AuthenticationResponse();
-        final UserDetails userDetails = userService
-                .loadUserByUsername(authenticationRequest.getEmail());
+        final UserDetails userDetails = authService
+                    .loadUserByUsername(authenticationRequest.getEmail());
         final String token = jwtTokenUtils.generateToken(userDetails);
 
         String loginUsername = authenticationRequest.getEmail();
-        String equalsUsername = userService.getUserName(loginUsername);
+        String equalsUsername = authService.getUserName(loginUsername);
 
         if (loginUsername.equals(equalsUsername)) {
-            UUID userId = userService.getUserId(equalsUsername);
+            UUID userId = authService.getUserId(equalsUsername);
             authenticationResponse.setUserId(userId);
         }
-        authService.insertToken(token, userService.getUserId(equalsUsername));
+        authService.insertToken(token, authService.getUserId(equalsUsername));
         authenticationResponse.setToken(token);
         authenticationResponse.setEmail(authenticationRequest.getEmail());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();

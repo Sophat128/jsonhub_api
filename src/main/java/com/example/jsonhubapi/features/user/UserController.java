@@ -4,9 +4,13 @@ import com.example.jsonhubapi.model.response.ResponseMessages;
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -42,13 +46,14 @@ public class UserController {
     }
 
     //update info
-    @PutMapping("/info-update")
+    @PutMapping(value = "/info-update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
     @Operation(summary = "update-info")
     public ResponseEntity<ResponseMessages<String>> updateInfo(@RequestParam(required = false) String fullName,
-                                                               @RequestParam(required = false) String profileImages,
-                                                               @RequestParam(required = false) String coverImages){
+                                                               @RequestParam(required = false) MultipartFile profileImage,
+                                                               @RequestParam(required = false) MultipartFile coverImage) throws IOException {
         ResponseMessages<String> response = new ResponseMessages<>();
-        response.setPayload(userService.updateUserInfo(fullName,profileImages,coverImages));
+        response.setPayload(userService.updateUserInfo(fullName,profileImage,coverImage));
         response.setDate(LocalDateTime.now());
         response.setStatus(true);
         return ResponseEntity.ok().body(response);
@@ -60,6 +65,17 @@ public class UserController {
     public ResponseEntity<ResponseMessages<String>> updateUsername(@RequestParam String username){
         ResponseMessages<String> response = new ResponseMessages<>();
         response.setPayload(userService.updateUsername(username));
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        return ResponseEntity.ok().body(response);
+    }
+
+    //Get all username
+    @GetMapping("/list-username")
+    @Operation(summary = "get-all-username")
+    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
+        ResponseMessages<List<String>> response = new ResponseMessages<>();
+        response.setPayload(userService.listUsername());
         response.setDate(LocalDateTime.now());
         response.setStatus(true);
         return ResponseEntity.ok().body(response);

@@ -25,28 +25,28 @@ public interface ControllerRepository{
             @Result(property = "userId", column = "user_id"),
             @Result(property = "projectId", column = "project_id"),
     })
-    Controller insertController(@Param("c") Controller controller, UUID currentId, Integer projectId);
+    Controller insertController(@Param("c") Controller controller, UUID currentId, UUID projectId);
 
 
     @Select("""
             Update controller set controller_name = #{controllerName}, updated_date = #{updatedDate} where controller_id = #{controllerId}
             """)
-    void updateController(String controllerName, Integer controllerId, LocalDateTime updatedDate);
+    void updateController(String controllerName, UUID controllerId, LocalDateTime updatedDate);
 
     @Select("""
-            select user_id from app_user where user_email = #{usernameOfCurrentUser}
+            select user_id from app_user where email = #{usernameOfCurrentUser}
             """)
     UUID getCurrentId(String usernameOfCurrentUser);
 
     @Select("""
             delete from controller where user_id = #{currentId} AND controller_id = #{controllerId}
             """)
-    void deleteController(Integer controllerId, UUID currentId);
+    void deleteController(UUID controllerId, UUID currentId);
 
     @Select("""
-            Select controller_name from controller where user_id = #{currentId}
+            Select controller_name from controller where user_id = #{currentId} AND project_id =#{projectId}
             """)
-    List<String> getAll(UUID currentId);
+    List<String> getAll(UUID currentId, UUID projectId);
 
     @Select("""
             select project_name from project where controller_id = #{controllerId}
@@ -56,12 +56,12 @@ public interface ControllerRepository{
     @Select("""
             Select project_id from controller where controller_id = #{controllerId}
             """)
-    Integer getProjectId(Integer controllerId);
+    UUID getProjectId(UUID controllerId);
 
     @Select("""
-            Select user_id from project where project_id = #{projectId}
+            Select user_id from project_user where project_id = #{projectId} AND group_role = #{groupRole}
             """)
-    UUID getOwnerId(Integer projectId);
+    UUID getOwnerId(UUID projectId,String groupRole);
 
     @Select("""
             Select project_name from project where project_name = #{projectName}
@@ -69,23 +69,31 @@ public interface ControllerRepository{
     List<String> getAllProject(String projectName);
 
     @Select("""
-            Select controller_id from controller where controller_name = #{controllerName} AND user_id = #{currentId}
+            Select controller_id from controller where controller_name = #{controllerName} AND user_id = #{currentId} AND project_id = #{projectId}
             """)
-    Integer getControllerId(String controllerName, UUID currentId);
+    UUID getControllerId(String controllerName,UUID projectId, UUID currentId);
 
     @Select("""
-            select end_point from endpoint where controller_id = #{controllerId}
+            select endpoint_url from endpoint where controller_id = #{controllerId}
             """)
-    List<UUID> getEndpointURL(Integer controllerId);
+    List<UUID> getEndpointURL(UUID controllerId);
 
     @Select("""
             Select project_id from controller where controller_id = #{controllerId}
             """)
-    Integer getProjectIdByController(Integer controllerId);
+    UUID getProjectIdByController(UUID controllerId);
 
     @Select("""
-            Select group_roles from project_user where user_id = #{currentId} AND project_id = #{projectId}
+            Select group_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
             """)
-    String getRoles(UUID currentId, Integer projectId);
+    String getRole(UUID currentId, UUID projectId);
+    @Select("""
+            Select sub_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    String getSubRole(UUID currentId, UUID projectId);
 
+    @Select("""
+            Select controller_name from controller where project_id =#{projectId}
+            """)
+    List<String> getControllerName(UUID projectId);
 }

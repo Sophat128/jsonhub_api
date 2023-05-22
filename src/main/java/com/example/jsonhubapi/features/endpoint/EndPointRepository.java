@@ -14,28 +14,18 @@ import java.util.UUID;
 public interface EndPointRepository {
 
     @Select("""
-        insert into endpoint(end_point, end_point_data,created_date,updated_date,mock_identify, user_id , controller_id) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify}, #{currentId} , #{controllerId})
+        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify}, #{currentId}, #{controllerId},#{route})
         """)
-//    @Results(
-//            id = "endpointMapping", value = {
-//            @Result(column = "endpointID", property = "end_point_id"),
-//            @Result(column = "endpoint", property = "end_point"),
-//            @Result(column = "endpointData", property = "end_point_data", typeHandler = JsonNodeHandler.class),
-//            @Result(column = "mockIdentify", property = "mock_identify"),
-//            @Result(column = "userId", property = "user_id"),
-//            @Result(column = "projectId", property = "project_id")
-//    }
-//    )
-    void insertData(UUID endpointName, String data, String mockIdentify, UUID currentId, Integer controllerId, LocalDateTime createdDate, LocalDateTime updatedDate);
+    void insertData(UUID endpointName, String data,String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
 
     @Select("""
-            select end_point_data from endpoint where end_point = #{endpoint}
+            select response_body from endpoint where endpoint_url = #{endpoint}
             """)
     HashMap<String, Object> getDataEndPoint(UUID endpoint);
 
     @Select("""
-            select user_id from app_user where user_email = #{usernameOfCurrentUser}
+            select user_id from app_user where email = #{usernameOfCurrentUser}
             """)
     UUID getCurrentId(String usernameOfCurrentUser);
 
@@ -51,32 +41,17 @@ public interface EndPointRepository {
     String getControllerName(Integer controllerId);
 
     @Select("""
-            insert into customize_url (endpoint_data, username, controller_name, version,  data_json) values (#{endpointName}, #{currentUsername}, #{controllerName}, #{version}, #{jsonData})
-            """)
-    void insertUrl(UUID endpointName, String currentUsername, String controllerName,String version, String jsonData);
-
-    @Select("""
-            update customize_url set username = #{username} , controller_name = #{controllerName} where endpoint_data = #{endpointData}
-            """)
-    void editURL(UUID endpointData, String username, String controllerName);
-
-    @Select("""
-            select endpoint_data from customize_url where data_json = #{customize}
-            """)
-    UUID getDataCustom(String customize);
-
-    @Select("""
             Select controller_id from controller where controller_name = #{controllerName}
             """)
     Integer getControllerIdByControllerName(String controllerName);
 
     @Select("""
-            delete from endpoint where end_point = #{endpoint}
+            delete from endpoint where endpoint_url = #{endpoint}
             """)
     void deleteEndPoint(UUID endpoint);
 
     @Select("""
-            select end_point from endpoint where controller_id = #{findControllerId}
+            select endpoint_url from endpoint where controller_id = #{findControllerId}
             """)
     List<UUID> getEndPointByController(Integer findControllerId);
 
@@ -91,22 +66,12 @@ public interface EndPointRepository {
     String getSubRoles(UUID currentId, Integer findProjectId);
 
     @Select("""
-            select user_id from project where project_id = #{projectId}
-            """)
-    UUID getOwnerId(Integer projectId);
-
-    @Select("""
             select controller_name from controller
             """)
     List<String> getAllController();
 
     @Select("""
-            update customize_url set data_json = #{customize1} where endpoint_data = '0252a91b-9f5f-4341-8291-cad24fdbd662'
-            """)
-    void Update(String customize1);
-
-    @Select("""
-            update endpoint set end_point_data = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where end_point = #{endpoint_url}
+            update endpoint set request_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
             """)
     void updateEndpoint(UUID endpoint_url,String newData, LocalDateTime updatedDate);
 
@@ -119,4 +84,14 @@ public interface EndPointRepository {
             Select project_id from controller where controller_id = #{controllerId}
             """)
     Integer getProjectIdByControllerName(Integer controllerId);
+
+    @Select("""
+            Select response_body from endpoint where path = #{route}
+            """)
+    Object getData(String route);
+
+    @Select("""
+            Update endpoint set path = #{newPath} where path = #{path}
+            """)
+    void editURL(String path, String newPath);
 }

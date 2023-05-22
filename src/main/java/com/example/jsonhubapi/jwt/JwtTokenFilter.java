@@ -1,6 +1,6 @@
 package com.example.jsonhubapi.jwt;
 
-import com.example.jsonhubapi.features.user.UserServiceImpl;
+import com.example.jsonhubapi.features.auth.AuthServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,11 +18,11 @@ import java.io.IOException;
 @Component
 public class JwtTokenFilter extends OncePerRequestFilter {
 
-    private final UserServiceImpl myUserServiceImpl;
+    private final AuthServiceImpl authServiceImpl;
     private final JwtTokenUtils jwtTokenUtil;
 
-    public JwtTokenFilter(UserServiceImpl myUserServiceImpl, JwtTokenUtils jwtTokenUtil) {
-        this.myUserServiceImpl = myUserServiceImpl;
+    public JwtTokenFilter(AuthServiceImpl authServiceImpl, JwtTokenUtils jwtTokenUtil) {
+        this.authServiceImpl = authServiceImpl;
         this.jwtTokenUtil = jwtTokenUtil;
     }
 
@@ -49,8 +49,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
         // Once we get the token validate it.
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-
-            UserDetails userDetails = this.myUserServiceImpl.loadUserByUsername(username);
+            UserDetails userDetails = this.authServiceImpl.loadUserByUsername(username);
             if (jwtTokenUtil.validateToken(jwtToken, userDetails)) {
 
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(

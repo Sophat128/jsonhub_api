@@ -1,89 +1,38 @@
 package com.example.jsonhubapi.features.user;
 
-import com.example.jsonhubapi.model.request.MyUserRequest;
-import com.example.jsonhubapi.model.response.MyUserDTO;
+import com.example.jsonhubapi.config.FileStorageProperties;
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
-import com.example.jsonhubapi.email.EmailService;
-import jakarta.mail.MessagingException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
+    private final FileStorageProperties fileStorageProperties;
     private final UserRepository userRepository;
 
-    public UserServiceImpl(PasswordEncoder passwordEncoder, EmailService emailService, UserRepository userRepository) {
-        this.passwordEncoder = passwordEncoder;
-        this.emailService = emailService;
+    public UserServiceImpl(FileStorageProperties fileStorageProperties, UserRepository userRepository) {
+        this.fileStorageProperties = fileStorageProperties;
         this.userRepository = userRepository;
     }
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        MyUser myUser = userRepository.findUserByEmail(username);
-        if(myUser == null){
-            throw new UsernameNotFoundException("User Not Found");
-        }
-        return myUser;
-    }
-
-    public MyUserDTO insertUser(MyUserRequest myUserRequest) throws MessagingException {
-        //verify Code
-        int otpCode = emailService.verifyCode(myUserRequest);
-
-        MyUser existingUser = userRepository.findUserByEmail(myUserRequest.getEmail());
-        if (existingUser != null) {
-            throw new IllegalArgumentException("Email is already Exist");
-        }
-        MyUser existingUsername = userRepository.findUsernameByEmail(myUserRequest.getUsername());
-        if (existingUsername != null) {
-            throw new IllegalArgumentException("Username is already taken");
-        }
-        myUserRequest.setPassword(passwordEncoder.encode(myUserRequest.getPassword()));
-        //insert to app_user
-        MyUser myUser = userRepository.insertUser(myUserRequest);
-        //insert to user_role
-        userRepository.insertRole(myUser.getUserId());
-        //Send Otp to temp_otp table
-        LocalDateTime expiredDate = LocalDateTime.now().plusMinutes(2);
-        userRepository.sendOtp(otpCode, myUser.getUserId(),expiredDate);
-
-        MyUserDTO myUserDTO = new MyUserDTO();
-        myUserDTO.setUserId(myUser.getUserId());
-        myUserDTO.setUsername(myUser.getUsername());
-        myUserDTO.setEmail(myUser.getUserEmail());
-        myUserDTO.setUserRole(myUser.getUserRole());
-        return myUserDTO;
-    }
-
-    public UUID getUserId(String equalsUsername) {
-        return userRepository.getId(equalsUsername);
-    }
-
-    @Override
-    public void forgetPassword(String myUsername,String password) {
-        userRepository.forgetPassword(myUsername,passwordEncoder.encode(password));
-    }
-
-    @Override
-    public List<String> getEmailRepo() {
-
-        return userRepository.getEmailRepo();
-    }
-
-    @Override
-    public void isVerified(String email) {
-        userRepository.isVerify(email);
-    }
+//    @Override
+//    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+//
+//        MyUser myUser = userRepository.findUserByEmail(username);
+//        if(myUser == null){
+//            throw new UsernameNotFoundException("User Not Found");
+//        }
+//        return myUser;
+//    }
 
     @Override
     public List<ResponseUserInfo> getInfo() {
@@ -96,9 +45,70 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public String updateUserInfo(String fullName, String profileImages, String coverImages) {
+    public String updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage) throws IOException {
         LocalDateTime updated_at = LocalDateTime.now();
-        userRepository.updateUserInfo(fullName,profileImages,coverImages,updated_at,getUsernameOfCurrentUser());
+        String uploadPath = fileStorageProperties.getUploadPath();
+
+        // Create the target directory if it doesn't exist
+        Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
+        File directory = directoryPath.toFile();
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+
+        if(fullName != null){
+            if(profileImage != null){
+                String profileFile = profileImage.getOriginalFilename();
+                File dest = new File(directoryPath.toFile(), profileFile);
+                profileImage.transferTo(dest);
+
+                if(coverImage != null){
+                    userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
+                    return "Update Successfully";
+                }else{
+                    userRepository.updateFullNameAndProfileImage(fullName,profileFile,updated_at,getUsernameOfCurrentUser());
+                    return "Update FullName and Profile Successfully";
+                }
+            }else{
+                if(coverImage != null){
+                    String coverFile = coverImage.getOriginalFilename();
+                    File dest1 = new File(directoryPath.toFile(), coverFile);
+                    coverImage.transferTo(dest1);
+                    userRepository.updateFullNameAndCoverImage(fullName,coverFile,updated_at,getUsernameOfCurrentUser());
+                    return "Update FullName and Cover Successfully";
+                }else{
+                    userRepository.updateFullName(fullName,updated_at,getUsernameOfCurrentUser());
+                    return "Update Full Name Successfully";
+                }
+            }
+        }else{
+
+            if(profileImage != null){
+                String profileFile = profileImage.getOriginalFilename();
+                File dest = new File(directoryPath.toFile(), profileFile);
+                profileImage.transferTo(dest);
+
+                if(coverImage != null){
+                    String coverFile = coverImage.getOriginalFilename();
+                    File dest1 = new File(directoryPath.toFile(), coverFile);
+                    coverImage.transferTo(dest1);
+                    userRepository.updateProfileAndCoverImage(profileFile,coverFile,updated_at,getUsernameOfCurrentUser());
+                    return "Update Profile and Cover Successfully";
+                }else{
+                    userRepository.updateProfileImages(profileFile,updated_at,getUsernameOfCurrentUser());
+                    return "Update Profile Images Successfully";
+                }
+            }else{
+                if(coverImage != null){
+                    String coverFile = coverImage.getOriginalFilename();
+                    File dest1 = new File(directoryPath.toFile(), coverFile);
+                    coverImage.transferTo(dest1);
+                    userRepository.updateCoverImage(coverFile,updated_at,getUsernameOfCurrentUser());
+                    return "Update Cover Successfully";
+                }
+            }
+        }
+        userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
         return "Update Successfully";
     }
     @Override
@@ -114,16 +124,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean checkVerify(String email, int otp) {
-        LocalDateTime compareDate = LocalDateTime.now();
-        LocalDateTime expiredDate = userRepository.getExpireDate(otp);
-        boolean isVerify = expiredDate.isBefore(compareDate);
-        if(!isVerify){
-            userRepository.isVerify(email);
-            return true;
-        }else{
-            return false;
-        }
+    public List<String> listUsername() {
+        return userRepository.getListUsername();
     }
 
     String getUsernameOfCurrentUser() {
@@ -133,14 +135,6 @@ public class UserServiceImpl implements UserService {
         } else {
             return principal.toString();
         }
-    }
-
-    public String getUserName(String loginUsername) {
-        String username = userRepository.getUserName(loginUsername);
-        if(username == null){
-            throw new UsernameNotFoundException("User Not Found");
-        }
-        return username;
     }
 
 }

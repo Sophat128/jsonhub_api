@@ -13,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Controller {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    int controllerId;
+    UUID controllerId;
     String controllerName;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     LocalDateTime createdDate = LocalDateTime.now();
@@ -22,5 +22,5 @@ public class Controller {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID userId;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    Integer projectId;
+    UUID projectId;
 }

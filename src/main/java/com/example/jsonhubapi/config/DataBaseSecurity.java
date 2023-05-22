@@ -1,6 +1,6 @@
 package com.example.jsonhubapi.config;
 
-import com.example.jsonhubapi.features.user.UserServiceImpl;
+import com.example.jsonhubapi.features.auth.AuthServiceImpl;
 import com.example.jsonhubapi.jwt.JwtAuthEntryPoint;
 import com.example.jsonhubapi.jwt.JwtTokenFilter;
 import org.springframework.context.annotation.Bean;
@@ -17,13 +17,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 public class DataBaseSecurity{
 
-    private final UserServiceImpl myUserServiceImpl;
+    private final AuthServiceImpl authServiceImpl;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenFilter jwtTokenFilter;
     private final JwtAuthEntryPoint authEntryPoint;
 
-    public DataBaseSecurity(UserServiceImpl myUserServiceImpl, PasswordEncoder passwordEncoder, JwtTokenFilter jwtTokenFilter, JwtAuthEntryPoint authEntryPoint) {
-        this.myUserServiceImpl = myUserServiceImpl;
+    public DataBaseSecurity(AuthServiceImpl authServiceImpl, PasswordEncoder passwordEncoder, JwtTokenFilter jwtTokenFilter, JwtAuthEntryPoint authEntryPoint) {
+        this.authServiceImpl = authServiceImpl;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenFilter = jwtTokenFilter;
         this.authEntryPoint = authEntryPoint;
@@ -32,7 +32,7 @@ public class DataBaseSecurity{
     @Bean
     DaoAuthenticationProvider authenticationProvider(){
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(myUserServiceImpl);
+        provider.setUserDetailsService(authServiceImpl);
         provider.setPasswordEncoder(passwordEncoder);
         return provider;
     }

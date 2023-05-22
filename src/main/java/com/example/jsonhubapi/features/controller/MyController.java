@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
@@ -22,13 +23,13 @@ public class MyController {
     }
 
     //Get Controller of Projects
-    @GetMapping("/controller")
-    @Operation(summary = "get-Controller")
-    public ResponseEntity<ResponseMessages<List<String>>> getController(){
+    @GetMapping("/controller/{projectId}")
+    @Operation(summary = "get-Controller-of-Project")
+    public ResponseEntity<ResponseMessages<List<String>>> getController(@PathVariable UUID projectId){
         ResponseMessages<List<String>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(controllerService.getAll());
+        responses.setPayload(controllerService.getAll(projectId));
         return ResponseEntity.ok().body(responses);
     }
 
@@ -36,7 +37,7 @@ public class MyController {
     @PostMapping("/insert")
     @Operation(summary = "Create-Controller")
     public ResponseEntity<ResponseMessages<String>> createController(@RequestBody Controller controller,
-                                                                         @RequestParam Integer projectId){
+                                                                     @RequestParam UUID projectId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
@@ -47,18 +48,18 @@ public class MyController {
     //Update Controller
     @PutMapping("/update")
     @Operation(summary = "Update-Controller")
-    public ResponseEntity<ResponseMessages<String>> updateController(@RequestParam String controllerName, @RequestParam Integer controllerId){
+    public ResponseEntity<ResponseMessages<String>> updateController(@RequestParam String newControllerName, @RequestParam UUID controllerId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(controllerService.updateController(controllerName,controllerId));
+        responses.setPayload(controllerService.updateController(newControllerName,controllerId));
         return ResponseEntity.ok().body(responses);
     }
 
     //Delete Controller
     @DeleteMapping("/delete/{controllerId}")
     @Operation(summary = "Delete-Controller")
-    public ResponseEntity<ResponseMessages<String>> deleteController(@PathVariable Integer controllerId){
+    public ResponseEntity<ResponseMessages<String>> deleteController(@PathVariable UUID controllerId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
@@ -69,13 +70,19 @@ public class MyController {
     //Get Endpoint of Controller
     @GetMapping("/list-endpoint/{controllerName}")
     @Operation(summary = "endpoint-Controller")
-    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@PathVariable String controllerName){
+    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@PathVariable String controllerName, @RequestParam UUID projectId){
         ResponseMessages<List<String>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(controllerService.endpointController(controllerName));
+        responses.setPayload(controllerService.endpointController(controllerName,projectId));
         return ResponseEntity.ok().body(responses);
     }
+
+    @GetMapping("/asdasdsa")
+    public void helllo(){
+
+    }
+
 
 
 }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,7 +25,7 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
-    public void insertData(UUID endpointName, String data,String mockIdentify, UUID currentId, Integer controllerId) throws JsonProcessingException {
+    public void insertData(UUID endpointName, String data,String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
         String jsonString;
 
         try {
@@ -40,21 +42,15 @@ public class EndPointServiceImpl implements EndPointService {
         Object object = objectMapper.readValue(sanitizedData, Object.class);
 
         String myJson = objectMapper.writeValueAsString(object);
-        endPointRepository.insertData(endpointName, myJson, mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now());
+        endPointRepository.insertData(endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
     }
     @Override
     public Object getDataEndPoint(UUID endpoint) throws JsonProcessingException {
-        String endpointDataString = endPointRepository.getDataEndPoint(endpoint).get("end_point_data").toString();
+        String endpointDataString = endPointRepository.getDataEndPoint(endpoint).get("response_body").toString();
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
         JsonNode jsonNode = objectMapper.readTree(endpointDataString);
         return extractFields(jsonNode);
-
-    }
-
-    @Override
-    public void UpdateThis(String customize1) {
-        endPointRepository.Update(customize1);
     }
 
     @Override
@@ -82,59 +78,43 @@ public class EndPointServiceImpl implements EndPointService {
 
 
     @Override
+    public Object getData(String route) throws JsonProcessingException {
+
+        String data = endPointRepository.getData(route).toString();
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+        JsonNode jsonNode = objectMapper.readTree(data);
+        return extractFields(jsonNode);
+    }
+
+    @Override
+    public void editURL(String path, String newPath) {
+        endPointRepository.editURL(path,newPath);
+    }
+
+
+    @Override
     public UUID getCurrentId(String usernameOfCurrentUser) {
         return endPointRepository.getCurrentId(usernameOfCurrentUser);
     }
 
     @Override
-    public UUID getUserIdByEmail(String email) {
-        return endPointRepository.getUserIdByEmail(email);
-    }
-
-    @Override
-    public String getControllerName(Integer controllerId) {
-        return endPointRepository.getControllerName(controllerId);
-    }
-
-    @Override
-    public void insertUrl(UUID endpointName, String currentUsername, String controllerName,String version, String jsonData){
-        endPointRepository.insertUrl(endpointName, currentUsername, controllerName, version ,jsonData);
-    }
-
-    @Override
-    public void editURL(UUID endpointData,String username, String controllerName) {
-        endPointRepository.editURL(endpointData,username,controllerName);
-    }
-
-    @Override
-    public UUID getEndpointCustom(String customize){
-        return endPointRepository.getDataCustom(customize);
-    }
-
-
-    @Override
-    public String deleteEndpointByOwner(UUID currentId, String controllerName, UUID currentEndpoint) {
-
+    public String deleteEndpointByOwner(String controllerName, UUID currentEndpoint) {
 
         Integer controllerId = endPointRepository.getControllerId(controllerName);
-        Integer projectId = endPointRepository.getProjectIdByControllerName(controllerId);
 
-//        UUID OwnerProjectId = endPointRepository.getOwnerId(projectId);
+        Integer projectId = endPointRepository.getProjectIdByControllerName(controllerId);
 
         Integer findControllerId = endPointRepository.getControllerIdByControllerName(controllerName);
         List<UUID> endpoint = endPointRepository.getEndPointByController(findControllerId);
         List<String> AllController = endPointRepository.getAllController();
-        System.out.println("ALL " +AllController );
 
         for (String s : AllController) {
             if (s.equalsIgnoreCase(controllerName)) {
                 for (UUID uuid : endpoint) {
                     if (uuid.equals(currentEndpoint)) {
-                        String userRoles = endPointRepository.getUserRolesInGroup(currentId, projectId);
-                        System.out.println(currentId);
-                        System.out.println(projectId);
-                        System.out.println(userRoles);
-                        String subRoles = endPointRepository.getSubRoles(currentId, projectId);
+                        String userRoles = endPointRepository.getUserRolesInGroup(currentId(), projectId);
+                        String subRoles = endPointRepository.getSubRoles(currentId(), projectId);
                         if (userRoles.equalsIgnoreCase("OWNER")) {
                             endPointRepository.deleteEndPoint(currentEndpoint);
                             return "Delete Successfully";
@@ -198,5 +178,16 @@ public class EndPointServiceImpl implements EndPointService {
             }
         }
     }
+    UUID currentId()  {
+        return endPointRepository.getCurrentId(getUsernameOfCurrentUser());
+    }
 
+    String getUsernameOfCurrentUser() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (principal instanceof UserDetails) {
+            return ((UserDetails) principal).getUsername();
+        } else {
+            return principal.toString();
+        }
+    }
 }

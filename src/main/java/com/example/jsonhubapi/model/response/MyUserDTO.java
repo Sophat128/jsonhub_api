@@ -15,7 +15,7 @@ public class MyUserDTO{
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID userId;
     String Email;
-    String username;
+    String myUserName;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    String userRole = "USER";
+    String userRole;
 }

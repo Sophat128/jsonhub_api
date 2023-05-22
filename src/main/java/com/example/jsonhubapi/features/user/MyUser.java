@@ -17,35 +17,27 @@ import java.util.*;
 @Builder
 public class MyUser implements UserDetails{
 
-    List<String> roles = Arrays.asList("USER", "OWNER");
-
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID userId;
-    String username;
+    String myUserName;
     String userEmail;
     String userPassword;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    String userRole = roles.get(1);
+    List<String> userRole = new ArrayList<>();
     String profileImages;
     String coverImages;
-    LocalDateTime created_at = LocalDateTime.now();
-    LocalDateTime updated_at;
+    LocalDateTime createdAt = LocalDateTime.now();
+    LocalDateTime updatedAt;
 
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        for (String role : roles) {
+        for (String role : userRole) {
             authorities.add(new SimpleGrantedAuthority(role.toUpperCase()));
         }
         return authorities;
     }
-
-//    @Override
-//    public Collection<? extends GrantedAuthority> getAuthorities() {
-//        SimpleGrantedAuthority authority = new SimpleGrantedAuthority(this.userRole.toUpperCase());
-//        return Collections.singleton(authority);
-//    }
 
     @Override
     public String getPassword() {

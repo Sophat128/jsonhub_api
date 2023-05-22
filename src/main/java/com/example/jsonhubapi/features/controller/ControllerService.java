@@ -3,16 +3,17 @@ package com.example.jsonhubapi.features.controller;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public interface ControllerService {
-    String insertController(Controller controller, Integer projectId);
+    String insertController(Controller controller, UUID projectId);
 
-    String updateController(String controllerName, Integer controllerId);
+    String updateController(String controllerName, UUID controllerId);
 
-    String deleteController(Integer controllerId);
+    String deleteController(UUID controllerId);
 
-    List<String> getAll();
+    List<String> endpointController(String controllerName, UUID projectId);
 
-    List<String> endpointController(String controllerName);
+    List<String> getAll(UUID projectId);
 }

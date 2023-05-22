@@ -1,0 +1,320 @@
+package com.example.jsonhubapi.features.project;
+
+import com.example.jsonhubapi.model.response.ResponseProject;
+import org.apache.ibatis.annotations.*;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+@Mapper
+public interface ProjectRepository {
+
+    @Select("""
+            select user_id from app_user where email = #{usernameOfCurrentUser}
+            """)
+    UUID getCurrentId(String usernameOfCurrentUser);
+
+    @Select("""
+            insert into project(project_id,project_name,is_public,created_date, updated_date) values (#{projectId}, #{projectName}, #{isPublic},#{createdDate},#{updatedDate})
+            """)
+    @Results(id = "projectMapping", value = {
+            @Result(column = "project_id" , property = "projectId"),
+            @Result(column = "project_name" , property = "projectName"),
+            @Result(column = "is_public" , property = "isPublic"),
+            @Result(column = "created_date" , property = "createdDate"),
+            @Result(column = "updated_date" , property = "updatedDate"),
+            @Result(column = "authentication_method" , property = "authenticationMethod"),
+            @Result(column = "api_key" , property = "apiKey"),
+            @Result(column = "user_id" , property = "userId"),
+    })
+    void addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
+
+    @Select("""
+            insert into project_user (user_id, project_id, group_role, sub_role)
+            VALUES (#{userId},#{projectId},'USER','VIEW_ONLY')
+            """)
+    void addUserToProject(UUID userId, UUID projectId);
+
+    @Select("""
+            select email from app_user where user_id = #{userId}
+            """)
+    String getEmailByUserID(UUID userId);
+
+    @Select("""
+            select group_role from project_user where user_id = #{currentId} AND project_id = #{findProjectId}
+            """)
+    String getUserRolesInGroup(UUID currentId, UUID findProjectId);
+
+    @Select("""
+            select project_name from project where project_id = #{projectId}
+            """)
+    List<String> getProjectNameofCurrentUser(UUID projectId);
+
+    @Select("""
+            update project set api_key = #{newApiKey} where project_name = #{projectName} AND user_id = #{currentId}
+            """)
+    void updateApiKey(String projectName, UUID currentId,String newApiKey);
+
+    @Select("""
+            delete from project where project_name = #{projectName}
+            """)
+    void deleteProject(String projectName);
+
+        @Select("""
+                select project_name,api_key,created_date,is_public,updated_date from project where project_id = #{projectId}
+                """)
+        @Results(
+                id = "myProject", value = {
+                @Result(column = "project_name", property = "projectName"),
+                @Result(column = "created_date", property = "createdDate"),
+                @Result(column = "is_public", property = "isPublic"),
+                @Result(column = "updated_date", property = "updatedDate"),
+                @Result(column = "api_key", property = "apiKey")
+        }
+        )
+        List<ResponseProject> getAllProjectOfUser(UUID projectId) ;
+
+    @Select("""
+            select user_id from project_user where project_id = #{projectId} AND group_role = #{groupRole}
+            """)
+    List<UUID> getOwnerId(UUID projectId,String groupRole);
+
+    @Select("""
+            select project_name from project
+            """)
+    List<String> getAllProject();
+
+    @Select("""
+            select project_id from project_user Where group_role = 'OWNER'
+            """)
+    List<UUID> getAllProjectId();
+
+    @Select("""
+            select project_id from project where project_name = #{projectName}
+            """)
+    List<UUID> getProjectIdViaProjectName(String projectName);
+
+    @Select("""
+            SELECT project_name from project where is_public = true
+            """)
+    List<String> publicProjects();
+
+    @Select("""
+            SELECT project_name from project where user_id = #{currentId}
+            """)
+    List<String> privateProjects(UUID currentId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId} AND group_role = #{groupRole}
+            """)
+    List<UUID> getProjectId(UUID currentId, String groupRole);
+
+
+    @Select("""
+            Select user_id from project_user where project_id = #{id}
+            """)
+    List<UUID> getUserId(UUID id);
+
+    @Select("""
+            SELECT project_id FROM project_user\s
+            GROUP BY project_id\s
+            HAVING COUNT(DISTINCT user_id) >= 2;
+            """)
+    List<UUID> getGroupProjects();
+
+    @Select("""
+            SELECT project_id FROM project_user\s
+            GROUP BY project_id\s
+            HAVING COUNT(DISTINCT user_id) = 1;
+            """)
+    List<UUID> getPersonProjects();
+
+    @Select("""
+            SELECT project_name from project where project_id = #{num}
+            """)
+    List<String> getNameProjects(UUID num);
+
+
+    @Select("""
+            select api_key from project where project_name = #{projectName}
+            """)
+    String getApikey(String projectName);
+
+    @Select("""
+            select project_id from project where project_name = #{projectName}
+            """)
+    UUID getProjectIdToFavourite(String projectName);
+
+    @Select("""
+            insert into favorite(user_id,project_id) values (#{currentId},#{projectId})
+            """)
+    void isFavorite(UUID currentId, UUID projectId);
+
+    @Select("""
+            Select is_favorite from favorite where user_id = #{currentId} AND project_id =#{projectId}
+            """)
+    boolean checkFavorite(UUID currentId, UUID projectId);
+
+    @Select("""
+            delete from favorite where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    void removeFavorite(UUID currentId, UUID projectId);
+
+    @Select("""
+            Select project_id from favorite where project_id = #{projectId} AND user_id = #{currentId}
+            """)
+    UUID isExist(UUID projectId, UUID currentId);
+
+    @Select("""
+            update favorite set is_favorite = true where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    void setFavouriteBack(UUID currentId, UUID projectId);
+
+    @Select("""
+            Select project_name from project where project_id = #{projectId}
+            """)
+    String getProjectNameByProjectId(UUID projectId);
+
+
+    @Select("""
+            Select controller_name from controller where user_id = #{currentId} AND project_id = #{id}
+            """)
+    List<String> getAllController(UUID currentId, UUID id);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getAllProjectIdByCurrentId(UUID currentId);
+
+    @Select("""
+            insert into project(project_id,project_name,is_public,authentication_method,created_date, updated_date) values (#{projectId}, #{projectName}, #{isPublic},#{authenticationMethod},#{createdDate},#{updatedDate})
+            """)
+    void addProjectNameWithToken(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod,LocalDateTime createdDate, LocalDateTime updatedDate);
+    @Select("""
+            insert into project(project_id,project_name,is_public,authentication_method,api_key,created_date, updated_date) values (#{projectId},#{projectName}, #{isPublic},#{authenticationMethod},#{apiKey},#{createdDate},#{updatedDate})
+            """)
+    void addProjectNameWithApiKey(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod, String apiKey,LocalDateTime createdDate, LocalDateTime updatedDate);
+
+    @Select("""
+            update project set api_key = null, is_public = true, authentication_method = null where project_id = #{projectId}
+            """)
+    void updateProject(UUID projectId);
+    @Select("""
+            update project set api_key = null, is_public = false, authentication_method = #{authenticationMethod} where project_id = #{projectId}
+            """)
+    void updateProjectToPrivateWithToken(UUID projectId, String authenticationMethod);
+    @Select("""
+            update project set api_key = #{apiKey}, is_public = false, authentication_method = #{authenticationMethod} where project_id = #{projectId}
+            """)
+    void updateProjectToPrivateWithApiKey(UUID projectId, String authenticationMethod, String apiKey);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getOwnerIdOfProjectById(UUID projectId);
+
+    @Select("""
+            SELECT user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getMemberId(UUID projectId);
+
+    @Select("""
+            Select username from app_user where user_id = #{memberId}
+            """)
+    List<String> getMemberName(UUID memberId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getProjectIdById(UUID currentId);
+
+
+    @Select("""
+            Select project_id from project where project_name = #{projectName}
+            """)
+    List<UUID> getProjectIdByProjectName(String projectName);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId} AND group_role = #{owner}
+            """)
+    UUID getOwnerIdOfProject(UUID projectId, String owner);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId} AND group_role = #{owner}
+            """)
+    List<UUID> getProjectIdByOwner(UUID currentId, String owner);
+
+    @Select("""
+            Insert into project_user(user_id,project_id,group_role,sub_role) values(#{currentId},#{projectId},#{groupRole},#{subRole})
+            """)
+    void insertIntoProjectUser(UUID currentId, UUID projectId, String groupRole, String subRole);
+
+    @Select("""
+            SELECT controller_id from controller where project_id = #{id}
+            """)
+    List<UUID> getControllerFromProjectId(UUID id);
+
+    @Select("""
+            Select endpoint_url from endpoint where controller_id = #{id}
+            """)
+    List<UUID> getAllEndpointOfEachController(UUID id);
+
+    @Select("""
+            Select username from app_user where user_id = #{currentId}
+            """)
+    String getUserName(UUID currentId);
+
+    @Select("""
+            Select project_name from project where project_id =#{id} AND is_public = #{b}
+            """)
+    List<String> getPrivateProject(UUID id, boolean b);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{id} AND group_role = #{owner}
+            """)
+    List<UUID> getListOwnerIdOfProject(UUID id, String owner);
+
+    @Select("""
+            SELECT app_user.profile_image, app_user.username, project_user.group_role, project_user.sub_role
+            FROM app_user
+            INNER JOIN project_user ON app_user.user_id = project_user.user_id
+            WHERE app_user.user_id = #{id} AND project_user.project_id = #{projectId};
+            """)
+    @Results(id = "userMap", value = {
+            @Result(property = "username",column = "username"),
+            @Result(property = "imagePath",column = "profile_image"),
+            @Result(property = "groupRole",column = "group_role"),
+            @Result(property = "subRole",column = "sub_role"),
+    })
+    List<ResponseUser> getDataUser(UUID id, UUID projectId);
+
+    @Select("""
+            Select project_name,is_public,created_date,updated_date from project where project_id = #{uuid}
+            """)
+    @Results(id = "projectMap", value = {
+            @Result(property = "projectName",column = "project_name"),
+            @Result(property = "isPublic",column = "is_public"),
+            @Result(property = "createdDate",column = "created_date"),
+            @Result(property = "updatedDate",column = "updated_date"),
+    })
+    List<ProjectInfo> getProjectInfo(UUID uuid);
+
+    @Select("""
+            Select project_name,is_public,created_date,updated_date from project where project_id = #{uuid}
+            """)
+    @ResultMap("projectMap")
+    ProjectInfo getSpecificProjectInfo(UUID projectId);
+
+    @Select("""
+            SELECT project_id from favorite where user_id = #{currentId}
+            """)
+    List<UUID> getFavoriteProject(UUID currentId);
+
+    @Select("""
+            Update project_user set sub_role = #{subRole} where user_id =#{userId} AND project_id = #{projectId}
+            """)
+    void modifyUserRole(UUID userId, String subRole, UUID projectId);
+}

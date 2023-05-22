@@ -1,0 +1,229 @@
+package com.example.jsonhubapi.features.project;
+
+import com.example.jsonhubapi.email.EmailService;
+import com.example.jsonhubapi.model.response.ResponseMessages;
+import com.example.jsonhubapi.model.response.ResponseProject;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.mail.MessagingException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+@SecurityRequirement(name = "bearerAuth")
+@CrossOrigin
+public class ProjectController {
+
+    private final ProjectService projectService;
+    private final EmailService emailService;
+
+    public ProjectController(ProjectService projectService, EmailService emailService) {
+        this.projectService = projectService;
+        this.emailService = emailService;
+    }
+
+    //Create Project for Endpoint (-Roles-OWNER)
+    @PostMapping("/projects")
+    @Operation(summary = "Create-Project for Controller")
+    public ResponseEntity<ResponseMessages<String>> createProjects(@RequestParam String projectName,
+                                                                   @RequestParam(defaultValue = "true") Boolean isPublic,
+                                                                   @RequestParam(required = false) String authenticationMethod){
+        ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
+        responseProjectCreation.setDate(LocalDateTime.now());
+        responseProjectCreation.setStatus(true);
+        responseProjectCreation.setPayload(projectService.addProjectName(projectName,isPublic,authenticationMethod));
+        return ResponseEntity.ok().body(responseProjectCreation);
+    }
+
+    //Getting personal projects
+    @GetMapping("/personal-projects")
+    @Operation(summary = "GET-Personal-Projects")
+    public ResponseEntity<ResponseMessages<List<String>>> personalProjects(){
+        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getPersonalProjects());
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Getting personal projects
+    @GetMapping("/group-projects")
+    @Operation(summary = "GET-Group-Projects")
+    public ResponseEntity<ResponseMessages<List<String>>> groupProjects(){
+        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getGroupProjects());
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get all controller in each project
+    @GetMapping("/list-controller")
+    @Operation(summary = "get-all-controller-of-owner-project")
+    public ResponseEntity<ResponseMessages<List<String>>> allController(){
+        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getAllController());
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get Project-Name by Project-id
+    @GetMapping("/project-id/{projectName}")
+    @Operation(summary = "GET-PROJECT-ID")
+    public ResponseEntity<?> getProjectId(@PathVariable String projectName){
+        return ResponseEntity.ok().body(projectService.getProjectIdViaProName(projectName));
+    }
+
+    //Add Project to Favourite
+    @GetMapping("/favourite-projects")
+    @Operation(summary = "Favourite-Projects")
+    public ResponseEntity<ResponseMessages<String>> favourite(@RequestParam String projectName){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setStatus(true);
+        responses.setDate(LocalDateTime.now());
+        responses.setPayload(projectService.isFavorite(projectName));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Update Api-Key
+    @PutMapping("/apikey")
+    @Operation(summary = "Update Api-key")
+    public ResponseEntity<?> updateApiKey(@RequestParam String projectName,
+                                          @RequestParam String newApiKey){
+        projectService.updateApiKey(projectName, newApiKey);
+        return ResponseEntity.ok().body("Update Successfully");
+    }
+
+    //Check Api Key
+    @GetMapping("/check/{ApiKey}")
+    @Operation(summary = "Check Api-key")
+    public ResponseEntity<ResponseMessages<Boolean>> checkApiKey(@PathVariable String ApiKey, @RequestParam String projectName){
+        ResponseMessages<Boolean> responses = new ResponseMessages<>();
+        responses.setStatus(true);
+        responses.setDate(LocalDateTime.now());
+        responses.setPayload(projectService.isTrue(ApiKey,projectName));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get All Project of User
+    @GetMapping("/projects")
+    @Operation(summary = "getting all project of owner")
+    public ResponseEntity<ResponseMessages<List<ResponseProject>>> getAllProject(){
+        ResponseMessages<List<ResponseProject>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.getAllProjectOfUser());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get All Public Project of User
+    @GetMapping("/public/projects")
+    @Operation(summary = "getting all public projects")
+    public ResponseEntity<?> publicProject(){
+        return ResponseEntity.ok().body(projectService.publicProjects());
+    }
+
+    //Get All private Project of Owner
+    @GetMapping("/private/projects")
+    @Operation(summary = "can see if you are owner")
+    public ResponseEntity<?> privateProject(){
+        return ResponseEntity.ok().body(projectService.privateProjects());
+    }
+
+    //Change Privacy Project
+    @GetMapping("/privacy/{projectId}")
+    @Operation(summary = "project's privacy")
+    public ResponseEntity<ResponseMessages<String>> privacy(@PathVariable UUID projectId,
+                                                            @RequestParam(defaultValue = "true") Boolean isPublic,
+                                                            @RequestParam(required = false) String authenticationMethod){
+        ResponseMessages<String> response = new ResponseMessages<>();
+        response.setStatus(true);
+        response.setDate(LocalDateTime.now());
+        response.setPayload(projectService.changePrivacy(projectId,isPublic,authenticationMethod));
+        return ResponseEntity.ok().body(response);
+    }
+
+    //Delete Projects
+    @DeleteMapping("/projects")
+    @Operation(summary = "delete project (OWNER)")
+    public ResponseEntity<ResponseMessages<String>> deleteProjects(@RequestParam String projectName){
+        ResponseMessages<String> responseDelete = new ResponseMessages<>();
+        responseDelete.setDate(LocalDateTime.now());
+        responseDelete.setStatus(true);
+        responseDelete.setPayload(projectService.deleteProject(projectName));
+        return ResponseEntity.ok().body(responseDelete);
+    }
+
+    //Add New USER To Project (-Roles-USER)
+    @PostMapping("/invite/{userId}/{projectId}")
+    @Operation(summary = "Manually-Insert-User-To-Projects")
+    public ResponseEntity<ResponseMessages<String>> AddUserToProject(@PathVariable UUID userId, @PathVariable UUID projectId) throws MessagingException {
+        ResponseMessages<String> responseInsertUser = new ResponseMessages<>();
+        responseInsertUser.setDate(LocalDateTime.now());
+        responseInsertUser.setStatus(true);
+        responseInsertUser.setPayload(projectService.addUserToProject(userId, projectId));
+        emailService.sendMassages(projectService.getUserEmail(userId));
+        return ResponseEntity.ok().body(responseInsertUser);
+    }
+
+    //Add New USER via Link To Project (-Roles-USER)
+    @PostMapping("/link/{userId}/{projectId}")
+    @Operation(summary = "Link-Insert-User-To-Projects")
+    public ResponseEntity<ResponseMessages<String>> link(@PathVariable UUID userId, @PathVariable UUID projectId) throws MessagingException {
+        ResponseMessages<String> responseInsertUser = new ResponseMessages<>();
+        responseInsertUser.setDate(LocalDateTime.now());
+        responseInsertUser.setStatus(true);
+        responseInsertUser.setPayload(projectService.addUserToProject(userId, projectId));
+        return ResponseEntity.ok().body(responseInsertUser);
+    }
+
+    //Get all member in project
+    @GetMapping("/list-member")
+    @Operation(summary = "list-member-projects")
+    public ResponseEntity<ResponseMessages<ResponseDetailProject>> listMember(@RequestParam UUID projectId){
+        ResponseMessages<ResponseDetailProject> response = new ResponseMessages<>();
+        response.setStatus(true);
+        response.setDate(LocalDateTime.now());
+        response.setPayload(projectService.listMember(projectId));
+        return ResponseEntity.ok().body(response);
+    }
+
+    //Get Info Project
+    @GetMapping("/list-info-project/{projectName}")
+    @Operation(summary = "Info Projects")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getInfoProject(@PathVariable String projectName){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getInfoProject(projectName));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get Favorite Project
+    @GetMapping("/favorite-project")
+    @Operation(summary = "get favorite Projects")
+    public ResponseEntity<ResponseMessages<List<UUID>>> getFavoriteProject(){
+        ResponseMessages<List<UUID>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getFavoriteProject());
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get Favorite Project
+    @PutMapping("/update-user-role")
+    @Operation(summary = "owner modify user role")
+    public ResponseEntity<ResponseMessages<String>> changeUserRole(@RequestParam UUID userId, @RequestParam String subRole, @RequestParam UUID projectId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.modifyUserRole(userId,subRole,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+}
