@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 
 @ControllerAdvice
-public class HandleExceptionError extends ResponseEntityExceptionHandler {
+public class  HandleExceptionError extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {

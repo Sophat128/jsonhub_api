@@ -13,9 +13,9 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"email","password"})
+@JsonPropertyOrder({"fullName","email","password"})
 public class MyUserRequest{
-
+    String fullName;
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be a valid email address")
 //    @Pattern(regexp = "^(?!.*\\.\\.)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n", message = "Email Must Valid")

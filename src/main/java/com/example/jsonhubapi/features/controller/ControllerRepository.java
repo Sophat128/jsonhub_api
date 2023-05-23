@@ -49,11 +49,6 @@ public interface ControllerRepository{
     List<String> getAll(UUID currentId, UUID projectId);
 
     @Select("""
-            select project_name from project where controller_id = #{controllerId}
-            """)
-    List<String> getListProjectName(Integer controllerId);
-
-    @Select("""
             Select project_id from controller where controller_id = #{controllerId}
             """)
     UUID getProjectId(UUID controllerId);

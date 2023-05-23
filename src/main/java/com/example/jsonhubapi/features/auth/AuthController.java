@@ -115,9 +115,6 @@ public class AuthController {
     @Operation(summary = "login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest) throws Exception {
 
-        System.out.println("Check 1: " +authenticationRequest.getEmail());
-        System.out.println("Check 2: " +authenticationRequest.getPassword());
-
         try {
             authenticate(authenticationRequest.getEmail(), authenticationRequest.getPassword());
         } catch (BadCredentialsException e) {

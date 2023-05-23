@@ -179,13 +179,12 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getInfoProject(String projectName) {
+
         List<UUID> projectId = projectRepository.getProjectIdByProjectName(projectName);
-
         List<UUID> responseCountURL = new ArrayList<>();
+
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
-
         List<UUID> ResponseControllerId =  new ArrayList<>();
-
 
         for(UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
@@ -218,6 +217,8 @@ public class ProjectServiceImpl implements ProjectService {
             List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
             responseUserInfo.addAll(userInfo);
         });
+        ;
+
 
         Map<UUID, MergedObject> setAll = new HashMap<>();
         Map<UUID, MergedObject> responseAllInfo = new HashMap<>();
@@ -238,8 +239,8 @@ public class ProjectServiceImpl implements ProjectService {
             responseAllInfo.putAll(setAll);
         });
 
-        List<ResponseInfo> responses = new ArrayList<>();
 
+        List<ResponseInfo> responses = new ArrayList<>();
         IntStream.range(0, responseAllInfo.size()).forEach(i -> {
             ResponseInfo responseInfo = new ResponseInfo();
             responseInfo.setProjectId(projectId.get(i));
@@ -272,11 +273,15 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<String> getPersonalProjects() {
         List<UUID> projectIds = projectRepository.getProjectIdById(currentId());
+        List<UUID> userId = new ArrayList<>();
+
         List<String> name = new ArrayList<>();
         List<UUID> id;
+
         for (UUID projectId : projectIds) {
             List<UUID> projectUserIds = projectRepository.getUserId(projectId);
-            if(projectUserIds.size() == 1) {
+            userId.addAll(projectUserIds);
+            if(userId.size() == 1) {
                 id = projectRepository.getPersonProjects();
                 for (UUID num : id) {
                     List<String> draftName = projectRepository.getNameProjects(num);
@@ -313,7 +318,9 @@ public class ProjectServiceImpl implements ProjectService {
             projectRepository.insertIntoProjectUser(currentId(),projectId,"OWNER",null);
             return projectName + " Create Successfully";
         }else{
-            if(authenticationMethod.equalsIgnoreCase("token")){
+            if(authenticationMethod == null){
+                return "Please insert authentication method";
+            }else if(authenticationMethod.equalsIgnoreCase("token")){
                 projectRepository.addProjectNameWithToken(projectId,projectName, isPublic,authenticationMethod,LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,"OWNER",null);
                 return projectName + " Create Successfully";

@@ -62,6 +62,7 @@ public class AuthServiceImpl implements AuthService{
         authRepository.sendOtp(otpCode, myUser.getUserId(),expiredDate);
 
         MyUserDTO myUserDTO = new MyUserDTO();
+        myUserDTO.setFullName(myUser.getFullName());
         myUserDTO.setUserId(myUser.getUserId());
         myUserDTO.setMyUserName(myUser.getMyUserName());
         myUserDTO.setEmail(myUser.getUserEmail());
