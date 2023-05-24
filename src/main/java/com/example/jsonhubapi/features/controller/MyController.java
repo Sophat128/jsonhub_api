@@ -25,8 +25,8 @@ public class MyController {
     //Get Controller of Projects
     @GetMapping("/controller/{projectId}")
     @Operation(summary = "get-Controller-of-Project")
-    public ResponseEntity<ResponseMessages<List<String>>> getController(@PathVariable UUID projectId){
-        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+    public ResponseEntity<ResponseMessages<List<ResponseInfoController>>> getController(@PathVariable UUID projectId){
+        ResponseMessages<List<ResponseInfoController>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(controllerService.getAll(projectId));
@@ -68,9 +68,9 @@ public class MyController {
     }
 
     //Get Endpoint of Controller
-    @GetMapping("/list-endpoint/{controllerName}")
+    @GetMapping("/list-endpoint")
     @Operation(summary = "endpoint-Controller")
-    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@PathVariable String controllerName, @RequestParam UUID projectId){
+    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@RequestParam String controllerName, @RequestParam UUID projectId){
         ResponseMessages<List<String>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
@@ -78,10 +78,6 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
-    @GetMapping("/asdasdsa")
-    public void helllo(){
-
-    }
 
 
 

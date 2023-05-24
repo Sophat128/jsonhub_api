@@ -24,16 +24,17 @@ import java.time.LocalDateTime;
 public class FileController {
 
     private final FileService fileService;
-
     public FileController(FileService fileService) {
         this.fileService = fileService;
     }
-
     // Upload Profile Images
     @PostMapping(value = "/upload-profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload Profile Images")
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<?> uploadFile(@RequestParam MultipartFile file) throws IOException {
+        if (!isImageFile(file)) {
+            return ResponseEntity.badRequest().body("Only JPEG, PNG, and TIFF images are allowed.");
+        }
         String fileName = fileService.uploadProfileImage(file);
         return ResponseEntity.ok(new FileResponse<>(
                 "successfully uploads file",
@@ -48,6 +49,9 @@ public class FileController {
     @Operation(summary = "Upload Cover Images")
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<?> uploadCoverPages(@RequestParam MultipartFile file) throws IOException {
+        if (!isImageFile(file)) {
+            return ResponseEntity.badRequest().body("Only JPEG, PNG, and TIFF images are allowed.");
+        }
         String fileName = fileService.uploadCoverImage(file);
         return ResponseEntity.ok(new FileResponse<>(
                 "successfully uploads file",
@@ -86,5 +90,13 @@ public class FileController {
         responseDelete.setPayload(fileService.deleteCoverImages(fileName));
         return ResponseEntity.ok().body(responseDelete);
     }
-
+    private boolean isImageFile(MultipartFile file) {
+        String contentType = file.getContentType();
+        if (contentType != null) {
+            return contentType.equals("image/jpeg") ||
+                    contentType.equals("image/png") ||
+                    contentType.equals("image/tiff");
+        }
+        return false;
+    }
 }

@@ -17,6 +17,7 @@ import java.util.*;
 @Builder
 public class MyUser implements UserDetails{
 
+    String fullName;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID userId;
     String myUserName;

@@ -15,5 +15,5 @@ public class ResponseUserInfo{
     String userEmail;
     String profileImages;
     String coverImages;
-    LocalDateTime created_at;
+    LocalDateTime createdAt;
 }

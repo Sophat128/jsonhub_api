@@ -53,8 +53,6 @@ CREATE TRIGGER register_user_trigger
     FOR EACH ROW
 EXECUTE FUNCTION assign_user_role_trigger();
 
-
-
 -- Create temp_otp
 DROP TABLE IF EXISTS temp_otp CASCADE;
 CREATE TABLE IF NOT EXISTS temp_otp(
@@ -127,13 +125,6 @@ CREATE TABLE IF NOT EXISTS endpoint (
     path varchar(255),
     user_id uuid REFERENCES app_user ON DELETE CASCADE ON UPDATE CASCADE,
     controller_id uuid REFERENCES controller ON DELETE CASCADE ON UPDATE CASCADE
-);
-
--- Create the token_tb table
-DROP TABLE IF EXISTS token_tb;
-CREATE TABLE IF NOT EXISTS token_tb(
-    bearer_token text,
-    user_id uuid REFERENCES app_user ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- drop trigger if exists set_group_roles_trigger ON project CASCADE ;
