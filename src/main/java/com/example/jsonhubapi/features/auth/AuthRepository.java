@@ -98,13 +98,5 @@ public interface AuthRepository {
     LocalDateTime getExpireDate(int otp);
 
 
-    @Select("""
-            SELECT user_id from token_tb where user_id = #{userId}
-            """)
-    UUID getUserId(UUID userId);
 
-    @Select("""
-            DELETE from token_tb where user_id = #{findUserId}
-            """)
-    void removeUserId(UUID findUserId);
 }
