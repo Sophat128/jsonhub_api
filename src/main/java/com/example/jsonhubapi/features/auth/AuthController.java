@@ -23,9 +23,10 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/auth")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
+@CrossOrigin(origins = "*", allowedHeaders = "*")
+
 public class AuthController {
 
     private final AuthService authService;
@@ -136,7 +137,7 @@ public class AuthController {
             UUID userId = authService.getUserId(equalsUsername);
             authenticationResponse.setUserId(userId);
         }
-        authService.insertToken(token, authService.getUserId(equalsUsername));
+//        authService.insertToken(token, authService.getUserId(equalsUsername));
         authenticationResponse.setToken(token);
         authenticationResponse.setEmail(authenticationRequest.getEmail());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();

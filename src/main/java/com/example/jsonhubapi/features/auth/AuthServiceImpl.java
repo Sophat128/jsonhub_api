@@ -56,7 +56,7 @@ public class AuthServiceImpl implements AuthService{
         MyUser myUser = authRepository.insertUser(myUserRequest);
 
         //insert to user_role
-        String userRole =  authRepository.getUserRoleByUserId(myUser.getUserId());
+//        String userRole =  authRepository.getUserRoleByUserId(myUser.getUserId());
         //Send Otp to temp_otp table
         LocalDateTime expiredDate = LocalDateTime.now().plusMinutes(2);
         authRepository.sendOtp(otpCode, myUser.getUserId(),expiredDate);
@@ -65,7 +65,7 @@ public class AuthServiceImpl implements AuthService{
         myUserDTO.setUserId(myUser.getUserId());
         myUserDTO.setMyUserName(myUser.getMyUserName());
         myUserDTO.setEmail(myUser.getUserEmail());
-        myUserDTO.setUserRole(userRole);
+//        myUserDTO.setUserRole(userRole);
         return myUserDTO;
     }
 
@@ -107,16 +107,16 @@ public class AuthServiceImpl implements AuthService{
         authRepository.isVerify(email);
     }
 
-    @Override
-    public void insertToken(String token, UUID userId) {
-        UUID findUserId = authRepository.getUserId(userId);
-        if(findUserId == null){
-            authRepository.insertToken(token,userId);
-        }else{
-            authRepository.removeUserId(findUserId);
-            authRepository.insertToken(token,userId);
-        }
-    }
+//    @Override
+//    public void insertToken(String token, UUID userId) {
+//        UUID findUserId = authRepository.getUserId(userId);
+//        if(findUserId == null){
+//            authRepository.insertToken(token,userId);
+//        }else{
+//            authRepository.removeUserId(findUserId);
+//            authRepository.insertToken(token,userId);
+//        }
+//    }
 
     public String getUserName(String loginUsername) {
         String username = authRepository.getUserName(loginUsername);

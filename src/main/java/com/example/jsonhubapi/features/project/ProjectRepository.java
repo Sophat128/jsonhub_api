@@ -28,7 +28,6 @@ public interface ProjectRepository {
             @Result(column = "updated_date" , property = "updatedDate"),
             @Result(column = "authentication_method" , property = "authenticationMethod"),
             @Result(column = "api_key" , property = "apiKey"),
-            @Result(column = "user_id" , property = "userId"),
     })
     void addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
 

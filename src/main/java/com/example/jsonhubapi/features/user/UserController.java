@@ -14,10 +14,11 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+//@CrossOrigin(origins = "*", allowedHeaders = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
 public class UserController {
 
     private final UserService userService;

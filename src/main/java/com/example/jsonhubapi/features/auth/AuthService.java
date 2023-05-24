@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Service
 public interface AuthService extends UserDetailsService {
-    void insertToken(String token, UUID userId);
+//    void insertToken(String token, UUID userId);
     MyUserDTO insertUser(MyUserRequest myUserRequest) throws MessagingException;
 
     String getUserName(String loginUsername);
