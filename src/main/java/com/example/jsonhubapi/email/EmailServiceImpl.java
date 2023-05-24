@@ -53,7 +53,7 @@ public class EmailServiceImpl implements EmailService {
         messageHelper.setFrom(sender);
         messageHelper.setTo(myUserRequest.getEmail());
         System.out.println("Send TO: "+ myUserRequest.getEmail());
-        messageHelper.setSubject("Sakkkkk");
+        messageHelper.setSubject("Verification Code");
         messageHelper.setText(emailContent, html);
         emailSender.send(mimeMessage);
 
