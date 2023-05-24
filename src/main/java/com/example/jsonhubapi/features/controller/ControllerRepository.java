@@ -91,4 +91,14 @@ public interface ControllerRepository{
             Select controller_name from controller where project_id =#{projectId}
             """)
     List<String> getControllerName(UUID projectId);
+
+    @Select("""
+            Select controller_id from controller where controller_name = #{s} AND project_id = #{projectId} AND user_id = #{currentId}
+            """)
+    List<UUID> getControllerAllId(String s, UUID projectId, UUID currentId);
+
+    @Select("""
+            Select endpoint_id from endpoint where controller_id = #{uuid}
+            """)
+    List<UUID> countEndpointController(UUID uuid);
 }

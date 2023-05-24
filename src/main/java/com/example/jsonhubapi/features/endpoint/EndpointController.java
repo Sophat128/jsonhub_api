@@ -130,9 +130,6 @@ public class EndpointController {
     }
 
 
-
-
-
     //Edit Url
     @PutMapping("/endpoint")
     @Operation(summary = "modify-url-endpoint")

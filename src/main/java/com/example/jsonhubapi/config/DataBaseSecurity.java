@@ -49,13 +49,12 @@ public class DataBaseSecurity{
                 .csrf()
                 .disable()
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/auth/register").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
-                        .requestMatchers("/auth/**",
+                        .requestMatchers("api/login").permitAll()
+                        .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()
-                        .anyRequest().permitAll()
+                        .anyRequest().authenticated()
                 )
                 .exceptionHandling()
                 .authenticationEntryPoint(authEntryPoint)

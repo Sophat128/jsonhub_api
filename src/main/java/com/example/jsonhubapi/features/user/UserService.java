@@ -10,7 +10,7 @@ public interface UserService{
 
     List<ResponseUserInfo> getInfo();
 
-    ResponseUserInfo getCurrentUser();
+    ResponseInfoProfile getCurrentUser();
 
     String updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage) throws IOException;
 

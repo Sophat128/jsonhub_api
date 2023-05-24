@@ -27,15 +27,22 @@ public interface UserRepository {
             @Result(property = "userEmail", column = "email"),
             @Result(property = "profileImages", column = "profile_image"),
             @Result(property = "coverImages", column = "cover_image"),
-            @Result(property = "created_at", column = "created_at"),
+            @Result(property = "createdAt", column = "created_at"),
     })
     List<ResponseUserInfo> getInfo();
 
     @Select("""
             SELECT full_name,username,email,profile_image,cover_image,created_at from app_user where email = #{email}
             """)
-    @ResultMap("infoMapping")
-    ResponseUserInfo getCurrentUser(String email);
+    @Results(id = "infoProfile", value = {
+            @Result(property = "fullName", column = "full_name"),
+            @Result(property = "userName", column = "username"),
+            @Result(property = "userEmail", column = "email"),
+            @Result(property = "profileImages", column = "profile_image"),
+            @Result(property = "coverImages", column = "cover_image"),
+            @Result(property = "createdAt", column = "created_at"),
+    })
+    InfoProfile getCurrentUser(String email);
 
     @Select("""
             update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_at = #{updatedAt} where email = #{email}
@@ -93,4 +100,32 @@ public interface UserRepository {
             SELECT username from app_user
             """)
     List<String> getListUsername();
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getProjectIdById(UUID currentId);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getListUserId(UUID projectId);
+
+    @Select("""
+            SELECT project_id FROM project_user\s
+            GROUP BY project_id\s
+            HAVING COUNT(DISTINCT user_id) = 1;
+            """)
+    List<UUID> getPersonProjects();
+
+    @Select("""
+            SELECT project_id FROM project_user\s
+            GROUP BY project_id\s
+            HAVING COUNT(DISTINCT user_id) >= 2;
+            """)
+    List<UUID> getGroupProjects();
+    @Select("""
+            select user_id from app_user where email = #{usernameOfCurrentUser}
+            """)
+    UUID getCurrentId(String usernameOfCurrentUser);
 }

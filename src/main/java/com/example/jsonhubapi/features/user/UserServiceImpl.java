@@ -12,7 +12,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -24,24 +27,30 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
     }
 
-//    @Override
-//    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-//
-//        MyUser myUser = userRepository.findUserByEmail(username);
-//        if(myUser == null){
-//            throw new UsernameNotFoundException("User Not Found");
-//        }
-//        return myUser;
-//    }
-
     @Override
     public List<ResponseUserInfo> getInfo() {
         return userRepository.getInfo();
     }
 
+
     @Override
-    public ResponseUserInfo getCurrentUser() {
-        return userRepository.getCurrentUser(getUsernameOfCurrentUser());
+    public ResponseInfoProfile getCurrentUser() {
+        InfoProfile infoProfile;
+        infoProfile = userRepository.getCurrentUser(getUsernameOfCurrentUser());
+        ResponseInfoProfile response = new ResponseInfoProfile();
+
+        LocalDateTime now = infoProfile.getCreatedAt();
+        YearMonth yearMonth = YearMonth.from(now);
+
+        response.setUserEmail(infoProfile.getUserEmail());
+        response.setUserName(infoProfile.getUserName());
+        response.setFullName(infoProfile.getFullName());
+        response.setProfileImages(infoProfile.getProfileImages());
+        response.setCoverImages(infoProfile.getCoverImages());
+        response.setCreated_at(yearMonth);
+        response.setPersonalProject(getPersonalProjects());
+        response.setGroupProject(getGroupProjects());
+        return response;
     }
 
     @Override
@@ -123,11 +132,47 @@ public class UserServiceImpl implements UserService {
         return "Username Update Successfully";
     }
 
+
+    public Integer getPersonalProjects() {
+        List<UUID> projectIds = userRepository.getProjectIdById(currentId());
+
+        List<UUID> userId = new ArrayList<>();
+        List<UUID> id = new ArrayList<>();
+
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            userId.addAll(projectUserIds);
+            if(userId.size() == 1) {
+                id = userRepository.getPersonProjects();
+            }
+        }
+        return id.size();
+    }
+
+    public Integer getGroupProjects() {
+
+        List<UUID> projectIds = userRepository.getProjectIdById(currentId());
+        List<UUID> userId = new ArrayList<>();
+        List<UUID> id = new ArrayList<>();
+
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            userId.addAll(projectUserIds);
+            if (userId.size() >= 2) {
+                id = userRepository.getGroupProjects();
+            }
+        }
+        return id.size();
+    }
+
+
     @Override
     public List<String> listUsername() {
         return userRepository.getListUsername();
     }
-
+    UUID currentId()  {
+        return userRepository.getCurrentId(getUsernameOfCurrentUser());
+    }
     String getUsernameOfCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof UserDetails) {
