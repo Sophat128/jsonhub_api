@@ -24,7 +24,7 @@ public interface AuthRepository {
     String getUserRoleByUserId (UUID userId);
 
     @Select("""
-            insert into app_user (full_name,username,email,password,created_at, updated_at)
+            insert into app_user (full_name,username,email,password,created_date,updated_date)
             values (#{u.fullName},#{u.myUserName},#{u.email},#{u.password}, #{u.createdAt}, #{u.updatedAt})
             returning *
             """)
@@ -36,8 +36,8 @@ public interface AuthRepository {
             @Result(property = "userPassword", column = "password"),
             @Result(property = "profileImages", column = "profile_image"),
             @Result(property = "coverImages", column = "cover_image"),
-            @Result(property = "createdAt", column = "created_at"),
-            @Result(property = "updatedAt", column = "updated_at"),
+            @Result(property = "createdAt", column = "created_date"),
+            @Result(property = "updatedAt", column = "updated_date"),
     })
     MyUser insertUser(@Param("u") MyUserRequest myUserRequest);
 

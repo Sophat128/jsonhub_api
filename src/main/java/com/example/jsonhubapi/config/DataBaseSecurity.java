@@ -55,8 +55,13 @@ public class DataBaseSecurity{
                 .csrf()
                 .disable()
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("api/login").permitAll()
-                        .requestMatchers("/api/register",
+//
+                        .requestMatchers(
+                                "/api/forget-password",
+                                "/api/resend-code",
+                                "/api/verification",
+                                "/api/login",
+                                "/api/register",
                                 "/api/list-username",
                                 "/api/all-user-info",
                                 "api/all-info-project",

@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS app_user
     password  varchar(255)        NOT NULL,
     profile_image varchar(255),
     cover_image   varchar(255),
-    created_at     timestamp,
-    updated_at     timestamp,
+    created_date     timestamp,
+    updated_date     timestamp,
     is_verify   boolean DEFAULT false
 );
 
