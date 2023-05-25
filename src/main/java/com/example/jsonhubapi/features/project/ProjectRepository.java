@@ -103,11 +103,6 @@ public interface ProjectRepository {
     List<String> publicProjects();
 
     @Select("""
-            SELECT project_name from project where user_id = #{currentId}
-            """)
-    List<String> privateProjects(UUID currentId);
-
-    @Select("""
             Select project_id from project_user where user_id = #{currentId} AND group_role = #{groupRole}
             """)
     List<UUID> getProjectId(UUID currentId, String groupRole);
@@ -136,12 +131,6 @@ public interface ProjectRepository {
             SELECT project_name from project where project_id = #{num}
             """)
     List<String> getNameProjects(UUID num);
-
-
-    @Select("""
-            select api_key from project where project_name = #{projectName}
-            """)
-    String getApikey(String projectName);
 
     @Select("""
             select project_id from project where project_name = #{projectName}
@@ -293,7 +282,7 @@ public interface ProjectRepository {
         WHERE group_role = 'OWNER'
           AND project_id IN (SELECT project_id FROM project WHERE is_public = true)
         ORDER BY project_id ASC
-        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                                       
+        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
         """)
     List<UUID> getAllProjectIdForInfo(Boolean checkPublic,Integer pages, Integer size);
 }

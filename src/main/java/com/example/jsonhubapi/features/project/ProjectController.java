@@ -100,17 +100,6 @@ public class ProjectController {
         return ResponseEntity.ok().body("Update Successfully");
     }
 
-    //Check Api Key
-    @GetMapping("/check/{ApiKey}")
-    @Operation(summary = "Check Api-key")
-    public ResponseEntity<ResponseMessages<Boolean>> checkApiKey(@PathVariable String ApiKey, @RequestParam String projectName){
-        ResponseMessages<Boolean> responses = new ResponseMessages<>();
-        responses.setStatus(true);
-        responses.setDate(LocalDateTime.now());
-        responses.setPayload(projectService.isTrue(ApiKey,projectName));
-        return ResponseEntity.ok().body(responses);
-    }
-
     //Get All Project of User
     @GetMapping("/projects")
     @Operation(summary = "getting all project of owner")

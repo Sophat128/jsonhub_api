@@ -31,9 +31,6 @@ public interface ProjectService {
 
     List<String> getPersonalProjects();
     List<String> getGroupProjects();
-
-    Boolean isTrue(String apiKey,String projectName);
-
     String isFavorite(String projectName);
 
     List<String> getAllController();

@@ -100,15 +100,6 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Boolean isTrue(String apiKey, String projectName) {
-        String apiKeyRepo = projectRepository.getApikey(projectName);
-        if(apiKeyRepo == null){
-            return false;
-        }
-        return apiKeyRepo.equalsIgnoreCase(apiKey);
-    }
-
-    @Override
     public String isFavorite(String projectName) {
         List<String> allProject = controllerRepository.getAllProject(projectName);
         for (String name: allProject) {
