@@ -205,6 +205,20 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
+
+    //Get all Info project
+    @GetMapping("/all-info-project")
+    @Operation(summary = "All Info Projects")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(@RequestParam(defaultValue = "1") Integer pages,
+                                                                                  @RequestParam(defaultValue = "6") Integer size){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getAllInfoProject(pages,size));
+        return ResponseEntity.ok().body(responses);
+    }
+
+
     //Get Favorite Project
     @GetMapping("/favorite-project")
     @Operation(summary = "get favorite Projects")

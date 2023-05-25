@@ -25,7 +25,6 @@ public class MyUserRequest{
     @NotBlank(message = "Password is required")
     @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()\\-_=+{};:,<.>])(?!.*\\s).{8,}$", message = "Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.")
     String password;
-
     String myUserName;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     String profileImages;

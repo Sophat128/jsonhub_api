@@ -45,4 +45,6 @@ public interface ProjectService {
     List<UUID> getFavoriteProject();
 
     String modifyUserRole(UUID userId, String subRole,UUID projectId);
+
+    List<ResponseInfo> getAllInfoProject(Integer pages, Integer size);
 }

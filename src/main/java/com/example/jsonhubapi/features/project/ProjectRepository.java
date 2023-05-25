@@ -286,4 +286,14 @@ public interface ProjectRepository {
             Update project_user set sub_role = #{subRole} where user_id =#{userId} AND project_id = #{projectId}
             """)
     void modifyUserRole(UUID userId, String subRole, UUID projectId);
+
+    @Select("""
+        SELECT project_id
+        FROM project_user
+        WHERE group_role = 'OWNER'
+          AND project_id IN (SELECT project_id FROM project WHERE is_public = true)
+        ORDER BY project_id ASC
+        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                                       
+        """)
+    List<UUID> getAllProjectIdForInfo(Boolean checkPublic,Integer pages, Integer size);
 }
