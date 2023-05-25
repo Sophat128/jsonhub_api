@@ -56,7 +56,7 @@ public class AuthServiceImpl implements AuthService{
         //insert to app_user
         MyUser myUser = authRepository.insertUser(myUserRequest);
         //insert to user_role
-        String userRole =  authRepository.getUserRoleByUserId(myUser.getUserId());
+//        String userRole =  authRepository.getUserRoleByUserId(myUser.getUserId());
         //Send Otp to temp_otp table
         LocalDateTime expiredDate = LocalDateTime.now().plusMinutes(2);
         authRepository.sendOtp(otpCode, myUser.getUserId(),expiredDate);
@@ -66,7 +66,7 @@ public class AuthServiceImpl implements AuthService{
         myUserDTO.setUserId(myUser.getUserId());
         myUserDTO.setMyUserName(myUser.getMyUserName());
         myUserDTO.setEmail(myUser.getUserEmail());
-        myUserDTO.setUserRole(userRole);
+//        myUserDTO.setUserRole(userRole);
         return myUserDTO;
     }
 
