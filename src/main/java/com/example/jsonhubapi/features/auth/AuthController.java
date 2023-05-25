@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
 @CrossOrigin
 public class AuthController {
@@ -100,10 +100,10 @@ public class AuthController {
     //Forget Password
     @PostMapping("/reset-password")
     @Operation(summary = "Reset-Password")
-    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String forgetPassword,
+    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String newPassword,
                                                                    @RequestParam String myUsername){
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
-        authService.forgetPassword(myUsername,forgetPassword);
+        authService.forgetPassword(myUsername, newPassword);
         responseMessagesObjects.setPayload("Password Changed Successful");
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);

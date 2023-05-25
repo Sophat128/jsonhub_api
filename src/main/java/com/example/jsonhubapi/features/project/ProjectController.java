@@ -100,17 +100,6 @@ public class ProjectController {
         return ResponseEntity.ok().body("Update Successfully");
     }
 
-    //Check Api Key
-    @GetMapping("/check/{ApiKey}")
-    @Operation(summary = "Check Api-key")
-    public ResponseEntity<ResponseMessages<Boolean>> checkApiKey(@PathVariable String ApiKey, @RequestParam String projectName){
-        ResponseMessages<Boolean> responses = new ResponseMessages<>();
-        responses.setStatus(true);
-        responses.setDate(LocalDateTime.now());
-        responses.setPayload(projectService.isTrue(ApiKey,projectName));
-        return ResponseEntity.ok().body(responses);
-    }
-
     //Get All Project of User
     @GetMapping("/projects")
     @Operation(summary = "getting all project of owner")
@@ -204,6 +193,20 @@ public class ProjectController {
         responses.setPayload(projectService.getInfoProject(projectName));
         return ResponseEntity.ok().body(responses);
     }
+
+
+    //Get all Info project
+    @GetMapping("/all-info-project")
+    @Operation(summary = "All Info Projects")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(@RequestParam(defaultValue = "1") Integer pages,
+                                                                                  @RequestParam(defaultValue = "6") Integer size){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getAllInfoProject(pages,size));
+        return ResponseEntity.ok().body(responses);
+    }
+
 
     //Get Favorite Project
     @GetMapping("/favorite-project")

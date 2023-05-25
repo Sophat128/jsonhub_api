@@ -100,15 +100,6 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Boolean isTrue(String apiKey, String projectName) {
-        String apiKeyRepo = projectRepository.getApikey(projectName);
-        if(apiKeyRepo == null){
-            return false;
-        }
-        return apiKeyRepo.equalsIgnoreCase(apiKey);
-    }
-
-    @Override
     public String isFavorite(String projectName) {
         List<String> allProject = controllerRepository.getAllProject(projectName);
         for (String name: allProject) {
@@ -179,8 +170,8 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getInfoProject(String projectName) {
-
         List<UUID> projectId = projectRepository.getProjectIdByProjectName(projectName);
+
         List<UUID> responseCountURL = new ArrayList<>();
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
@@ -217,7 +208,6 @@ public class ProjectServiceImpl implements ProjectService {
             List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
             responseUserInfo.addAll(userInfo);
         });
-        ;
 
 
         Map<UUID, MergedObject> setAll = new HashMap<>();
@@ -238,7 +228,6 @@ public class ProjectServiceImpl implements ProjectService {
             setAll.put(projectId.get(i), mergedList.get(i));
             responseAllInfo.putAll(setAll);
         });
-
 
         List<ResponseInfo> responses = new ArrayList<>();
         IntStream.range(0, responseAllInfo.size()).forEach(i -> {
@@ -268,6 +257,92 @@ public class ProjectServiceImpl implements ProjectService {
             }
         }
         return "Only Owner project can Edit.";
+    }
+
+    @Override
+    public List<ResponseInfo> getAllInfoProject(Integer pages, Integer size) {
+
+        List<UUID> projectId = projectRepository.getAllProjectIdForInfo(false,pages,size);
+
+        List<UUID> responseCountURL = new ArrayList<>();
+
+        HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
+        List<UUID> ResponseControllerId =  new ArrayList<>();
+
+        for(UUID value : projectId) {
+            List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
+            ResponseControllerId.addAll(controllerId);
+
+            HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
+            if (ResponseControllerId.size() != 0) {
+                for (UUID uuid : ResponseControllerId) {
+                    List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
+                    responseCountURL.addAll(countEndpoint);
+                    returnCountEndpointURL.put(value, responseCountURL.size());
+                    responseCountEndpointURL.putAll(returnCountEndpointURL);
+                }
+            } else {
+                returnCountEndpointURL.put(value, 0);
+                responseCountEndpointURL.putAll(returnCountEndpointURL);
+            }
+        }
+
+        List<UUID> listUserId = new ArrayList<>();
+        List<ProjectInfo> projectInfos = new ArrayList<>();
+        List<ResponseUser> responseUserInfo = new ArrayList<>();
+
+        //get info project
+        IntStream.range(0, projectId.size()).forEach(i -> {
+            List<UUID> listUserIdOfProject = projectRepository.getListOwnerIdOfProject(projectId.get(i), "OWNER");
+            listUserId.addAll(listUserIdOfProject);
+            List<ProjectInfo> projectInfo = projectRepository.getProjectInfo(projectId.get(i));
+            projectInfos.addAll(projectInfo);
+            List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
+            responseUserInfo.addAll(userInfo);
+        });
+
+        Map<UUID, MergedObject> setAll = new HashMap<>();
+        Map<UUID, MergedObject> responseAllInfo = new HashMap<>();
+
+        List<MergedObject> mergedList = new ArrayList<>();
+
+        List<MergedObject> responseMergedList = new ArrayList<>();
+
+        List<ResponseProjectInfo> projectInfoList = new ArrayList<>();
+        List<ResponseProjectInfo> responseProjectInfoList = new ArrayList<>();
+
+        for (int i = 0; i < projectId.size(); i++) {
+            ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
+
+            responseProjectInfo.setUrlEndpoint(responseCountEndpointURL.get(projectId.get(i)));
+            responseProjectInfo.setProjectInfo(projectInfos.get(i));
+            projectInfoList.add(responseProjectInfo);
+            responseProjectInfoList.addAll(projectInfoList);
+
+        }
+        for (int i = 0; i < projectId.size(); i++) {
+            MergedObject mergedObject = new MergedObject();
+            System.out.println("i: "+ i + ": " + projectInfoList.get(i) );
+            mergedObject.setProjectInfo(projectInfoList.get(i));
+
+            mergedObject.setUserInfo(responseUserInfo.get(i));
+            mergedList.add(mergedObject);
+            responseMergedList.addAll(mergedList);
+        }
+        for (int i = 0; i < projectId.size(); i++) {
+            setAll.put(projectId.get(i), mergedList.get(i));
+            responseAllInfo.putAll(setAll);
+        }
+
+        List<ResponseInfo> responses = new ArrayList<>();
+        IntStream.range(0, projectId.size()).forEach(i -> {
+            ResponseInfo responseInfo = new ResponseInfo();
+            responseInfo.setProjectId(projectId.get(i));
+            responseInfo.setInfo(responseAllInfo.get(projectId.get(i)));
+            responses.add(responseInfo);
+        });
+
+        return responses;
     }
 
     @Override
