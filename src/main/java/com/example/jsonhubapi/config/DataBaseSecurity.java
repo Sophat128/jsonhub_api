@@ -12,10 +12,19 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+<<<<<<< HEAD
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+=======
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+import java.util.Arrays;
+import java.util.Collections;
+>>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -57,9 +66,8 @@ public class DataBaseSecurity{
                 .csrf()
                 .disable()
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/auth/register").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
-                        .requestMatchers("/auth/**",
+                        .requestMatchers("api/login").permitAll()
+                        .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()
@@ -72,7 +80,10 @@ public class DataBaseSecurity{
         return http.build();
     }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
     @Bean
     public CorsFilter corsFilter() {
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -108,6 +119,9 @@ public class DataBaseSecurity{
         source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
     }
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
 }

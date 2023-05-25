@@ -12,6 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 public class MyUserDTO{
+    String fullName;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID userId;
     String Email;

@@ -44,10 +44,10 @@ public class AuthController {
     //Register
     @PostMapping("/register")
     @Operation(summary = "register")
-    public ResponseEntity<ResponseMessages<Object>> register(@Valid @RequestBody MyUserRequest myUserRequest) throws MessagingException {
+    public ResponseEntity<ResponseMessages<MyUserDTO>> register(@Valid @RequestBody MyUserRequest myUserRequest) throws MessagingException {
         MyUserDTO myUserDTO = authService.insertUser(myUserRequest);
         //getVerifyCode
-        ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
+        ResponseMessages<MyUserDTO> responseMessagesObjects = new ResponseMessages<>();
         responseMessagesObjects.setPayload(myUserDTO);
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);
@@ -57,9 +57,9 @@ public class AuthController {
     //Code Verify
     @PostMapping("/verification")
     @Operation(summary = "Verify-Code OTP")
-    public ResponseEntity<ResponseMessages<Object>> verifyOTP(@RequestParam String email,@RequestParam int otp) {
+    public ResponseEntity<ResponseMessages<String>> verifyOTP(@RequestParam String email,@RequestParam int otp) {
         boolean isVerified = authService.checkVerify(email,otp);
-        ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
+        ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
         if (isVerified) {
             responseMessagesObjects.setPayload("Verification Successfully");
             authService.isVerified(email);
@@ -116,15 +116,11 @@ public class AuthController {
     @Operation(summary = "login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest) throws Exception {
 
-        System.out.println("Check 1: " +authenticationRequest.getEmail());
-        System.out.println("Check 2: " +authenticationRequest.getPassword());
-
         try {
             authenticate(authenticationRequest.getEmail(), authenticationRequest.getPassword());
         } catch (BadCredentialsException e) {
             throw new BadCredentialsException("Invalid email or password");
         }
-
         AuthenticationResponse authenticationResponse = new AuthenticationResponse();
         final UserDetails userDetails = authService
                     .loadUserByUsername(authenticationRequest.getEmail());
@@ -137,7 +133,10 @@ public class AuthController {
             UUID userId = authService.getUserId(equalsUsername);
             authenticationResponse.setUserId(userId);
         }
+<<<<<<< HEAD
 //        authService.insertToken(token, authService.getUserId(equalsUsername));
+=======
+>>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
         authenticationResponse.setToken(token);
         authenticationResponse.setEmail(authenticationRequest.getEmail());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();

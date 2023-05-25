@@ -38,8 +38,8 @@ public class UserController {
     //current-user
     @GetMapping("/user-info")
     @Operation(summary = "current-user-info")
-    public ResponseEntity<ResponseMessages<ResponseUserInfo>> currentUserInfo(){
-        ResponseMessages<ResponseUserInfo> currentUserInfo = new ResponseMessages<>();
+    public ResponseEntity<ResponseMessages<ResponseInfoProfile>> currentUserInfo(){
+        ResponseMessages<ResponseInfoProfile> currentUserInfo = new ResponseMessages<>();
         currentUserInfo.setDate(LocalDateTime.now());
         currentUserInfo.setStatus(true);
         currentUserInfo.setPayload(userService.getCurrentUser());

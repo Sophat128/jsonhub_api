@@ -49,11 +49,6 @@ public interface ControllerRepository{
     List<String> getAll(UUID currentId, UUID projectId);
 
     @Select("""
-            select project_name from project where controller_id = #{controllerId}
-            """)
-    List<String> getListProjectName(Integer controllerId);
-
-    @Select("""
             Select project_id from controller where controller_id = #{controllerId}
             """)
     UUID getProjectId(UUID controllerId);
@@ -96,4 +91,14 @@ public interface ControllerRepository{
             Select controller_name from controller where project_id =#{projectId}
             """)
     List<String> getControllerName(UUID projectId);
+
+    @Select("""
+            Select controller_id from controller where controller_name = #{s} AND project_id = #{projectId} AND user_id = #{currentId}
+            """)
+    List<UUID> getControllerAllId(String s, UUID projectId, UUID currentId);
+
+    @Select("""
+            Select endpoint_id from endpoint where controller_id = #{uuid}
+            """)
+    List<UUID> countEndpointController(UUID uuid);
 }

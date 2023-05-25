@@ -153,11 +153,6 @@ public interface ProjectRepository {
     void isFavorite(UUID currentId, UUID projectId);
 
     @Select("""
-            Select is_favorite from favorite where user_id = #{currentId} AND project_id =#{projectId}
-            """)
-    boolean checkFavorite(UUID currentId, UUID projectId);
-
-    @Select("""
             delete from favorite where user_id = #{currentId} AND project_id = #{projectId}
             """)
     void removeFavorite(UUID currentId, UUID projectId);
@@ -166,17 +161,6 @@ public interface ProjectRepository {
             Select project_id from favorite where project_id = #{projectId} AND user_id = #{currentId}
             """)
     UUID isExist(UUID projectId, UUID currentId);
-
-    @Select("""
-            update favorite set is_favorite = true where user_id = #{currentId} AND project_id = #{projectId}
-            """)
-    void setFavouriteBack(UUID currentId, UUID projectId);
-
-    @Select("""
-            Select project_name from project where project_id = #{projectId}
-            """)
-    String getProjectNameByProjectId(UUID projectId);
-
 
     @Select("""
             Select controller_name from controller where user_id = #{currentId} AND project_id = #{id}
@@ -211,19 +195,9 @@ public interface ProjectRepository {
     void updateProjectToPrivateWithApiKey(UUID projectId, String authenticationMethod, String apiKey);
 
     @Select("""
-            Select user_id from project_user where project_id = #{projectId}
-            """)
-    List<UUID> getOwnerIdOfProjectById(UUID projectId);
-
-    @Select("""
             SELECT user_id from project_user where project_id = #{projectId}
             """)
     List<UUID> getMemberId(UUID projectId);
-
-    @Select("""
-            Select username from app_user where user_id = #{memberId}
-            """)
-    List<String> getMemberName(UUID memberId);
 
     @Select("""
             Select project_id from project_user where user_id = #{currentId}
@@ -260,11 +234,6 @@ public interface ProjectRepository {
             Select endpoint_url from endpoint where controller_id = #{id}
             """)
     List<UUID> getAllEndpointOfEachController(UUID id);
-
-    @Select("""
-            Select username from app_user where user_id = #{currentId}
-            """)
-    String getUserName(UUID currentId);
 
     @Select("""
             Select project_name from project where project_id =#{id} AND is_public = #{b}

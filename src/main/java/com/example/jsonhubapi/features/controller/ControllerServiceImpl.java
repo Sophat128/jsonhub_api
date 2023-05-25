@@ -56,6 +56,7 @@ public class ControllerServiceImpl implements ControllerService{
             String roles = controllerRepository.getRole(currentId(),projectId);
             if(roles.equals(null)){
                 return "You're not member in this Groups";
+//                throw new NotFoundExceptionClass("You're not member in this Group.");
             }else if (roles.equals("EDITOR")){
                 controllerRepository.updateController(controllerName,controllerId,updateDate);
                 return "Successfully";
@@ -64,7 +65,6 @@ public class ControllerServiceImpl implements ControllerService{
             }
         }
     }
-
     @Override
     public String deleteController(UUID controllerId) {
         UUID projectId = controllerRepository.getProjectId(controllerId);
@@ -97,10 +97,56 @@ public class ControllerServiceImpl implements ControllerService{
         return null;
     }
 
-    @Override
-    public List<String> getAll(UUID projectId) {
-        return controllerRepository.getAll(currentId(),projectId);
-    }
+//    @Override
+//    public ResponseInfoController getAll(UUID projectId) {
+//
+//        ResponseInfoController responseInfoController = new ResponseInfoController();
+//
+//        List<String> controllerName = controllerRepository.getAll(currentId(),projectId);
+//
+//        List<UUID> responseControllerId = new ArrayList<>();
+//        for (String s : controllerName) {
+//            List<UUID> controllerId = controllerRepository.getControllerAllId(s, projectId, currentId());
+//            responseControllerId.addAll(controllerId);
+//        }
+//        List<UUID> responseCountEndpointController = new ArrayList<>();
+//
+//        for (int i = 0; i < controllerName.size(); i++) {
+//            responseInfoController.setControllerName(controllerName.get(i));
+//            for (int j = 0; j < responseControllerId.size() ; j++) {
+//                List<UUID> countEndpointController = controllerRepository.countEndpointController(responseControllerId.get(j));
+//                responseCountEndpointController.addAll(countEndpointController);
+//                responseInfoController.setCountEndpointController(responseCountEndpointController.size());
+//            }
+//        }
+//
+//        return responseInfoController;
+//    }
+        public List<ResponseInfoController> getAll(UUID projectId) {
+
+            List<ResponseInfoController> responseInfoControllers = new ArrayList<>();
+
+            List<String> controllerName = controllerRepository.getAll(currentId(), projectId);
+
+            for (String name : controllerName) {
+                ResponseInfoController responseInfoController = new ResponseInfoController();
+                List<UUID> controllerId = controllerRepository.getControllerAllId(name, projectId, currentId());
+                List<UUID> responseCountEndpointController = new ArrayList<>();
+
+                for (UUID id : controllerId) {
+                    List<UUID> countEndpointController = controllerRepository.countEndpointController(id);
+                    responseCountEndpointController.addAll(countEndpointController);
+                }
+
+                responseInfoController.setControllerName(name);
+                responseInfoController.setCountEndpointController(responseCountEndpointController.size());
+
+                responseInfoControllers.add(responseInfoController);
+            }
+
+            return responseInfoControllers;
+        }
+
 
     UUID currentId(){
         return controllerRepository.getCurrentId(getUsernameOfCurrentUser());

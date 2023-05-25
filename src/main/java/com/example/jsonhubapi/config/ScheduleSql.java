@@ -18,10 +18,6 @@ public class ScheduleSql {
         jdbcTemplate.execute("SELECT remove_unverified_user()");
     }
 
-//    @Scheduled(fixedDelay = 60) // run every 60
-//    public void removeIsNotFavourite() {
-//        jdbcTemplate.execute("SELECT remove_is_not_favourite()");
-//    }
 
 }
 
