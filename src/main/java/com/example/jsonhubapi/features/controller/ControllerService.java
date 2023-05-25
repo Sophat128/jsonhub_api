@@ -15,5 +15,5 @@ public interface ControllerService {
 
     List<String> endpointController(String controllerName, UUID projectId);
 
-    List<String> getAll(UUID projectId);
+    List<ResponseInfoController> getAll(UUID projectId);
 }

@@ -31,9 +31,6 @@ public interface ProjectService {
 
     List<String> getPersonalProjects();
     List<String> getGroupProjects();
-
-    Boolean isTrue(String apiKey,String projectName);
-
     String isFavorite(String projectName);
 
     List<String> getAllController();
@@ -45,4 +42,6 @@ public interface ProjectService {
     List<UUID> getFavoriteProject();
 
     String modifyUserRole(UUID userId, String subRole,UUID projectId);
+
+    List<ResponseInfo> getAllInfoProject(Integer pages, Integer size);
 }

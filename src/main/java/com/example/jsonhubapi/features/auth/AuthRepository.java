@@ -24,11 +24,12 @@ public interface AuthRepository {
     String getUserRoleByUserId (UUID userId);
 
     @Select("""
-            insert into app_user (username,email,password,created_at, updated_at)
-            values (#{u.myUserName},#{u.email},#{u.password}, #{u.createdAt}, #{u.updatedAt})
+            insert into app_user (full_name,username,email,password,created_at, updated_at)
+            values (#{u.fullName},#{u.myUserName},#{u.email},#{u.password}, #{u.createdAt}, #{u.updatedAt})
             returning *
             """)
     @Results(id = "userMapping", value = {
+            @Result(property = "fullName", column = "full_name"),
             @Result(property = "userId", column = "user_id"),
             @Result(property = "myUserName", column = "username"),
             @Result(property = "userEmail", column = "email"),
@@ -74,7 +75,7 @@ public interface AuthRepository {
 
     @Select("""
             SELECT * FROM app_user
-            WHERE email = #{username} \s
+            WHERE username = #{username} \s
             """)
     @ResultMap("userMapping")
     MyUser findUsernameByEmail(String username);
@@ -101,11 +102,6 @@ public interface AuthRepository {
             SELECT user_id from token_tb where user_id = #{userId}
             """)
     UUID getUserId(UUID userId);
-
-    @Select("""
-            insert into token_tb (bearer_token, user_id) values (#{token}, #{userId})
-            """)
-    void insertToken(String token, UUID userId);
 
     @Select("""
             DELETE from token_tb where user_id = #{findUserId}

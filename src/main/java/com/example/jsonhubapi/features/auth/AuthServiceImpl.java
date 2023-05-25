@@ -38,8 +38,7 @@ public class AuthServiceImpl implements AuthService{
     }
 
     public MyUserDTO insertUser(MyUserRequest myUserRequest) throws MessagingException {
-        //verify Code
-        int otpCode = emailService.verifyCode(myUserRequest);
+
 
         MyUser existingUser = authRepository.findUserByEmail(myUserRequest.getEmail());
         if (existingUser != null) {
@@ -47,14 +46,15 @@ public class AuthServiceImpl implements AuthService{
         }
 
 
-        MyUser existingUsername = authRepository.findUsernameByEmail(myUserRequest.getEmail());
+        MyUser existingUsername = authRepository.findUsernameByEmail(myUserRequest.getMyUserName());
         if (existingUsername != null) {
-            throw new IllegalArgumentException("Username is already taken");
+            throw new IllegalArgumentException(myUserRequest.getMyUserName()+" is already taken");
         }
+        //verify Code
+        int otpCode = emailService.verifyCode(myUserRequest);
         myUserRequest.setPassword(passwordEncoder.encode(myUserRequest.getPassword()));
         //insert to app_user
         MyUser myUser = authRepository.insertUser(myUserRequest);
-
         //insert to user_role
         String userRole =  authRepository.getUserRoleByUserId(myUser.getUserId());
         //Send Otp to temp_otp table
@@ -62,6 +62,7 @@ public class AuthServiceImpl implements AuthService{
         authRepository.sendOtp(otpCode, myUser.getUserId(),expiredDate);
 
         MyUserDTO myUserDTO = new MyUserDTO();
+        myUserDTO.setFullName(myUser.getFullName());
         myUserDTO.setUserId(myUser.getUserId());
         myUserDTO.setMyUserName(myUser.getMyUserName());
         myUserDTO.setEmail(myUser.getUserEmail());
@@ -80,7 +81,6 @@ public class AuthServiceImpl implements AuthService{
 
     @Override
     public boolean checkVerify(String email, int otp) {
-
         LocalDateTime compareDate = LocalDateTime.now();
         LocalDateTime expiredDate = authRepository.getExpireDate(otp);
         if(expiredDate!= null){
@@ -98,7 +98,6 @@ public class AuthServiceImpl implements AuthService{
 
     @Override
     public List<String> getEmailRepo() {
-
         return authRepository.getEmailRepo();
     }
 
@@ -107,16 +106,6 @@ public class AuthServiceImpl implements AuthService{
         authRepository.isVerify(email);
     }
 
-    @Override
-    public void insertToken(String token, UUID userId) {
-        UUID findUserId = authRepository.getUserId(userId);
-        if(findUserId == null){
-            authRepository.insertToken(token,userId);
-        }else{
-            authRepository.removeUserId(findUserId);
-            authRepository.insertToken(token,userId);
-        }
-    }
 
     public String getUserName(String loginUsername) {
         String username = authRepository.getUserName(loginUsername);
