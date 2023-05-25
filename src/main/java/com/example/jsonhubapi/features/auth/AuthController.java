@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
 @CrossOrigin
 public class AuthController {

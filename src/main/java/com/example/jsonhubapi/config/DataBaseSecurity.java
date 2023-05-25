@@ -55,11 +55,19 @@ public class DataBaseSecurity{
                 .csrf()
                 .disable()
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("api/login").permitAll()
-                        .requestMatchers("api/verification").permitAll()
-                        .requestMatchers("api/resend-code").permitAll()
-                        .requestMatchers("api/forget-password").permitAll()
-                        .requestMatchers("/api/register",
+//                        .requestMatchers("api/login").permitAll()
+//                        .requestMatchers("api/verification").permitAll()
+//                        .requestMatchers("api/resend-code").permitAll()
+//                        .requestMatchers("api/forget-password").permitAll()
+                        .requestMatchers(
+                                "/api/forget-password",
+                                "/api/resend-code",
+                                "/api/verification",
+                                "api/login",
+                                "api/register",
+                                "/api/list-username",
+                                "/api/all-user-info",
+                                "api/all-info-project",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()
