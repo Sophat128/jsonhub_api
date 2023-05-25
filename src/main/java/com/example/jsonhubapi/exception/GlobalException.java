@@ -55,5 +55,16 @@ public class GlobalException extends ResponseEntityExceptionHandler {
         return problemDetail;
     }
 
+    @ExceptionHandler(InternalServerErrorException.class)
+    ProblemDetail problemDetail(InternalServerErrorException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, exception.getMessage()
+        );
+        problemDetail.setTitle(exception.getMessage() + " Bad Request");
+        problemDetail.setType(URI.create("localhost:8080/error/bad-request"));
+        problemDetail.setProperty("timestamp", LocalDateTime.now());
+        return problemDetail;
+    }
+
 
 }

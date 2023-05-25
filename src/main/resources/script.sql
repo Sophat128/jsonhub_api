@@ -1,30 +1,29 @@
 -- For Generate UUID
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Create the user_tb table
 DROP TABLE IF EXISTS app_user CASCADE;
 CREATE TABLE IF NOT EXISTS app_user (
-    user_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
     full_name varchar(255),
     username varchar(255) UNIQUE NOT NULL,
     email varchar(255) UNIQUE NOT NULL,
     password varchar(255) NOT NULL,
     profile_image varchar(255),
     cover_image varchar(255),
-    created_at timestamp,
-    updated_at timestamp,
+    created_date timestamp,
+    updated_date timestamp,
     is_verify boolean DEFAULT false
 );
 
 -- Create the role table
 DROP TABLE IF EXISTS role CASCADE;
 CREATE TABLE IF NOT EXISTS role(
-    role_id uuid default gen_random_uuid() primary key ,
+    role_id uuid default uuid_generate_v4() primary key ,
     role_name varchar(10)
 );
 
 INSERT INTO role (role_name)
-VALUES ('ROLE_OWNER'),
+VALUES ('ROLE_ADMIN'),
        ('ROLE_USER');
 
 -- Create the user_role table
@@ -86,7 +85,7 @@ CREATE TABLE IF NOT EXISTS project (
 -- Create the controller table
 DROP TABLE IF EXISTS controller CASCADE;
 CREATE TABLE IF NOT EXISTS controller(
-    controller_id uuid default gen_random_uuid() primary key,
+    controller_id uuid default uuid_generate_v4() primary key,
     controller_name varchar(255),
     created_date timestamp,
     updated_date timestamp,
@@ -113,7 +112,7 @@ CREATE TABLE IF NOT EXISTS project_user (
 -- Create the endpoint_tb table
 DROP TABLE IF EXISTS endpoint;
 CREATE TABLE IF NOT EXISTS endpoint (
-    endpoint_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+    endpoint_id uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
     endpoint_url uuid NOT NULL,
     request_body json,
     response_body json,

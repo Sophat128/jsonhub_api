@@ -32,7 +32,7 @@ public class ProjectController {
     @Operation(summary = "Create-Project for Controller")
     public ResponseEntity<ResponseMessages<String>> createProjects(@RequestParam String projectName,
                                                                    @RequestParam(defaultValue = "true") Boolean isPublic,
-                                                                   @RequestParam(required = false) String authenticationMethod){
+                                                                   @RequestParam(required = false) AuthenticationMethod authenticationMethod){
         ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
         responseProjectCreation.setDate(LocalDateTime.now());
         responseProjectCreation.setStatus(true);
@@ -43,8 +43,8 @@ public class ProjectController {
     //Getting personal projects
     @GetMapping("/personal-projects")
     @Operation(summary = "GET-Personal-Projects")
-    public ResponseEntity<ResponseMessages<List<String>>> personalProjects(){
-        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> personalProjects(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(projectService.getPersonalProjects());
@@ -54,8 +54,8 @@ public class ProjectController {
     //Getting personal projects
     @GetMapping("/group-projects")
     @Operation(summary = "GET-Group-Projects")
-    public ResponseEntity<ResponseMessages<List<String>>> groupProjects(){
-        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> groupProjects(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(projectService.getGroupProjects());
@@ -81,13 +81,13 @@ public class ProjectController {
     }
 
     //Add Project to Favourite
-    @GetMapping("/favourite-projects")
+    @PostMapping("/favourite-projects")
     @Operation(summary = "Favourite-Projects")
-    public ResponseEntity<ResponseMessages<String>> favourite(@RequestParam String projectName){
+    public ResponseEntity<ResponseMessages<String>> favourite(@RequestParam UUID projectId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setStatus(true);
         responses.setDate(LocalDateTime.now());
-        responses.setPayload(projectService.isFavorite(projectName));
+        responses.setPayload(projectService.isFavorite(projectId));
         return ResponseEntity.ok().body(responses);
     }
 
@@ -96,8 +96,8 @@ public class ProjectController {
     @Operation(summary = "Update Api-key")
     public ResponseEntity<?> updateApiKey(@RequestParam String projectName,
                                           @RequestParam String newApiKey){
-        projectService.updateApiKey(projectName, newApiKey);
-        return ResponseEntity.ok().body("Update Successfully");
+        String message = projectService.updateApiKey(projectName, newApiKey);
+        return ResponseEntity.ok().body(message);
     }
 
     //Get All Project of User
@@ -126,15 +126,15 @@ public class ProjectController {
     }
 
     //Change Privacy Project
-    @GetMapping("/privacy/{projectId}")
+    @PutMapping("/privacy/{projectId}")
     @Operation(summary = "project's privacy")
     public ResponseEntity<ResponseMessages<String>> privacy(@PathVariable UUID projectId,
                                                             @RequestParam(defaultValue = "true") Boolean isPublic,
-                                                            @RequestParam(required = false) String authenticationMethod){
+                                                            @RequestParam(required = false) AuthenticationMethod authenticationMethod){
         ResponseMessages<String> response = new ResponseMessages<>();
         response.setStatus(true);
         response.setDate(LocalDateTime.now());
-        response.setPayload(projectService.changePrivacy(projectId,isPublic,authenticationMethod));
+        response.setPayload(projectService.changePrivacy(projectId,isPublic,authenticationMethod.name()));
         return ResponseEntity.ok().body(response);
     }
 
@@ -196,8 +196,20 @@ public class ProjectController {
 
 
     //Get all Info project
+    @GetMapping("/all-info-public-project")
+    @Operation(summary = "All Info Projects -> Public (USER VIEW)")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoPublicProject(@RequestParam(defaultValue = "1") Integer pages,
+                                                                                  @RequestParam(defaultValue = "6") Integer size){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(projectService.getAllInfoPublicProject(pages,size));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get all Info project
     @GetMapping("/all-info-project")
-    @Operation(summary = "All Info Projects")
+    @Operation(summary = "All Info Projects -> Owner Project")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(@RequestParam(defaultValue = "1") Integer pages,
                                                                                   @RequestParam(defaultValue = "6") Integer size){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
@@ -210,9 +222,9 @@ public class ProjectController {
 
     //Get Favorite Project
     @GetMapping("/favorite-project")
-    @Operation(summary = "get favorite Projects")
-    public ResponseEntity<ResponseMessages<List<UUID>>> getFavoriteProject(){
-        ResponseMessages<List<UUID>> responses = new ResponseMessages<>();
+    @Operation(summary = "get all favorite Projects")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getFavoriteProject(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(projectService.getFavoriteProject());
@@ -229,4 +241,11 @@ public class ProjectController {
         responses.setPayload(projectService.modifyUserRole(userId,subRole,projectId));
         return ResponseEntity.ok().body(responses);
     }
+
+    //Enum Authentication Method
+    public enum AuthenticationMethod{
+        TOKEN,
+        APIKEY
+    }
+
 }
