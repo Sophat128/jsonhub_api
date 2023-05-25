@@ -59,9 +59,9 @@ public interface ControllerRepository{
     UUID getOwnerId(UUID projectId,String groupRole);
 
     @Select("""
-            Select project_name from project where project_name = #{projectName}
+            Select project_name from project where project_id = #{projectId}
             """)
-    List<String> getAllProject(String projectName);
+    List<String> getAllProject(UUID projectId);
 
     @Select("""
             Select controller_id from controller where controller_name = #{controllerName} AND user_id = #{currentId} AND project_id = #{projectId}
@@ -101,4 +101,9 @@ public interface ControllerRepository{
             Select endpoint_id from endpoint where controller_id = #{uuid}
             """)
     List<UUID> countEndpointController(UUID uuid);
+
+    @Select("""
+            Select project_name from project where project_id = #{projectId}
+            """)
+    String getProjectName(UUID projectId);
 }

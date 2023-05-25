@@ -53,9 +53,14 @@ public interface ProjectRepository {
     List<String> getProjectNameofCurrentUser(UUID projectId);
 
     @Select("""
-            update project set api_key = #{newApiKey} where project_name = #{projectName} AND user_id = #{currentId}
+            UPDATE project
+            SET api_key = #{newApiKey}
+            FROM project_user
+            WHERE project.project_id = project_user.project_id
+              AND project.project_name = #{projectName}
+              AND project_user.user_id = #{currentId};
             """)
-    void updateApiKey(String projectName, UUID currentId,String newApiKey);
+    void updateApiKey(String projectName, UUID currentId, String newApiKey);
 
     @Select("""
             delete from project where project_name = #{projectName}
@@ -102,11 +107,6 @@ public interface ProjectRepository {
     List<String> publicProjects();
 
     @Select("""
-            SELECT project_name from project where user_id = #{currentId}
-            """)
-    List<String> privateProjects(UUID currentId);
-
-    @Select("""
             Select project_id from project_user where user_id = #{currentId} AND group_role = #{groupRole}
             """)
     List<UUID> getProjectId(UUID currentId, String groupRole);
@@ -135,12 +135,6 @@ public interface ProjectRepository {
             SELECT project_name from project where project_id = #{num}
             """)
     List<String> getNameProjects(UUID num);
-
-
-    @Select("""
-            select api_key from project where project_name = #{projectName}
-            """)
-    String getApikey(String projectName);
 
     @Select("""
             select project_id from project where project_name = #{projectName}
@@ -200,7 +194,7 @@ public interface ProjectRepository {
     List<UUID> getMemberId(UUID projectId);
 
     @Select("""
-            Select project_id from project_user where user_id = #{currentId}
+            Select project_id from project_user where user_id = #{currentId} AND group_role = 'OWNER'
             """)
     List<UUID> getProjectIdById(UUID currentId);
 
@@ -285,4 +279,40 @@ public interface ProjectRepository {
             Update project_user set sub_role = #{subRole} where user_id =#{userId} AND project_id = #{projectId}
             """)
     void modifyUserRole(UUID userId, String subRole, UUID projectId);
+
+    @Select("""
+        SELECT project_id
+        FROM project_user
+        WHERE group_role = 'OWNER'
+          AND project_id IN (SELECT project_id FROM project)
+        ORDER BY project_id ASC
+        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
+        """)
+    List<UUID> getAllProjectIdForInfo(Integer pages, Integer size);
+
+    @Select("""
+            SELECT project.is_public
+            FROM project
+            INNER JOIN project_user ON project.project_id = project_user.project_id
+            WHERE project_user.user_id = #{currentId}
+              AND project.project_name = #{projectName};
+            """)
+    Boolean checkPublic(UUID currentId, String projectName);
+    @Select("""
+            SELECT project.authentication_method
+            FROM project
+            INNER JOIN project_user ON project.project_id = project_user.project_id
+            WHERE project_user.user_id = #{currentId}
+              AND project.project_name = #{projectName};
+            """)
+    String authenticationMethod(UUID currentId, String projectName);
+    @Select("""
+        SELECT project_id
+        FROM project_user
+        WHERE group_role = 'OWNER'
+          AND project_id IN (SELECT project_id FROM project WHERE is_public = #{b})
+        ORDER BY project_id ASC
+        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
+        """)
+    List<UUID> getAllInfoProjectUserView(boolean b, Integer pages, Integer size);
 }

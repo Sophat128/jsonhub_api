@@ -23,10 +23,9 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin(origins = "*", allowedHeaders = "*")
-
+@CrossOrigin
 public class AuthController {
 
     private final AuthService authService;
@@ -101,10 +100,10 @@ public class AuthController {
     //Forget Password
     @PostMapping("/reset-password")
     @Operation(summary = "Reset-Password")
-    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String forgetPassword,
+    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String newPassword,
                                                                    @RequestParam String myUsername){
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
-        authService.forgetPassword(myUsername,forgetPassword);
+        authService.forgetPassword(myUsername, newPassword);
         responseMessagesObjects.setPayload("Password Changed Successful");
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);
@@ -133,10 +132,7 @@ public class AuthController {
             UUID userId = authService.getUserId(equalsUsername);
             authenticationResponse.setUserId(userId);
         }
-<<<<<<< HEAD
-//        authService.insertToken(token, authService.getUserId(equalsUsername));
-=======
->>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
+
         authenticationResponse.setToken(token);
         authenticationResponse.setEmail(authenticationRequest.getEmail());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();

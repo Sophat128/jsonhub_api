@@ -24,7 +24,7 @@ public interface AuthRepository {
     String getUserRoleByUserId (UUID userId);
 
     @Select("""
-            insert into app_user (full_name,username,email,password,created_at, updated_at)
+            insert into app_user (full_name,username,email,password,created_date,updated_date)
             values (#{u.fullName},#{u.myUserName},#{u.email},#{u.password}, #{u.createdAt}, #{u.updatedAt})
             returning *
             """)
@@ -36,8 +36,8 @@ public interface AuthRepository {
             @Result(property = "userPassword", column = "password"),
             @Result(property = "profileImages", column = "profile_image"),
             @Result(property = "coverImages", column = "cover_image"),
-            @Result(property = "createdAt", column = "created_at"),
-            @Result(property = "updatedAt", column = "updated_at"),
+            @Result(property = "createdAt", column = "created_date"),
+            @Result(property = "updatedAt", column = "updated_date"),
     })
     MyUser insertUser(@Param("u") MyUserRequest myUserRequest);
 
@@ -98,22 +98,4 @@ public interface AuthRepository {
     LocalDateTime getExpireDate(int otp);
 
 
-<<<<<<< HEAD
-//    @Select("""
-//            SELECT user_id from token_tb where user_id = #{userId}
-//            """)
-//    UUID getUserId(UUID userId);
-//
-//    @Select("""
-//            insert into token_tb (bearer_token, user_id) values (#{token}, #{userId})
-//            """)
-//    void insertToken(String token, UUID userId);
-//
-//    @Select("""
-//            DELETE from token_tb where user_id = #{findUserId}
-//            """)
-//    void removeUserId(UUID findUserId);
-=======
-
->>>>>>> d9825dd7d3b17ab22487c7af4e74aa8df87c1d14
 }

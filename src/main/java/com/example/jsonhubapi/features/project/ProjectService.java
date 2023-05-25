@@ -9,11 +9,10 @@ import java.util.UUID;
 
 @Service
 public interface ProjectService {
-    String addProjectName(String projectName,Boolean isPublic,String authenticationMethod);
 
     String addUserToProject(UUID userId, UUID projectId) throws MessagingException;
 
-    void updateApiKey(String projectName, String newApiKey);
+    String updateApiKey(String projectName, String newApiKey);
 
     String deleteProject(String projectName);
 
@@ -29,12 +28,9 @@ public interface ProjectService {
 
     String changePrivacy(UUID projectId, Boolean isPublic,String authenticationMethod);
 
-    List<String> getPersonalProjects();
-    List<String> getGroupProjects();
-
-    Boolean isTrue(String apiKey,String projectName);
-
-    String isFavorite(String projectName);
+    List<ResponseInfo> getPersonalProjects();
+    List<ResponseInfo> getGroupProjects();
+    String isFavorite(UUID projectId);
 
     List<String> getAllController();
 
@@ -42,7 +38,13 @@ public interface ProjectService {
 
     List<ResponseInfo> getInfoProject(String projectName);
 
-    List<UUID> getFavoriteProject();
+    List<ResponseInfo> getFavoriteProject();
 
     String modifyUserRole(UUID userId, String subRole,UUID projectId);
+
+    List<ResponseInfo> getAllInfoProject(Integer pages, Integer size);
+
+    String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
+
+    List<ResponseInfo> getAllInfoPublicProject(Integer pages, Integer size);
 }
