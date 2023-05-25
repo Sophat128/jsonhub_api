@@ -19,7 +19,7 @@ public interface UserRepository {
     String getUsernameByEmail(String emailByUserID);
 
     @Select("""
-            SELECT full_name,username,email,profile_image,cover_image,created_at from app_user
+            SELECT full_name,username,email,profile_image,cover_image, created_date from app_user
             """)
     @Results(id = "infoMapping", value = {
             @Result(property = "fullName", column = "full_name"),
@@ -27,12 +27,12 @@ public interface UserRepository {
             @Result(property = "userEmail", column = "email"),
             @Result(property = "profileImages", column = "profile_image"),
             @Result(property = "coverImages", column = "cover_image"),
-            @Result(property = "createdAt", column = "created_at"),
+            @Result(property = "createdAt", column = "created_date"),
     })
     List<ResponseUserInfo> getInfo();
 
     @Select("""
-            SELECT full_name,username,email,profile_image,cover_image,created_at from app_user where email = #{email}
+            SELECT full_name,username,email,profile_image,cover_image,created_date from app_user where email = #{email}
             """)
     @Results(id = "infoProfile", value = {
             @Result(property = "fullName", column = "full_name"),
@@ -40,12 +40,12 @@ public interface UserRepository {
             @Result(property = "userEmail", column = "email"),
             @Result(property = "profileImages", column = "profile_image"),
             @Result(property = "coverImages", column = "cover_image"),
-            @Result(property = "createdAt", column = "created_at"),
+            @Result(property = "createdAt", column = "created_date"),
     })
     InfoProfile getCurrentUser(String email);
 
     @Select("""
-            update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_at = #{updatedAt} where email = #{email}
+            update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_date = #{updatedAt} where email = #{email}
             """)
     void updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage, LocalDateTime updatedAt, String email);
 
@@ -70,29 +70,29 @@ public interface UserRepository {
     UUID getUserId(String email);
 
     @Select("""
-            update app_user set profile_image = #{profileImages}, cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set profile_image = #{profileImages}, cover_image = #{coverImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateProfileAndCoverImage(String profileImages, String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
 
     @Select("""
-            update app_user set full_name = #{fullName}, cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set full_name = #{fullName}, cover_image = #{coverImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateFullNameAndCoverImage(String fullName, String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
 
     @Select("""
-            update app_user set full_name = #{fullName}, profile_image = #{profileImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set full_name = #{fullName}, profile_image = #{profileImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateFullNameAndProfileImage(String fullName, String profileImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
     @Select("""
-            update app_user set cover_image = #{coverImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set cover_image = #{coverImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateCoverImage(String coverImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
     @Select("""
-            update app_user set full_name = #{fullName}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set full_name = #{fullName}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateFullName(String fullName, LocalDateTime updatedAt, String usernameOfCurrentUser);
     @Select("""
-            update app_user set profile_image = #{profileImages}, updated_at = #{updatedAt} where email = #{usernameOfCurrentUser}
+            update app_user set profile_image = #{profileImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
             """)
     void updateProfileImages(String profileImages, LocalDateTime updatedAt, String usernameOfCurrentUser);
 

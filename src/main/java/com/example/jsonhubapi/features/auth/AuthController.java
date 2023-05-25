@@ -132,6 +132,7 @@ public class AuthController {
             UUID userId = authService.getUserId(equalsUsername);
             authenticationResponse.setUserId(userId);
         }
+
         authenticationResponse.setToken(token);
         authenticationResponse.setEmail(authenticationRequest.getEmail());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();

@@ -7,9 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class FileResponse <T>{
+public class FileResponse{
     private String message;
     private Integer status;
-    private T payload;
 
 }

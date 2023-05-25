@@ -56,6 +56,9 @@ public class DataBaseSecurity{
                 .disable()
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("api/login").permitAll()
+                        .requestMatchers("api/verification").permitAll()
+                        .requestMatchers("api/resend-code").permitAll()
+                        .requestMatchers("api/forget-password").permitAll()
                         .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
