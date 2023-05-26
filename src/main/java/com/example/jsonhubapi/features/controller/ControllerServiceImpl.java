@@ -20,7 +20,6 @@ public class ControllerServiceImpl implements ControllerService{
 
     @Override
     public String insertController(Controller myController, UUID projectId) {
-
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
@@ -98,7 +97,7 @@ public class ControllerServiceImpl implements ControllerService{
     }
 
 //    @Override
-//    public ResponseInfoController getAll(UUID projectId) {
+//    public ResponseInfoController getAll(String projectName) {
 //
 //        ResponseInfoController responseInfoController = new ResponseInfoController();
 //
@@ -122,9 +121,11 @@ public class ControllerServiceImpl implements ControllerService{
 //
 //        return responseInfoController;
 //    }
-        public List<ResponseInfoController> getAll(UUID projectId) {
+        public List<ResponseInfoController> getAll(String projectName) {
 
             List<ResponseInfoController> responseInfoControllers = new ArrayList<>();
+
+            UUID projectId = controllerRepository.getProjectIdByName(projectName,currentId());
 
             List<String> controllerName = controllerRepository.getAll(currentId(), projectId);
 

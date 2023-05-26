@@ -51,7 +51,7 @@ public class AuthServiceImpl implements AuthService{
             throw new IllegalArgumentException(myUserRequest.getMyUserName()+" is already taken");
         }
         //verify Code
-        int otpCode = emailService.verifyCode(myUserRequest);
+        String otpCode = String.valueOf(emailService.verifyCode(myUserRequest));
         myUserRequest.setPassword(passwordEncoder.encode(myUserRequest.getPassword()));
         //insert to app_user
         MyUser myUser = authRepository.insertUser(myUserRequest);
@@ -75,12 +75,19 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public void forgetPassword(String myUsername,String password) {
-        authRepository.forgetPassword(myUsername,passwordEncoder.encode(password));
+    public String forgetPassword(String myUsername,String password) {
+        List<String> email = authRepository.getEmail();
+        for (int i = 0; i < email.size(); i++) {
+            if(email.get(i).equalsIgnoreCase(myUsername)){
+                authRepository.forgetPassword(myUsername,passwordEncoder.encode(password));
+                return "Password changed successfully.";
+            }
+        }
+        return myUsername+ " is not exist.";
     }
 
     @Override
-    public boolean checkVerify(String email, int otp) {
+    public boolean checkVerify(String email, String otp) {
         LocalDateTime compareDate = LocalDateTime.now();
         LocalDateTime expiredDate = authRepository.getExpireDate(otp);
         if(expiredDate!= null){

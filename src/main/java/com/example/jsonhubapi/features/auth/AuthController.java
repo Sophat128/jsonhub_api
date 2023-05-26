@@ -56,7 +56,7 @@ public class AuthController {
     //Code Verify
     @PostMapping("/verification")
     @Operation(summary = "Verify-Code OTP")
-    public ResponseEntity<ResponseMessages<String>> verifyOTP(@RequestParam String email,@RequestParam int otp) {
+    public ResponseEntity<ResponseMessages<String>> verifyOTP(@RequestParam String email,@RequestParam String otp) {
         boolean isVerified = authService.checkVerify(email,otp);
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
         if (isVerified) {
@@ -98,13 +98,20 @@ public class AuthController {
     }
 
     //Forget Password
-    @PostMapping("/reset-password")
+    @PostMapping("/reset-password/{email}")
     @Operation(summary = "Reset-Password")
-    public ResponseEntity<ResponseMessages<Object>> forgetPassword(@RequestParam String newPassword,
-                                                                   @RequestParam String myUsername){
-        ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
-        authService.forgetPassword(myUsername, newPassword);
-        responseMessagesObjects.setPayload("Password Changed Successful");
+    public ResponseEntity<ResponseMessages<String>> forgetPassword(@RequestParam String newPassword,
+                                                                   @PathVariable String email){
+        ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
+        // Validate password
+        if (!isValidPassword(newPassword)) {
+            responseMessagesObjects.setPayload("Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.");
+            responseMessagesObjects.setDate(LocalDateTime.now());
+            responseMessagesObjects.setStatus(false);
+            return ResponseEntity.badRequest().body(responseMessagesObjects);
+        }
+
+        responseMessagesObjects.setPayload(authService.forgetPassword(email, newPassword));
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);
         return ResponseEntity.ok().body(responseMessagesObjects);
@@ -150,6 +157,11 @@ public class AuthController {
         } catch (BadCredentialsException e) {
             throw new Exception("INVALID_CREDENTIALS", e);
         }
+    }
+
+    private boolean isValidPassword(String password) {
+        String passwordPattern = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()\\-_=+{};:,<.>])(?!.*\\s).{8,}$";
+        return password.matches(passwordPattern);
     }
 }
 

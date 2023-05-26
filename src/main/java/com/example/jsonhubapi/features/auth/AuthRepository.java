@@ -90,21 +90,15 @@ public interface AuthRepository {
     @Select("""
             insert into temp_otp(otp_code,expired_date,user_id) values (#{otpCode},#{expiredDate},#{userId})
             """)
-    void sendOtp(int otpCode, UUID userId, LocalDateTime expiredDate);
+    void sendOtp(String otpCode, UUID userId, LocalDateTime expiredDate);
 
     @Select("""
             Select expired_date from temp_otp where otp_code = #{otp}
             """)
-    LocalDateTime getExpireDate(int otp);
-
-
-    @Select("""
-            SELECT user_id from token_tb where user_id = #{userId}
-            """)
-    UUID getUserId(UUID userId);
+    LocalDateTime getExpireDate(String otp);
 
     @Select("""
-            DELETE from token_tb where user_id = #{findUserId}
+            Select email from app_user
             """)
-    void removeUserId(UUID findUserId);
+    List<String> getEmail();
 }

@@ -56,7 +56,7 @@ EXECUTE FUNCTION assign_user_role_trigger();
 DROP TABLE IF EXISTS temp_otp CASCADE;
 CREATE TABLE IF NOT EXISTS temp_otp(
     temp_id serial4 primary key,
-    otp_code int4,
+    otp_code varchar(15),
     expired_date timestamp,
     user_id uuid references app_user ON DELETE CASCADE ON UPDATE CASCADE
 );
@@ -223,17 +223,3 @@ WHERE is_verify = false;
 END;
 $$
 LANGUAGE plpgsql;
-
--- Create the remove_is_not_favourite
--- CREATE
---     OR REPLACE FUNCTION remove_is_not_favourite() RETURNS VOID AS
--- $$
--- BEGIN
---     PERFORM
---         pg_sleep(60);
---     DELETE
---     FROM favourite
---     WHERE is_favourite = false;
--- END;
--- $$
---     LANGUAGE plpgsql;

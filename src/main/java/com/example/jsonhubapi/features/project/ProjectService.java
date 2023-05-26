@@ -32,7 +32,7 @@ public interface ProjectService {
     List<ResponseInfo> getGroupProjects();
     String isFavorite(UUID projectId);
 
-    List<String> getAllController();
+    List<ResponseProjectAndControllerInfo> getAllController();
 
     ResponseDetailProject listMember(UUID projectId);
 

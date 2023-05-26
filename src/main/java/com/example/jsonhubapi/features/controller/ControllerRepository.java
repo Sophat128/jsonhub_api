@@ -88,7 +88,7 @@ public interface ControllerRepository{
     String getSubRole(UUID currentId, UUID projectId);
 
     @Select("""
-            Select controller_name from controller where project_id =#{projectId}
+            Select controller_name from controller where project_id = #{projectId}
             """)
     List<String> getControllerName(UUID projectId);
 
@@ -106,4 +106,13 @@ public interface ControllerRepository{
             Select project_name from project where project_id = #{projectId}
             """)
     String getProjectName(UUID projectId);
+
+    @Select("""
+            SELECT project.project_id
+            FROM project
+            INNER JOIN project_user ON project.project_id = project_user.project_id
+            WHERE project.project_name = #{projectName} AND project_user.user_id = #{currentId}
+            AND project_user.group_role = 'OWNER'
+            """)
+    UUID getProjectIdByName(String projectName, UUID currentId);
 }

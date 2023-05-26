@@ -52,6 +52,7 @@ public class DataBaseSecurity{
                         .requestMatchers("api/login").permitAll()
                         .requestMatchers("api/verification").permitAll()
                         .requestMatchers("api/resend-code").permitAll()
+                        .requestMatchers("api/reset-password/{email}").permitAll()
                         .requestMatchers("api/forget-password").permitAll()
                         .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
