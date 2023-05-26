@@ -49,11 +49,28 @@ public class UserController {
     @PutMapping(value = "/info-update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @Operation(summary = "update-info")
-    public ResponseEntity<ResponseMessages<String>> updateInfo(@RequestParam(required = false) String fullName,
-                                                               @RequestParam(required = false) MultipartFile profileImage,
-                                                               @RequestParam(required = false) MultipartFile coverImage) throws IOException {
+    public ResponseEntity<ResponseMessages<String>> updateInfo(
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) MultipartFile profileImage,
+            @RequestParam(required = false) MultipartFile coverImage) throws IOException {
+
         ResponseMessages<String> response = new ResponseMessages<>();
-        response.setPayload(userService.updateUserInfo(fullName,profileImage,coverImage));
+
+        if (profileImage != null && !isImageFile(profileImage)) {
+            response.setPayload("Only JPEG, PNG, and TIFF images are allowed.");
+            response.setDate(LocalDateTime.now());
+            response.setStatus(false);
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        if (coverImage != null && !isImageFile(coverImage)) {
+            response.setPayload("Only JPEG, PNG, and TIFF images are allowed.");
+            response.setDate(LocalDateTime.now());
+            response.setStatus(false);
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        response.setPayload(userService.updateUserInfo(fullName, profileImage, coverImage));
         response.setDate(LocalDateTime.now());
         response.setStatus(true);
         return ResponseEntity.ok().body(response);
@@ -81,5 +98,13 @@ public class UserController {
         return ResponseEntity.ok().body(response);
     }
 
-
+    private boolean isImageFile(MultipartFile file) {
+        String contentType = file.getContentType();
+        if (contentType != null) {
+            return contentType.equals("image/jpeg") ||
+                    contentType.equals("image/png") ||
+                    contentType.equals("image/tiff");
+        }
+        return false;
+    }
 }

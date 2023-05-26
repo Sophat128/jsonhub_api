@@ -680,12 +680,12 @@ public class ProjectServiceImpl implements ProjectService {
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId =  new ArrayList<>();
+        HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
 
         for(UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
             ResponseControllerId.addAll(controllerId);
 
-            HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
             if (ResponseControllerId.size() != 0) {
                 for (UUID uuid : ResponseControllerId) {
                     List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
@@ -725,7 +725,7 @@ public class ProjectServiceImpl implements ProjectService {
         for (int i = 0; i < projectId.size(); i++) {
             ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
 
-            responseProjectInfo.setUrlEndpoint(responseCountEndpointURL.get(projectId.get(i)));
+            responseProjectInfo.setUrlEndpoint(returnCountEndpointURL.get(projectId.get(i)));
             responseProjectInfo.setProjectInfo(projectInfos.get(i));
             projectInfoList.add(responseProjectInfo);
             responseProjectInfoList.addAll(projectInfoList);
