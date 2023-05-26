@@ -23,13 +23,13 @@ public class MyController {
     }
 
     //Get Controller of Projects
-    @GetMapping("/controller/{projectId}")
+    @GetMapping("/controller/{projectName}")
     @Operation(summary = "get-Controller-of-Project")
-    public ResponseEntity<ResponseMessages<List<ResponseInfoController>>> getController(@PathVariable UUID projectId){
+    public ResponseEntity<ResponseMessages<List<ResponseInfoController>>> getController(@PathVariable String projectName){
         ResponseMessages<List<ResponseInfoController>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(controllerService.getAll(projectId));
+        responses.setPayload(controllerService.getAll(projectName));
         return ResponseEntity.ok().body(responses);
     }
 

@@ -195,14 +195,51 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<String> getAllController() {
-        List<String> storeControllerName = new ArrayList<>();
+    public List<ResponseProjectAndControllerInfo> getAllController() {
+
+        HashMap<String,List<UUID>> responseControllerOfProject = new HashMap<>();
         List<UUID> allProjectOfCurrentUser = projectRepository.getAllProjectIdByCurrentId(currentId());
+
+        List<UUID> responseAllController = new ArrayList<>();
+
+        List<String> responseProjectName = new ArrayList<>();
+
         for (UUID id : allProjectOfCurrentUser) {
-            List<String> allController = projectRepository.getAllController(currentId(),id);
-            storeControllerName.addAll(allController);
+            List<UUID> allController = projectRepository.getAllController(currentId(), id);
+            responseAllController.addAll(allController);
+
+            List<String> projectName = projectRepository.getNameProjects(id);
+            responseProjectName.addAll(projectName);
+            responseControllerOfProject.put(String.valueOf(id), allController);
         }
-        return storeControllerName;
+
+        List<ResponseProjectAndControllerInfo> responseProjectAndControllerInfo = new ArrayList<>();
+        for (int i = 0; i < allProjectOfCurrentUser.size(); i++) {
+
+            ResponseProjectAndControllerInfo info = new ResponseProjectAndControllerInfo();
+            info.setProjectName(responseProjectName.get(i));
+            List<ResponseControllerInfo> responseAll = new ArrayList<>();
+
+            for (int j = 0; j < responseControllerOfProject.get(String.valueOf(allProjectOfCurrentUser.get(i))).size(); j++) {
+                List<String> controllerName = projectRepository.getControllerName(responseControllerOfProject.get(String.valueOf(allProjectOfCurrentUser.get(i))).get(j));
+
+                List<UUID> countUrl = projectRepository.getCountUrlOfEachController(responseControllerOfProject.get(String.valueOf(allProjectOfCurrentUser.get(i))).get(j));
+                for (String s : controllerName) {
+                    List<ResponseControllerInfo> response = new ArrayList<>();
+                    ResponseControllerInfo responseControllerInfo = new ResponseControllerInfo();
+                    responseControllerInfo.setControllerName(s);
+                    responseControllerInfo.setUrlEndpoint(countUrl.size());
+                    response.add(responseControllerInfo);
+                    responseAll.addAll(response);
+                }
+
+            }
+            info.setCountController(responseControllerOfProject.get(String.valueOf(allProjectOfCurrentUser.get(i))).size());
+            info.setControllerInfo(responseAll);
+            responseProjectAndControllerInfo.add(info);
+
+        }
+        return responseProjectAndControllerInfo;
     }
 
     @Override
@@ -643,12 +680,12 @@ public class ProjectServiceImpl implements ProjectService {
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId =  new ArrayList<>();
+        HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
 
         for(UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
             ResponseControllerId.addAll(controllerId);
 
-            HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
             if (ResponseControllerId.size() != 0) {
                 for (UUID uuid : ResponseControllerId) {
                     List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
@@ -688,7 +725,7 @@ public class ProjectServiceImpl implements ProjectService {
         for (int i = 0; i < projectId.size(); i++) {
             ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
 
-            responseProjectInfo.setUrlEndpoint(responseCountEndpointURL.get(projectId.get(i)));
+            responseProjectInfo.setUrlEndpoint(returnCountEndpointURL.get(projectId.get(i)));
             responseProjectInfo.setProjectInfo(projectInfos.get(i));
             projectInfoList.add(responseProjectInfo);
             responseProjectInfoList.addAll(projectInfoList);

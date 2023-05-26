@@ -157,12 +157,12 @@ public interface ProjectRepository {
     UUID isExist(UUID projectId, UUID currentId);
 
     @Select("""
-            Select controller_name from controller where user_id = #{currentId} AND project_id = #{id}
+            Select controller_id from controller where user_id = #{currentId} AND project_id = #{id}
             """)
-    List<String> getAllController(UUID currentId, UUID id);
+    List<UUID> getAllController(UUID currentId, UUID id);
 
     @Select("""
-            Select project_id from project_user where user_id = #{currentId}
+            Select project_id from project_user where user_id = #{currentId} AND group_role = 'OWNER'
             """)
     List<UUID> getAllProjectIdByCurrentId(UUID currentId);
 
@@ -315,4 +315,19 @@ public interface ProjectRepository {
         LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
         """)
     List<UUID> getAllInfoProjectUserView(boolean b, Integer pages, Integer size);
+
+    @Select("""
+            Select controller_name from controller where controller_id = #{uuid}
+            """)
+    List<String> getControllerName(UUID uuid);
+
+    @Select("""
+            Select endpoint_id from endpoint where controller_id = #{uuid}
+            """)
+    List<UUID> getCountUrlOfEachController(UUID uuid);
+
+    @Select("""
+            Select controller_name from controller where project_id = #{uuid}
+            """)
+    String getSpecificControllerName(UUID uuid);
 }

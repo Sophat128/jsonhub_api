@@ -65,8 +65,8 @@ public class ProjectController {
     //Get all controller in each project
     @GetMapping("/list-controller")
     @Operation(summary = "get-all-controller-of-owner-project")
-    public ResponseEntity<ResponseMessages<List<String>>> allController(){
-        ResponseMessages<List<String>> responses = new ResponseMessages<>();
+    public ResponseEntity<ResponseMessages<List<ResponseProjectAndControllerInfo>>> allController(){
+        ResponseMessages<List<ResponseProjectAndControllerInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(projectService.getAllController());

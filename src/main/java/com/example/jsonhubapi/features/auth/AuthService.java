@@ -17,12 +17,12 @@ public interface AuthService extends UserDetailsService {
 
     UUID getUserId(String equalsUsername);
 
-    void forgetPassword(String myUsername, String password);
+    String forgetPassword(String myUsername, String password);
 
     List<String> getEmailRepo();
 
     void isVerified(String email);
 
-    boolean checkVerify(String email,int otp);
+    boolean checkVerify(String email,String otp);
 
 }
