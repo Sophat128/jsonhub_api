@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.HashMap;
-import java.util.UUID;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -15,5 +14,7 @@ public class ResponseDetailProject {
     private Integer countEndPoint;
     private Integer countController;
     private Integer countMember;
-    private HashMap<UUID, ResponseUser> userData;
+//    private HashMap<UUID, ResponseUser> userData;
+    private List<ResponseUser> userData;
+
 }

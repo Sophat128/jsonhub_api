@@ -263,17 +263,17 @@ public class ProjectServiceImpl implements ProjectService {
             responseUserData.addAll(data);
         }
 
-        IntStream.range(0, responseUserData.size()).forEach(i -> {
-            HashMap<UUID, ResponseUser> userData = new HashMap<>();
-            userData.put(memberID.get(i), responseUserData.get(i));
-            getUserData.putAll(userData);
-        });
+//        IntStream.range(0, responseUserData.size()).forEach(i -> {
+//            HashMap<UUID, ResponseUser> userData = new HashMap<>();
+//            userData.put(memberID.get(i), responseUserData.get(i));
+//            getUserData.putAll(userData);
+//        });
 
         ResponseDetailProject responseDetailProject = new ResponseDetailProject();
         responseDetailProject.setCountMember(projectRepository.getMemberId(projectId).size());
         responseDetailProject.setProjectInfo(getInfoProject);
         responseDetailProject.setCountController(projectRepository.getControllerFromProjectId(projectId).size());
-        responseDetailProject.setUserData(getUserData);
+        responseDetailProject.setUserData(responseUserData);
         responseDetailProject.setCountEndPoint(getCountEndPoint.size());
 
         return responseDetailProject;
