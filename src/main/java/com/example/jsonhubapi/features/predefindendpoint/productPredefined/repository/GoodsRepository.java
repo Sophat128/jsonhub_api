@@ -12,12 +12,12 @@ import java.util.List;
 public interface GoodsRepository {
 
     @Select("""
-            select * from predefined_endpoint where
-            """)
+            select * from predefined_endpoint where predefined_name = 'Product';
+                        
+                        """)
     @Results(
             id = "jsonMapping", value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "goods", property = "data"),
+            @Result(column = "predefined_data", property = "data"),
     })
     List<JsonModel> getAllGoods();
 
