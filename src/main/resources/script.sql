@@ -44,7 +44,7 @@ DROP TABLE IF EXISTS temp_otp CASCADE;
 CREATE TABLE IF NOT EXISTS temp_otp
 (
     temp_id      uuid default uuid_generate_v4() primary key,
-    otp_code     int4,
+    otp_code     varchar(15),
     expired_date timestamp,
     user_id      uuid references app_user
 );
