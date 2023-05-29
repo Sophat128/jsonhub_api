@@ -1,5 +1,6 @@
 package com.example.jsonhubapi.features.endpoint;
 
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +26,7 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
-    public void insertData(UUID endpointName, String data,String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
+    public void insertData(EndpointController.HttpMethod httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
         String jsonString;
 
         try {
@@ -42,7 +43,14 @@ public class EndPointServiceImpl implements EndPointService {
         Object object = objectMapper.readValue(sanitizedData, Object.class);
 
         String myJson = objectMapper.writeValueAsString(object);
-        endPointRepository.insertData(endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
+
+        List<String> checkPath = endPointRepository.getPath(controllerId);
+        for (int i = 0; i < checkPath.size(); i++) {
+            if (checkPath.get(i).equalsIgnoreCase(route)){
+                throw new IllegalArgumentException("This route is already exists.");
+            }
+        }
+        endPointRepository.insertData(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
     }
     @Override
     public Object getDataEndPoint(UUID endpoint) throws JsonProcessingException {
@@ -92,7 +100,6 @@ public class EndPointServiceImpl implements EndPointService {
         endPointRepository.editURL(path,newPath);
     }
 
-
     @Override
     public UUID getCurrentId(String usernameOfCurrentUser) {
         return endPointRepository.getCurrentId(usernameOfCurrentUser);
@@ -124,13 +131,12 @@ public class EndPointServiceImpl implements EndPointService {
                                 return "Delete Successfully";
 
                             } else {
-                                return "You Can Only View...";
-
+                                throw new IllegalArgumentException("You Can Only View...");
                             }
                         }
                     }
                 }
-                return "Endpoint Does not Exists";
+                throw new NotFoundExceptionClass("Endpoint Does not Exists");
             }
         }
         return "";

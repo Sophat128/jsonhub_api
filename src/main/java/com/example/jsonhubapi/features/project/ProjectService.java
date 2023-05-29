@@ -40,7 +40,7 @@ public interface ProjectService {
 
     List<ResponseInfo> getFavoriteProject();
 
-    String modifyUserRole(UUID userId, String subRole,UUID projectId);
+    String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId);
 
     List<ResponseInfo> getAllInfoProject(Integer pages, Integer size);
 

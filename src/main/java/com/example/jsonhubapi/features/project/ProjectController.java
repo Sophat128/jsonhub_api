@@ -234,11 +234,11 @@ public class ProjectController {
     //Get Favorite Project
     @PutMapping("/update-user-role")
     @Operation(summary = "owner modify user role")
-    public ResponseEntity<ResponseMessages<String>> changeUserRole(@RequestParam UUID userId, @RequestParam String subRole, @RequestParam UUID projectId){
+    public ResponseEntity<ResponseMessages<String>> changeUserRole(@RequestParam UUID userId, @RequestParam RoleUser roleUser, @RequestParam UUID projectId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(projectService.modifyUserRole(userId,subRole,projectId));
+        responses.setPayload(projectService.modifyUserRole(userId,roleUser,projectId));
         return ResponseEntity.ok().body(responses);
     }
 
@@ -246,6 +246,11 @@ public class ProjectController {
     public enum AuthenticationMethod{
         TOKEN,
         APIKEY
+    }
+
+    public enum RoleUser{
+        VIEWER,
+        EDITOR
     }
 
 }

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Service
 public interface EndPointService {
-    void insertData(UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException;
+    void insertData(EndpointController.HttpMethod httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException;
 
     UUID getCurrentId(String usernameOfCurrentUser);
 

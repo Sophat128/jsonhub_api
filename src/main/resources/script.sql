@@ -96,8 +96,8 @@ CREATE TABLE IF NOT EXISTS controller(
 -- Create the favourite table
 DROP TABLE IF EXISTS favorite CASCADE;
 CREATE TABLE IF NOT EXISTS favorite(
-    user_id uuid references app_user,
-    project_id uuid references project
+    user_id uuid references app_user on delete cascade on update cascade ,
+    project_id uuid references project on delete cascade on update cascade
 );
 
 -- Create the project_user table
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS endpoint (
     request_body json,
     response_body json,
     header json,
-    method varchar default 'GET',
+    method varchar(15),
     created_date timestamp,
     updated_date timestamp,
     mock_identify varchar(255),

@@ -54,6 +54,9 @@ public class DataBaseSecurity{
                         .requestMatchers("api/resend-code").permitAll()
                         .requestMatchers("api/reset-password/{email}").permitAll()
                         .requestMatchers("api/forget-password").permitAll()
+                        .requestMatchers("api/gmail/register").permitAll()
+                        .requestMatchers("api/gmail/login").permitAll()
+                        .requestMatchers("api/all-info-public-project").permitAll()
                         .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

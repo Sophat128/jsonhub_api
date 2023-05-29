@@ -34,7 +34,8 @@ public class EndpointController {
     //Auto Creating End-Point
     @PostMapping("/endpoint")
     @Operation(summary = "create-endpoint")
-    public ResponseEntity<ResponseMessages<String>> createEndpoint(@RequestParam UUID controllerId,
+    public ResponseEntity<ResponseMessages<String>> createEndpoint(@RequestParam HttpMethod httpMethod,
+                                                                   @RequestParam UUID controllerId,
                                                                    @RequestParam String mockIdentify,
                                                                    @RequestBody String requestBody,
                                                                    @RequestParam String route) throws JsonProcessingException {
@@ -44,7 +45,7 @@ public class EndpointController {
         String endpointName = UUID.randomUUID().toString();
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
 
-        endPointService.insertData(UUID.fromString(endpointName), requestBody, mockIdentify, currentId, controllerId,route);
+        endPointService.insertData(httpMethod,UUID.fromString(endpointName), requestBody, mockIdentify, currentId, controllerId,route);
         responseMassagesString.setPayload(endpointName);
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
@@ -159,6 +160,15 @@ public class EndpointController {
             return principal.toString();
         }
     }
+
+    public enum HttpMethod {
+        GET,
+        DELETE,
+        POST,
+        PUT
+    }
+
+
 
 }
 

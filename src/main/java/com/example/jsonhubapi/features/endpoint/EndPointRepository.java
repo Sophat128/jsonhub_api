@@ -14,9 +14,9 @@ import java.util.UUID;
 public interface EndPointRepository {
 
     @Select("""
-        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify}, #{currentId}, #{controllerId},#{route})
+        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify,method, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
-    void insertData(UUID endpointName, String data,String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+    void insertData(String httpMethod, UUID endpointName, String data, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
 
     @Select("""
@@ -94,4 +94,9 @@ public interface EndPointRepository {
             Update endpoint set path = #{newPath} where path = #{path}
             """)
     void editURL(String path, String newPath);
+
+    @Select("""
+            Select path from endpoint where controller_id = #{controllerId}
+            """)
+    List<String> getPath(UUID controllerId);
 }

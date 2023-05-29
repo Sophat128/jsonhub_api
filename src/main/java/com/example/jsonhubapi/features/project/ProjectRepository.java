@@ -277,9 +277,9 @@ public interface ProjectRepository {
     List<UUID> getFavoriteProject(UUID currentId);
 
     @Select("""
-            Update project_user set sub_role = #{subRole} where user_id =#{userId} AND project_id = #{projectId}
+            Update project_user set sub_role = #{roleUser} where user_id =#{userId} AND project_id = #{projectId}
             """)
-    void modifyUserRole(UUID userId, String subRole, UUID projectId);
+    void modifyUserRole(UUID userId, String roleUser, UUID projectId);
 
     @Select("""
         SELECT project_id
