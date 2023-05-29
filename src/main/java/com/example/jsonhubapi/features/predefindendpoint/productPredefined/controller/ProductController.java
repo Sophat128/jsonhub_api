@@ -6,6 +6,7 @@ import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/v1/product")
+@SecurityRequirement(name = "bearerAuth")
 @RequiredArgsConstructor
 public class ProductController {
     public final com.example.jsonhubapi.features.predefindendpoint.productPredefined.service.ProductService ProductService;
