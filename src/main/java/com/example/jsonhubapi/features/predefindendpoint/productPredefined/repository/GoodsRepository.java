@@ -21,7 +21,19 @@ public interface GoodsRepository {
     })
     List<JsonModel> getAllGoods();
 
-    @Select("SELECT * FROM product  WHERE id = #{id}")
+    @Select("""
+             SELECT jsonb_build_object('name', obj ->> 'name',
+                                      'price', (obj ->> 'price')::float4,
+                                      'category', (obj ->> 'category'),
+                                      'description', (obj ->> 'description'),
+                                      'currency', (obj ->> 'currency'),
+                                      'manufacture', (obj ->> 'manufacture'),
+                                      'stock', (obj ->> 'stock')::int) AS selected_object
+            FROM predefined_endpoint,
+                 jsonb_array_elements(predefined_data) AS obj
+            WHERE obj ->> 'id' = '#{id}'
+            LIMIT 1;
+            """)
     @ResultMap("jsonMapping")
     JsonModel getGoodById(@Param("id") Long id);
 
