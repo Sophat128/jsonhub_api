@@ -1,6 +1,5 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class JsonModel {
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    String id;
+//    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+//    String id;
     Object data;
 }

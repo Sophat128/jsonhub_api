@@ -5,7 +5,7 @@ import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model
 import java.util.List;
 
 public interface ProductService {
-    List<JsonModel> getAllGoods();
+    List<Object> getAllGoods();
 
     JsonModel getGoodById(Long id);
 

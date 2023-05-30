@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-@RequestMapping("/jsonhub.com")
+@RequestMapping("/api/v1/predefine")
 @RequiredArgsConstructor
 public class PlayerController {
 

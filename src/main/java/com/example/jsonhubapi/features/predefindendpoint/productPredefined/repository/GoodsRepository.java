@@ -12,14 +12,13 @@ import java.util.List;
 public interface GoodsRepository {
 
     @Select("""
-            select * from predefined_endpoint where predefined_name = 'Product';
+            select jsonb_array_elements(predefined_data)
+            from predefined_endpoint
+            where predefined_name = 'Product';
+                        
                         
                         """)
-    @Results(
-            id = "jsonMapping", value = {
-            @Result(column = "predefined_data", property = "data"),
-    })
-    List<JsonModel> getAllGoods();
+    List<Object> getAllGoods();
 
     @Select("""
              SELECT jsonb_build_object('name', obj ->> 'name',
@@ -28,13 +27,13 @@ public interface GoodsRepository {
                                       'description', (obj ->> 'description'),
                                       'currency', (obj ->> 'currency'),
                                       'manufacture', (obj ->> 'manufacture'),
-                                      'stock', (obj ->> 'stock')::int) AS selected_object
+                                      'stock', (obj ->> 'stock')::int) AS predefined_data
             FROM predefined_endpoint,
                  jsonb_array_elements(predefined_data) AS obj
-            WHERE obj ->> 'id' = '#{id}'
+            WHERE obj ->> 'id' = #{id}::text
             LIMIT 1;
             """)
-    @ResultMap("jsonMapping")
+    @Result(column = "predefined_data", property = "data")
     JsonModel getGoodById(@Param("id") Long id);
 
 

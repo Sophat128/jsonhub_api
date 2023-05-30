@@ -61,12 +61,14 @@ public class DataBaseSecurity{
                         .requestMatchers(
                                 "/api/forget-password",
                                 "/api/resend-code",
+                                "/api/all-info-public-project",
                                 "/api/verification",
                                 "/api/login",
                                 "/api/register",
                                 "/api/list-username",
                                 "/api/all-user-info",
-                                "api/all-info-project",
+                                "/api/all-info-project",
+                                "/api/v1/predefine/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()

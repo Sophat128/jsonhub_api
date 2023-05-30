@@ -6,7 +6,6 @@ import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,27 +19,26 @@ import java.util.*;
 /* So we map json in controller*/
 
 @RestController
-@RequestMapping("/api/v1/product")
-@SecurityRequirement(name = "bearerAuth")
+@RequestMapping("/api/v1/predefine")
 @RequiredArgsConstructor
 public class ProductController {
     public final com.example.jsonhubapi.features.predefindendpoint.productPredefined.service.ProductService ProductService;
 
     // get all
-    @GetMapping("/goods")
+    @GetMapping("/products")
     @Operation(summary = "getting Get Json Object")
     public ResponseEntity<?> getAllObject() {
 
         JsonModelResponse jsonModel = new JsonModelResponse();
 
-        List<JsonModel> objects = ProductService.getAllGoods();
+        List<Object> objects = ProductService.getAllGoods();
 
         List<Map<String, Object>> responseList = new ArrayList<>();
 
-        for (JsonModel obj : objects) {
+        for (Object obj : objects) {
             try {
                 ObjectMapper mapper = new ObjectMapper();
-                JsonNode data = mapper.readTree(obj.getData().toString());
+                JsonNode data = mapper.readTree(obj.toString());
                 Map<String, Object> responseMap = new LinkedHashMap<>();
                 Map<String, Object> dataMap = extractFields(data);
 
@@ -55,7 +53,7 @@ public class ProductController {
     }
 
     // get by id
-    @GetMapping("/goods/{id}")
+    @GetMapping("/products/{id}")
     public ResponseEntity<?> getGoodById(@PathVariable Long id) {
         JsonModelResponse jsonModel = new JsonModelResponse();
         JsonModel object = ProductService.getGoodById(id);
