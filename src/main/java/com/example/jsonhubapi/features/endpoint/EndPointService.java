@@ -28,4 +28,6 @@ public interface EndPointService {
     Object deleteMethod(UUID route) throws JsonProcessingException;
 
     Object updateMethod(UUID route,String data) throws JsonProcessingException;
+
+    UUID getEndpointURL(String route);
 }

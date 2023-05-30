@@ -25,7 +25,12 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
-    public String insertData(EndpointController.HttpMethod httpMethod, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
+    public String insertData(EndpointController.HttpMethod httpMethod, String data, String mockIdentify, UUID currentId, UUID controllerId, String path) throws JsonProcessingException {
+
+        String projectName = endPointRepository.getProjectNameByControllerId(controllerId);
+        String controllerName = endPointRepository.getControllerName(controllerId);
+
+        String route = projectName+"/"+controllerName+"/"+path;
         UUID endpointName = UUID.randomUUID();
         if(httpMethod.name().equalsIgnoreCase("GET")){
             try {
@@ -49,7 +54,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodGET(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
-            return "http://localhost:8080/api/post-data-endpoint?route="+endpointName;
+            return "http://localhost:8080/api/mock/" + route;
         }else if(httpMethod.name().equalsIgnoreCase("POST")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -70,7 +75,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodPOST(httpMethod.name(),endpointName, myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
-            return "http://localhost:8080/api/post-data-endpoint?route="+endpointName;
+            return "http://localhost:8080/api/mock/" + route;
         }else if(httpMethod.name().equalsIgnoreCase("DELETE")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -104,7 +109,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodDELETE(httpMethod.name(),endpointName,myJson,toJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
-            return "http://localhost:8080/api/delete-data-endpoint?route="+endpointName;
+            return "http://localhost:8080/api/mock/" + route;
         }else if(httpMethod.name().equalsIgnoreCase("PUT")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -124,7 +129,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodUPDATE(httpMethod.name(),endpointName,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
-            return "http://localhost:8080/api/update-data-endpoint?route="+endpointName;
+            return "http://localhost:8080/api/mock/" + route;
         }else{
             throw new IllegalArgumentException("AuthenticationMethod isn't in the scope.");
         }
@@ -161,13 +166,13 @@ public class EndPointServiceImpl implements EndPointService {
 
 
     @Override
-    public Object getData(String route) throws JsonProcessingException {
-
+    public ResponseEntity<Object> getData(String route) throws JsonProcessingException {
         String data = endPointRepository.getData(route).toString();
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
         JsonNode jsonNode = objectMapper.readTree(data);
-        return extractFields(jsonNode);
+        Object response =  extractFields(jsonNode);
+        return ResponseEntity.ok(response);
     }
 
     @Override
@@ -283,6 +288,11 @@ public class EndPointServiceImpl implements EndPointService {
             return ResponseEntity.ok("Data updated successfully.");
         }
         return ResponseEntity.badRequest().body("The data is different from the requirement.");
+    }
+
+    @Override
+    public UUID getEndpointURL(String route) {
+        return endPointRepository.getEndpointURL(route);
     }
 
     @Override

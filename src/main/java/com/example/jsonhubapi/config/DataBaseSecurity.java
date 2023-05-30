@@ -62,6 +62,9 @@ public class DataBaseSecurity{
                         .requestMatchers("api/post-data-endpoint").permitAll()
                         .requestMatchers("api/delete-data-endpoint").permitAll()
                         .requestMatchers("api/update-data-endpoint").permitAll()
+                        .requestMatchers("api/{route}").permitAll()
+                        .requestMatchers("api/mock/**").permitAll()
+                        .requestMatchers("api/endpoint-url/**").permitAll()
                         .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

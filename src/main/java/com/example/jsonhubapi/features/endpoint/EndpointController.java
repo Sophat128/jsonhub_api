@@ -3,6 +3,8 @@ package com.example.jsonhubapi.features.endpoint;
 import com.example.jsonhubapi.model.response.ResponseMessages;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -11,8 +13,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -104,64 +104,43 @@ public class EndpointController {
         responseEndpointData.setDate(LocalDateTime.now());
         responseEndpointData.setStatus(true);
         responseEndpointData.setPayload(endPointService.getDataEndPoint(endpoint));
-
         return ResponseEntity.ok().body(responseEndpointData);
 
     }
 
+    @GetMapping("/mock/**")
+    @Operation(summary = "customize-url")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> callMockEndpoint(HttpServletRequest r) throws JsonProcessingException {
 
-//    @GetMapping("/tester/**")
-//    @Parameters(value = {@Parameter(allowEmptyValue = true)})
-//    public ResponseEntity<?> callMockEndpoint(HttpServletRequest r){
-//        //api/v1/sak
-//        var uri = r.getRequestURI();
-//        log.info(uri);
-//        var route = uri.substring(13);
-//        log.info(route);
-//
-//        return ResponseEntity.ok().body(
-//                new HashMap<String, String>(){{
-//                    put("uri", uri);
-//                    put("userDefinedRoute", route);
-//                }}
-//        );
-//    }
-
-
-//    //Insert Customize URL
-//    @GetMapping("/customize/{route}")
-//    @Operation(summary = "Customize URL")
-//    public ResponseEntity<ResponseMessages<String>> customURL(@PathVariableWithParameters(value = @Parameters(value = {@Parameter(allowEmptyValue = true)})) String route,
-//                                                              @RequestParam UUID endpoint){
-//        ResponseMessages<String> responses = new ResponseMessages<>();
-//        responses.setStatus(true);
-//        responses.setPayload(endPointService.customizeURL(route,endpoint));
-//        responses.setDate(LocalDateTime.now());
-//        return ResponseEntity.ok().body(responses);
-//    }
-//
-
-    //Get Data from Customize URL
-    @GetMapping("/{routes:.+}")
-    @Operation(summary = "Data from Customize URL")
-    public ResponseEntity<ResponseMessages<Object>> tester(
-            @PathVariable String routes,
-            HttpServletRequest request
-    ) throws JsonProcessingException {
-        String decodedRoutes = URLDecoder.decode(routes, StandardCharsets.UTF_8);
+        var uri = r.getRequestURI();
+        var route = uri.substring(10);
 
         ResponseMessages<Object> responses = new ResponseMessages<>();
-        responses.setStatus(true);
-        responses.setPayload(endPointService.getData(decodedRoutes));
+        responses.setPayload(endPointService.getData(route));
         responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
 
-        String requestUrl = request.getRequestURL().toString();
-        String queryString = request.getQueryString();
-        String responseUrl = requestUrl + "?" + queryString;
-
-        return ResponseEntity.ok().header("Request-URL", responseUrl).body(responses);
     }
 
+    //Get-Endpoint-URL by Route
+    @GetMapping("/endpoint-url/**")
+    @Operation(summary = "get-endpoint-url-by-routes")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> endpointUrl(HttpServletRequest r){
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(18);
+
+        ResponseMessages<UUID> responses = new ResponseMessages<>();
+        System.out.println("Check: " +route);
+        responses.setPayload(endPointService.getEndpointURL(route));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+
+    }
 
     //Edit Url
     @PutMapping("/endpoint")
@@ -169,7 +148,7 @@ public class EndpointController {
     public ResponseEntity<?> updateURL(@RequestParam String path,
                                        @RequestParam String newPath) {
         endPointService.editURL(path,newPath);
-        return ResponseEntity.ok().body("New URL: http://localhost:8080/api/" + newPath);
+        return ResponseEntity.ok().body("New URL: http://localhost:8080/api/mock/" + newPath);
     }
 
     //Delete Endpoint if User Roles-Owner

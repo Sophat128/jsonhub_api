@@ -38,7 +38,7 @@ public interface EndPointRepository {
     @Select("""
             select controller_name from controller where controller_id = #{controllerId}
             """)
-    String getControllerName(Integer controllerId);
+    String getControllerName(UUID controllerId);
 
     @Select("""
             Select controller_id from controller where controller_name = #{controllerName}
@@ -129,4 +129,17 @@ public interface EndPointRepository {
         insert into endpoint (endpoint_url,request_body,created_date,updated_date,mock_identify,method, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
     void methodUPDATE(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+
+    @Select("""
+            Select endpoint_url from endpoint where path = #{route}
+            """)
+    UUID getEndpointURL(String route);
+
+    @Select("""
+            SELECT p.project_name
+            FROM controller c
+            JOIN project p ON c.project_id = p.project_id
+            WHERE c.controller_id = #{controllerId};
+            """)
+    String getProjectNameByControllerId(UUID controllerId);
 }
