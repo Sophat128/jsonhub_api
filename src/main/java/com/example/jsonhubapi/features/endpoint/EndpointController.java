@@ -99,13 +99,11 @@ public class EndpointController {
     @GetMapping("/mock/{endpoint}")
     @Operation(summary = "generate-default-endpoint")
     public ResponseEntity<ResponseMessages<Object>> getEndpoint(@PathVariable("endpoint") UUID endpoint) throws JsonProcessingException {
-
         ResponseMessages<Object> responseEndpointData = new ResponseMessages<>();
         responseEndpointData.setDate(LocalDateTime.now());
         responseEndpointData.setStatus(true);
         responseEndpointData.setPayload(endPointService.getDataEndPoint(endpoint));
         return ResponseEntity.ok().body(responseEndpointData);
-
     }
 
     @GetMapping("/mock/**")
@@ -121,9 +119,7 @@ public class EndpointController {
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
-
     }
-
     //Get-Endpoint-URL by Route
     @GetMapping("/endpoint-url/**")
     @Operation(summary = "get-endpoint-url-by-routes")

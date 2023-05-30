@@ -78,9 +78,9 @@ public class AuthServiceImpl implements AuthService{
     @Override
     public String forgetPassword(String myUsername,String password) {
         List<String> email = authRepository.getEmail();
-        for (int i = 0; i < email.size(); i++) {
-            if(email.get(i).equalsIgnoreCase(myUsername)){
-                authRepository.forgetPassword(myUsername,passwordEncoder.encode(password));
+        for (String s : email) {
+            if (s.equalsIgnoreCase(myUsername)) {
+                authRepository.forgetPassword(myUsername, passwordEncoder.encode(password));
                 return "Password changed successfully.";
             }
         }
@@ -102,6 +102,18 @@ public class AuthServiceImpl implements AuthService{
         }else{
             return false;
         }
+    }
+
+    @Override
+    public String changePassword(String currentPassword, String newPassword, String email) {
+
+        String checkPassword = authRepository.getCurrentPassword(email);
+        boolean isCorrect = passwordEncoder.matches(currentPassword,checkPassword);
+            if (isCorrect) {
+                authRepository.changePassword(passwordEncoder.encode(newPassword), email);
+                return "Password changed successfully.";
+            }
+        throw new IllegalArgumentException("Current Password isn't correct. Please Try Again.");
     }
 
     @Override

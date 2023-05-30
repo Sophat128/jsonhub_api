@@ -101,4 +101,14 @@ public interface AuthRepository {
             Select email from app_user
             """)
     List<String> getEmail();
+
+    @Select("""
+            Select password from app_user where email = #{email}
+            """)
+    String getCurrentPassword(String email);
+
+    @Select("""
+             update app_user set password = #{newPassword} where email = #{email}
+            """)
+    void changePassword(String newPassword, String email);
 }
