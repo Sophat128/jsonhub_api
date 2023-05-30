@@ -57,6 +57,11 @@ public class DataBaseSecurity{
                         .requestMatchers("api/gmail/register").permitAll()
                         .requestMatchers("api/gmail/login").permitAll()
                         .requestMatchers("api/all-info-public-project").permitAll()
+                        .requestMatchers("api/all-user-info").permitAll()
+                        .requestMatchers("api/file-images").permitAll()
+                        .requestMatchers("api/post-data-endpoint").permitAll()
+                        .requestMatchers("api/delete-data-endpoint").permitAll()
+                        .requestMatchers("api/update-data-endpoint").permitAll()
                         .requestMatchers("/api/register",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

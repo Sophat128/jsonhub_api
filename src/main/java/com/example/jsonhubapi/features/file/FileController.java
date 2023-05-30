@@ -88,28 +88,6 @@ public class FileController {
         }
     }
 
-
-    //Delete profile images
-//    @DeleteMapping("/remove-profile")
-//    @Operation(summary = "delete-profile-image")
-//    public ResponseEntity<ResponseMessages<String>> deleteProfileFiles(@RequestParam String fileName) {
-//        ResponseMessages<String> responseDelete = new ResponseMessages<>();
-//        responseDelete.setDate(LocalDateTime.now());
-//        responseDelete.setStatus(true);
-//        responseDelete.setPayload(fileService.deleteProfileImages(fileName));
-//        return ResponseEntity.ok().body(responseDelete);
-//    }
-//
-//    //Delete cover images
-//    @DeleteMapping("/remove-cover")
-//    @Operation(summary = "delete-cover-image")
-//    public ResponseEntity<ResponseMessages<String>> deleteCoverFiles(@RequestParam String fileName) {
-//        ResponseMessages<String> responseDelete = new ResponseMessages<>();
-//        responseDelete.setDate(LocalDateTime.now());
-//        responseDelete.setStatus(true);
-//        responseDelete.setPayload(fileService.deleteCoverImages(fileName));
-//        return ResponseEntity.ok().body(responseDelete);
-//    }
     private boolean isImageFile(MultipartFile file) {
         String contentType = file.getContentType();
         if (contentType != null) {

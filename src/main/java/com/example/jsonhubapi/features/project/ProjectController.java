@@ -134,7 +134,7 @@ public class ProjectController {
         ResponseMessages<String> response = new ResponseMessages<>();
         response.setStatus(true);
         response.setDate(LocalDateTime.now());
-        response.setPayload(projectService.changePrivacy(projectId,isPublic,authenticationMethod.name()));
+        response.setPayload(projectService.changePrivacy(projectId,isPublic,authenticationMethod));
         return ResponseEntity.ok().body(response);
     }
 
@@ -198,24 +198,22 @@ public class ProjectController {
     //Get all Info project
     @GetMapping("/all-info-public-project")
     @Operation(summary = "All Info Projects -> Public (USER VIEW)")
-    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoPublicProject(@RequestParam(defaultValue = "1") Integer pages,
-                                                                                  @RequestParam(defaultValue = "6") Integer size){
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoPublicProject(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(projectService.getAllInfoPublicProject(pages,size));
+        responses.setPayload(projectService.getAllInfoPublicProject());
         return ResponseEntity.ok().body(responses);
     }
 
     //Get all Info project
     @GetMapping("/all-info-project")
     @Operation(summary = "All Info Projects -> Owner Project")
-    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(@RequestParam(defaultValue = "1") Integer pages,
-                                                                                  @RequestParam(defaultValue = "6") Integer size){
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
-        responses.setPayload(projectService.getAllInfoProject(pages,size));
+        responses.setPayload(projectService.getAllInfoProject());
         return ResponseEntity.ok().body(responses);
     }
 

@@ -50,7 +50,7 @@ public interface GmailRepository {
     String getUserRoleByUserId(UUID userId);
 
     @Select("""
-            update app_user set email = #{u.email} where email = #{u.email} returning *
+            update app_user set email = #{u.email}, is_verify = true where email = #{u.email} returning *
             """)
     @ResultMap("userMapping")
     MyUser updateUser(@Param("u") UserRequestGmail userRequestGmail);
@@ -69,4 +69,5 @@ public interface GmailRepository {
             Update app_user set profile_image = #{a.profileImage} where email = #{a.email}
             """)
     void updateUserInfo(@Param("a") AuthenticationGmailRequest authenticationGmailRequest);
+
 }

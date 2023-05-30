@@ -36,20 +36,52 @@ public class EndpointController {
     @Operation(summary = "create-endpoint")
     public ResponseEntity<ResponseMessages<String>> createEndpoint(@RequestParam HttpMethod httpMethod,
                                                                    @RequestParam UUID controllerId,
-                                                                   @RequestParam String mockIdentify,
+                                                                   @RequestParam(required = false) String mockIdentify,
                                                                    @RequestBody String requestBody,
                                                                    @RequestParam String route) throws JsonProcessingException {
 
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
 
-        String endpointName = UUID.randomUUID().toString();
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
 
-        endPointService.insertData(httpMethod,UUID.fromString(endpointName), requestBody, mockIdentify, currentId, controllerId,route);
-        responseMassagesString.setPayload(endpointName);
+        String response = endPointService.insertData(httpMethod,requestBody, mockIdentify, currentId, controllerId,route);
+        responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);
+    }
+
+    //POST-Data Endpoint
+    @PostMapping("/post-data-endpoint")
+    @Operation(summary = "POST-Data-Endpoint (Fake Response)")
+    public ResponseEntity<ResponseMessages<Object>> postDataToEndpoint(@RequestParam UUID route , @RequestBody String data) throws JsonProcessingException {
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.postData(route,data));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Delete-Data Endpoint
+    @DeleteMapping("/delete-data-endpoint")
+    @Operation(summary = "DELETE-Data-Endpoint (Fake Response)")
+    public ResponseEntity<ResponseMessages<Object>> responseDeleteDataToEndpoint(@RequestParam UUID route) throws JsonProcessingException {
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.deleteMethod(route));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Update-Data Endpoint
+    @PutMapping("/update-data-endpoint")
+    @Operation(summary = "update-Data-Endpoint (Fake Response)")
+    public ResponseEntity<ResponseMessages<Object>> responseUpdateDataToEndpoint(@RequestParam UUID route, @RequestBody String data) throws JsonProcessingException {
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.updateMethod(route,data));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
     }
 
     //Update Endpoint

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"fullName ","email","password"})
+@JsonPropertyOrder({"fullName","email","password"})
 public class MyUserRequest{
     String fullName;
     @NotBlank(message = "Email is required")

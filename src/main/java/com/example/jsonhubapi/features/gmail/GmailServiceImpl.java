@@ -86,4 +86,5 @@ public class GmailServiceImpl implements GmailService{
             gmailRepository.updateUserInfo(authenticationGmailRequest);
         }
     }
+
 }

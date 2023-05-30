@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Service
 public interface EndPointService {
-    void insertData(EndpointController.HttpMethod httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException;
+    String insertData(EndpointController.HttpMethod httpMethod, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException;
 
     UUID getCurrentId(String usernameOfCurrentUser);
 
@@ -23,4 +23,9 @@ public interface EndPointService {
 
     void editURL(String path, String newPath);
 
+    Object postData(UUID endpoint, String data) throws JsonProcessingException;
+
+    Object deleteMethod(UUID route) throws JsonProcessingException;
+
+    Object updateMethod(UUID route,String data) throws JsonProcessingException;
 }

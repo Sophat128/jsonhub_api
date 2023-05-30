@@ -26,7 +26,7 @@ public interface ProjectService {
 
     List<String> privateProjects();
 
-    String changePrivacy(UUID projectId, Boolean isPublic,String authenticationMethod);
+    String changePrivacy(UUID projectId, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getPersonalProjects();
     List<ResponseInfo> getGroupProjects();
@@ -42,9 +42,9 @@ public interface ProjectService {
 
     String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId);
 
-    List<ResponseInfo> getAllInfoProject(Integer pages, Integer size);
+    List<ResponseInfo> getAllInfoProject();
 
     String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
-    List<ResponseInfo> getAllInfoPublicProject(Integer pages, Integer size);
+    List<ResponseInfo> getAllInfoPublicProject();
 }

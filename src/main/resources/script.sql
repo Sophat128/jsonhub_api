@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS controller(
     controller_name varchar(255),
     created_date timestamp,
     updated_date timestamp,
-    user_id uuid references app_user,
+    user_id uuid references app_user on delete cascade on update cascade ,
     project_id uuid references project on delete cascade on update cascade
 );
 

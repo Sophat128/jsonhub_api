@@ -5,52 +5,129 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class EndPointServiceImpl implements EndPointService {
 
     private final EndPointRepository endPointRepository;
 
+    String jsonString;
 
     public EndPointServiceImpl(EndPointRepository endPointRepository) {
         this.endPointRepository = endPointRepository;
     }
 
     @Override
-    public void insertData(EndpointController.HttpMethod httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
-        String jsonString;
-
-        try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            Object object = objectMapper.readValue(data, Object.class);
-            jsonString = objectMapper.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-//            jsonString = "\"" + requestBody.replace("\"", "\\\"") + "\"";
-            jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
-        }
-
-        String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
-        ObjectMapper objectMapper = new ObjectMapper();
-        Object object = objectMapper.readValue(sanitizedData, Object.class);
-
-        String myJson = objectMapper.writeValueAsString(object);
-
-        List<String> checkPath = endPointRepository.getPath(controllerId);
-        for (int i = 0; i < checkPath.size(); i++) {
-            if (checkPath.get(i).equalsIgnoreCase(route)){
-                throw new IllegalArgumentException("This route is already exists.");
+    public String insertData(EndpointController.HttpMethod httpMethod, String data, String mockIdentify, UUID currentId, UUID controllerId, String route) throws JsonProcessingException {
+        UUID endpointName = UUID.randomUUID();
+        if(httpMethod.name().equalsIgnoreCase("GET")){
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(data, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+//                jsonString = "\"" + data.replace("\"", "\\\"") + "\"";
+                jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
             }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+
+            String myJson = objectMapper.writeValueAsString(object);
+
+            List<String> checkPath = endPointRepository.getPath(controllerId);
+            for (String s : checkPath) {
+                if (s.equalsIgnoreCase(route)) {
+                    throw new IllegalArgumentException("This route is already exists.");
+                }
+            }
+            endPointRepository.methodGET(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
+            return "http://localhost:8080/api/post-data-endpoint?route="+endpointName;
+        }else if(httpMethod.name().equalsIgnoreCase("POST")){
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(data, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+            String myJson = objectMapper.writeValueAsString(object);
+
+            List<String> checkPath = endPointRepository.getPath(controllerId);
+            for (String s : checkPath){
+                if (s.equalsIgnoreCase(route)) {
+                    throw new IllegalArgumentException("This route is already exists.");
+                }
+            }
+            endPointRepository.methodPOST(httpMethod.name(),endpointName, myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
+            return "http://localhost:8080/api/post-data-endpoint?route="+endpointName;
+        }else if(httpMethod.name().equalsIgnoreCase("DELETE")){
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(data, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+            String myJson = objectMapper.writeValueAsString(object);
+
+            String responseBody = "Data delete Successfully.";
+            try {
+                ObjectMapper obj = new ObjectMapper();
+                Object myobj = obj.readValue(responseBody, Object.class);
+                jsonString = obj.writeValueAsString(myobj);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + responseBody.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String objData = jsonString.replaceAll("[\u0000-\u001f]", "");
+            ObjectMapper mapper = new ObjectMapper();
+            Object obj1 = mapper.readValue(objData, Object.class);
+            String toJson = mapper.writeValueAsString(obj1);
+
+            List<String> checkPath = endPointRepository.getPath(controllerId);
+            for (String s : checkPath){
+                if (s.equalsIgnoreCase(route)) {
+                    throw new IllegalArgumentException("This route is already exists.");
+                }
+            }
+            endPointRepository.methodDELETE(httpMethod.name(),endpointName,myJson,toJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
+            return "http://localhost:8080/api/delete-data-endpoint?route="+endpointName;
+        }else if(httpMethod.name().equalsIgnoreCase("PUT")){
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(data, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+            String myJson = objectMapper.writeValueAsString(object);
+            List<String> checkPath = endPointRepository.getPath(controllerId);
+            for (String s : checkPath){
+                if (s.equalsIgnoreCase(route)) {
+                    throw new IllegalArgumentException("This route is already exists.");
+                }
+            }
+            endPointRepository.methodUPDATE(httpMethod.name(),endpointName,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
+            return "http://localhost:8080/api/update-data-endpoint?route="+endpointName;
+        }else{
+            throw new IllegalArgumentException("AuthenticationMethod isn't in the scope.");
         }
-        endPointRepository.insertData(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), route);
     }
     @Override
     public Object getDataEndPoint(UUID endpoint) throws JsonProcessingException {
@@ -64,9 +141,7 @@ public class EndPointServiceImpl implements EndPointService {
     @Override
     public String UpdateEndPoint(UUID endpoint, String newData) throws JsonProcessingException {
         LocalDateTime updatedDate = LocalDateTime.now();
-        String jsonString;
-
-        try {
+        try{
             ObjectMapper objectMapper = new ObjectMapper();
             Object object = objectMapper.readValue(newData, Object.class);
             jsonString = objectMapper.writeValueAsString(object);
@@ -101,6 +176,116 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
+    public ResponseEntity<String> postData(UUID endpoint, String data) throws JsonProcessingException {
+        String authenticationMethod = endPointRepository.getAuthenticationMethod(endpoint);
+        if(authenticationMethod.equalsIgnoreCase("POST")){
+            //Getting Request_body
+            String postDataResponse = endPointRepository.getRequestBody(endpoint).get("request_body").toString();
+            ObjectMapper obj = new ObjectMapper();
+            obj.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+            JsonNode jsonNode = obj.readTree(postDataResponse);
+            Object returnData = extractFields(jsonNode);
+
+            //Sending Data
+            try{
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(data, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+
+            String myJson = objectMapper.writeValueAsString(object);
+            endPointRepository.postData(endpoint,myJson);
+
+            //Getting ResponseBody
+            String responseBody = endPointRepository.getDataEndPoint(endpoint).get("response_body").toString();
+            ObjectMapper objResponse = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+            JsonNode jsonNode1 = objResponse.readTree(responseBody);
+            Object returnResponse = extractFields(jsonNode1);
+
+            assert returnData != null;
+
+            JsonNode returnDataNode = obj.valueToTree(returnData);
+            JsonNode returnResponseNode = objResponse.valueToTree(returnResponse);
+
+            boolean hasCommonKey = false;
+            Iterator<String> fieldNames = returnDataNode.fieldNames();
+            while (fieldNames.hasNext()) {
+                String key = fieldNames.next();
+                if (returnResponseNode.has(key)) {
+                    hasCommonKey = true;
+                    break;
+                }
+            }
+
+            if(hasCommonKey){
+                return ResponseEntity.ok("Data posted successfully.");
+            }
+            return ResponseEntity.badRequest().body("Bad Request: The data is different from the requirement.");
+        }
+        throw new IllegalArgumentException("This routes is not Method `POST` ");
+    }
+
+    @Override
+    public Object deleteMethod(UUID route) throws JsonProcessingException {
+        String authenticationMethod = endPointRepository.getAuthenticationMethod(route);
+        String endpointDataString = endPointRepository.getDataEndPoint(route).get("response_body").toString();
+        if(authenticationMethod.equalsIgnoreCase("DELETE")){
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+            JsonNode jsonNode = objectMapper.readTree(endpointDataString);
+            Object response = extractFields(jsonNode);
+            return response;
+        }
+        throw new IllegalArgumentException("Authentication Method isn't in the Scope");
+    }
+
+    @Override
+    public ResponseEntity<String> updateMethod(UUID route, String data) throws JsonProcessingException {
+        //Getting Request_body
+        String postDataResponse = endPointRepository.getRequestBody(route).get("request_body").toString();
+        ObjectMapper obj = new ObjectMapper();
+        obj.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+        JsonNode jsonNode = obj.readTree(postDataResponse);
+        Object returnData = extractFields(jsonNode);
+
+        //Sending Data
+        try{
+            ObjectMapper objectMapper = new ObjectMapper();
+            Object object = objectMapper.readValue(data, Object.class);
+            jsonString = objectMapper.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            jsonString = "\"" + data.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        }
+        String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        Object object = objectMapper.readValue(sanitizedData, Object.class);
+
+        String myJson = objectMapper.writeValueAsString(object);
+        endPointRepository.postData(route,myJson);
+
+        //Getting ResponseBody
+        String responseBody = endPointRepository.getDataEndPoint(route).get("response_body").toString();
+        ObjectMapper objResponse = new ObjectMapper();
+        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+        JsonNode jsonNode1 = objResponse.readTree(responseBody);
+        Object returnResponse = extractFields(jsonNode1);
+
+        assert returnData != null;
+        if(returnData.equals(returnResponse)){
+            return ResponseEntity.ok("Data updated successfully.");
+        }
+        return ResponseEntity.badRequest().body("The data is different from the requirement.");
+    }
+
+    @Override
     public UUID getCurrentId(String usernameOfCurrentUser) {
         return endPointRepository.getCurrentId(usernameOfCurrentUser);
     }
@@ -109,9 +294,7 @@ public class EndPointServiceImpl implements EndPointService {
     public String deleteEndpointByOwner(String controllerName, UUID currentEndpoint) {
 
         Integer controllerId = endPointRepository.getControllerId(controllerName);
-
         Integer projectId = endPointRepository.getProjectIdByControllerName(controllerId);
-
         Integer findControllerId = endPointRepository.getControllerIdByControllerName(controllerName);
         List<UUID> endpoint = endPointRepository.getEndPointByController(findControllerId);
         List<String> AllController = endPointRepository.getAllController();

@@ -17,4 +17,5 @@ public interface GmailService {
     UUID getUserId(String equalsUsername);
 
     void updateInfoUser(AuthenticationGmailRequest authenticationGmailRequest);
+
 }

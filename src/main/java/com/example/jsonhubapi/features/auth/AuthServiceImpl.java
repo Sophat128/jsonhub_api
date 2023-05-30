@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.auth;
 
 import com.example.jsonhubapi.email.EmailService;
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.user.MyUser;
 import com.example.jsonhubapi.model.request.MyUserRequest;
 import com.example.jsonhubapi.model.response.MyUserDTO;
@@ -83,7 +84,7 @@ public class AuthServiceImpl implements AuthService{
                 return "Password changed successfully.";
             }
         }
-        return myUsername+ " is not exist.";
+        throw new NotFoundExceptionClass(myUsername+ " is not exist.");
     }
 
     @Override
