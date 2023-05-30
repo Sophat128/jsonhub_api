@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.auth;
 
 import com.example.jsonhubapi.email.EmailService;
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.user.MyUser;
 import com.example.jsonhubapi.model.request.MyUserRequest;
 import com.example.jsonhubapi.model.response.MyUserDTO;
@@ -77,13 +78,13 @@ public class AuthServiceImpl implements AuthService{
     @Override
     public String forgetPassword(String myUsername,String password) {
         List<String> email = authRepository.getEmail();
-        for (int i = 0; i < email.size(); i++) {
-            if(email.get(i).equalsIgnoreCase(myUsername)){
-                authRepository.forgetPassword(myUsername,passwordEncoder.encode(password));
+        for (String s : email) {
+            if (s.equalsIgnoreCase(myUsername)) {
+                authRepository.forgetPassword(myUsername, passwordEncoder.encode(password));
                 return "Password changed successfully.";
             }
         }
-        return myUsername+ " is not exist.";
+        throw new NotFoundExceptionClass(myUsername+ " is not exist.");
     }
 
     @Override
@@ -104,6 +105,18 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
+    public String changePassword(String currentPassword, String newPassword, String email) {
+
+        String checkPassword = authRepository.getCurrentPassword(email);
+        boolean isCorrect = passwordEncoder.matches(currentPassword,checkPassword);
+            if (isCorrect) {
+                authRepository.changePassword(passwordEncoder.encode(newPassword), email);
+                return "Password changed successfully.";
+            }
+        throw new IllegalArgumentException("Current Password isn't correct. Please Try Again.");
+    }
+
+    @Override
     public List<String> getEmailRepo() {
         return authRepository.getEmailRepo();
     }
@@ -120,7 +133,6 @@ public class AuthServiceImpl implements AuthService{
             throw new UsernameNotFoundException("User Not Found");
         }
         return username;
-
 
     }
 }

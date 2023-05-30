@@ -1,5 +1,6 @@
 package com.example.jsonhubapi.features.controller;
 
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -25,19 +26,18 @@ public class ControllerServiceImpl implements ControllerService{
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
         for (String name : allController) {
             if(name.equals(myController.getControllerName())){
-                return  myController.getControllerName()+" Is Already Exists";
+                throw new IllegalArgumentException(myController.getControllerName()+" Is Already Exists");
             }
         }
         if(groupRole.equals("OWNER") || (groupRole.equals("USER") && subRole.equals("EDITOR")) ) {
             controllerRepository.insertController(myController, currentId(), projectId);
             return "Add Controller Successful..!";
-        }else if (subRole.equals("VIEW_ONLY")){
-            return "You can only View...";
+        }else if (subRole.equals("VIEWER")){
+            throw new IllegalArgumentException("You can only View...");
         }else if (groupRole.equals(null)){
-            return "Project doesn't Exist";
+            throw new NotFoundExceptionClass("Project doesn't Exist");
         }else{
-            return "You're not member in this project";
-
+            throw new IllegalArgumentException("You're not member in this project");
         }
     }
 
@@ -47,20 +47,19 @@ public class ControllerServiceImpl implements ControllerService{
         UUID projectId = controllerRepository.getProjectIdByController(controllerId);
         UUID ownerId = controllerRepository.getOwnerId(projectId,"OWNER");
         if(ownerId == null){
-            return controllerName+" Doesn't exits";
+            throw new NotFoundExceptionClass(controllerName+" Doesn't exits");
         }else if(ownerId.equals(currentId())){
             controllerRepository.updateController(controllerName,controllerId,updateDate);
             return "Successfully";
         }else{
             String roles = controllerRepository.getRole(currentId(),projectId);
             if(roles.equals(null)){
-                return "You're not member in this Groups";
-//                throw new NotFoundExceptionClass("You're not member in this Group.");
+                throw new NotFoundExceptionClass("You're not member in this Groups");
             }else if (roles.equals("EDITOR")){
                 controllerRepository.updateController(controllerName,controllerId,updateDate);
                 return "Successfully";
             }else{
-                return "You can only View";
+                throw new IllegalArgumentException("You can only View");
             }
         }
     }
@@ -69,14 +68,13 @@ public class ControllerServiceImpl implements ControllerService{
         UUID projectId = controllerRepository.getProjectId(controllerId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
-
         if(groupRole.equals("OWNER") || (groupRole.equals("USER") && subRole.equals("EDITOR"))){
             controllerRepository.deleteController(controllerId,currentId());
             return "Successfully";
-        }else if((groupRole.equals("USER") && subRole.equals("VIEW_ONLY"))){
-            return "You can only View.";
+        }else if((groupRole.equals("USER") && subRole.equals("VIEWER"))){
+            throw new IllegalArgumentException("You can only View.");
         }
-        return "You're not the owner.";
+        throw new IllegalArgumentException("You're not the owner.");
     }
 
     @Override

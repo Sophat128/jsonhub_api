@@ -14,14 +14,13 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"fullName ","email","password"})
+@JsonPropertyOrder({"fullName","email","password"})
 public class MyUserRequest{
     String fullName;
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be a valid email address")
 //  @Pattern(regexp = "^(?!.*\\.\\.)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n", message = "Email Must Valid")
     String email;
-
     @NotBlank(message = "Password is required")
     @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()\\-_=+{};:,<.>])(?!.*\\s).{8,}$", message = "Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.")
     String password;
@@ -36,5 +35,4 @@ public class MyUserRequest{
     LocalDateTime createdAt = LocalDateTime.now();
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     LocalDateTime updatedAt = LocalDateTime.now();
-
 }

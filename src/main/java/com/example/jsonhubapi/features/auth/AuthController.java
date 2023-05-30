@@ -97,6 +97,27 @@ public class AuthController {
        return false;
     }
 
+    //Changed password
+    @PostMapping("/change-password")
+    @Operation(summary = "change-Password")
+    public ResponseEntity<ResponseMessages<String>> changePassword(@RequestParam String currentPassword,
+                                                                   @RequestParam String newPassword,
+                                                                   @RequestParam String email){
+        ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
+        // Validate password
+        if (!isValidPassword(newPassword) || !isValidPassword(currentPassword)) {
+            responseMessagesObjects.setPayload("Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.");
+            responseMessagesObjects.setDate(LocalDateTime.now());
+            responseMessagesObjects.setStatus(false);
+            return ResponseEntity.badRequest().body(responseMessagesObjects);
+        }
+
+        responseMessagesObjects.setPayload(authService.changePassword(currentPassword, newPassword,email));
+        responseMessagesObjects.setDate(LocalDateTime.now());
+        responseMessagesObjects.setStatus(true);
+        return ResponseEntity.ok().body(responseMessagesObjects);
+    }
+
     //Forget Password
     @PostMapping("/reset-password/{email}")
     @Operation(summary = "Reset-Password")

@@ -276,19 +276,18 @@ public interface ProjectRepository {
     List<UUID> getFavoriteProject(UUID currentId);
 
     @Select("""
-            Update project_user set sub_role = #{subRole} where user_id =#{userId} AND project_id = #{projectId}
+            Update project_user set sub_role = #{roleUser} where user_id =#{userId} AND project_id = #{projectId}
             """)
-    void modifyUserRole(UUID userId, String subRole, UUID projectId);
+    void modifyUserRole(UUID userId, String roleUser, UUID projectId);
 
     @Select("""
         SELECT project_id
         FROM project_user
         WHERE group_role = 'OWNER'
           AND project_id IN (SELECT project_id FROM project)
-        ORDER BY project_id ASC
-        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
+        ORDER BY project_id ASC                                            
         """)
-    List<UUID> getAllProjectIdForInfo(Integer pages, Integer size);
+    List<UUID> getAllProjectIdForInfo();
 
     @Select("""
             SELECT project.is_public
@@ -311,10 +310,8 @@ public interface ProjectRepository {
         FROM project_user
         WHERE group_role = 'OWNER'
           AND project_id IN (SELECT project_id FROM project WHERE is_public = #{b})
-        ORDER BY project_id ASC
-        LIMIT #{size} OFFSET (#{pages} - 1) * #{size}                                             
-        """)
-    List<UUID> getAllInfoProjectUserView(boolean b, Integer pages, Integer size);
+        ORDER BY project_id ASC""")
+    List<UUID> getAllInfoProjectUserView(boolean b);
 
     @Select("""
             Select controller_name from controller where controller_id = #{uuid}

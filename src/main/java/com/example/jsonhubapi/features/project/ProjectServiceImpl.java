@@ -51,29 +51,33 @@ public class ProjectServiceImpl implements ProjectService {
 
 
     @Override
-    public String changePrivacy(UUID projectId, Boolean isPublic,String authenticationMethod) {
+    public String changePrivacy(UUID projectId, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
         UUID ownerProject = projectRepository.getOwnerIdOfProject(projectId,"OWNER");
         if (currentId().equals(ownerProject)){
             if(isPublic){
                 projectRepository.updateProject(projectId);
                 return "Privacy has changed successfully";
             }else{
-                randomString = UUID.randomUUID().toString();
-                int apiKeyLength = 35;
-                for (int i = 0; i < apiKeyLength; i++) {
-                    int index = random.nextInt(randomString.length());
-                    apiKeyBuilder.append(randomString.charAt(index));
-                }
-                String apiKey = apiKeyBuilder.toString();
+                if(authenticationMethod.name() != null) {
+                    randomString = UUID.randomUUID().toString();
+                    int apiKeyLength = 18;
+                    for (int i = 0; i < apiKeyLength; i++) {
+                        int index = random.nextInt(randomString.length());
+                        apiKeyBuilder.append(randomString.charAt(index));
+                    }
+                    String apiKey = apiKeyBuilder.toString();
 
-                if(authenticationMethod.equalsIgnoreCase("token")){
-                    projectRepository.updateProjectToPrivateWithToken(projectId,authenticationMethod);
-                    return "Privacy has changed successfully";
-                }else if (authenticationMethod.equalsIgnoreCase("apikey")){
-                    projectRepository.updateProjectToPrivateWithApiKey(projectId,authenticationMethod,apiKey);
-                    return "Privacy has changed successfully";
+                    if(authenticationMethod.name().equalsIgnoreCase("token")){
+                        projectRepository.updateProjectToPrivateWithToken(projectId,authenticationMethod.name());
+                        return "Privacy has changed successfully";
+                    }else if (authenticationMethod.name().equalsIgnoreCase("apikey")){
+                        projectRepository.updateProjectToPrivateWithApiKey(projectId,authenticationMethod.name(),apiKey);
+                        return "Privacy has changed successfully";
+                    }else{
+                        return "Authentication not in the scope (token,apikey)";
+                    }
                 }else{
-                    return "Authentication not in the scope (token,apikey)";
+                    throw new IllegalArgumentException("Please insert AuthenticationMethod.");
                 }
             }
         }else{
@@ -435,37 +439,36 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String modifyUserRole(UUID userId, String subRole,UUID projectId) {
+    public String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId) {
         UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,"OWNER");
         if(currentId().equals(ownerId)){
-            if(subRole.equals("EDITOR") || subRole.equals("VIEW_ONLY")){
-                projectRepository.modifyUserRole(userId,subRole,projectId);
+            if(roleUser.name().equals("EDITOR") || roleUser.name().equals("VIEWER")){
+                projectRepository.modifyUserRole(userId,roleUser.name(),projectId);
                 return "Change User Role Successfully..";
             }else{
-                return "SubRole aren't in the scope of (EDITOR,VIEWER_ONLY)";
+                throw new IllegalArgumentException("SubRole aren't in the scope of (EDITOR,VIEWER)");
             }
         }
-        return "Only Owner project can Edit.";
+        throw new IllegalArgumentException("Only Owner project can Edit.");
     }
 
     @Override
-    public List<ResponseInfo> getAllInfoProject(Integer pages, Integer size) {
-        List<UUID> projectId = projectRepository.getAllProjectIdForInfo(pages,size);
+    public List<ResponseInfo> getAllInfoProject() {
+        List<UUID> projectId = projectRepository.getAllProjectIdForInfo();
         List<UUID> responseCountURL = new ArrayList<>();
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
-        List<UUID> ResponseControllerId =  new ArrayList<>();
+        List<UUID> ResponseControllerId = new ArrayList<>();
 
-        for(UUID value : projectId) {
+        HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
+        for (UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
             ResponseControllerId.addAll(controllerId);
-
-            HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
+            returnCountEndpointURL = new HashMap<>();
             if (ResponseControllerId.size() != 0) {
                 for (UUID uuid : ResponseControllerId) {
                     List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
-                    responseCountURL.addAll(countEndpoint);
-                    returnCountEndpointURL.put(value, responseCountURL.size());
+                    returnCountEndpointURL.put(value, countEndpoint.size());
                     responseCountEndpointURL.putAll(returnCountEndpointURL);
                 }
             } else {
@@ -498,27 +501,24 @@ public class ProjectServiceImpl implements ProjectService {
         List<ResponseProjectInfo> projectInfoList = new ArrayList<>();
         List<ResponseProjectInfo> responseProjectInfoList = new ArrayList<>();
 
-        for (int i = 0; i < projectId.size(); i++) {
+        IntStream.range(0, projectId.size()).forEach(i -> {
             ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
-
             responseProjectInfo.setUrlEndpoint(responseCountEndpointURL.get(projectId.get(i)));
             responseProjectInfo.setProjectInfo(projectInfos.get(i));
             projectInfoList.add(responseProjectInfo);
             responseProjectInfoList.addAll(projectInfoList);
-
-        }
-        for (int i = 0; i < projectId.size(); i++) {
+        });
+        IntStream.range(0, projectId.size()).forEach(i -> {
             MergedObject mergedObject = new MergedObject();
-            System.out.println("i: "+ i + ": " + projectInfoList.get(i) );
             mergedObject.setProjectInfo(projectInfoList.get(i));
             mergedObject.setUserInfo(responseUserInfo.get(i));
             mergedList.add(mergedObject);
             responseMergedList.addAll(mergedList);
-        }
-        for (int i = 0; i < projectId.size(); i++) {
+        });
+        IntStream.range(0, projectId.size()).forEach(i -> {
             setAll.put(projectId.get(i), mergedList.get(i));
             responseAllInfo.putAll(setAll);
-        }
+        });
 
         List<ResponseInfo> responses = new ArrayList<>();
         IntStream.range(0, projectId.size()).forEach(i -> {
@@ -549,21 +549,17 @@ public class ProjectServiceImpl implements ProjectService {
                 id = projectRepository.getPersonProjects();
             }
         }
-
         for (UUID num : id) {
             List<String> draftName = projectRepository.getNameProjects(num);
             name.addAll(draftName);
         }
-
         List<UUID> projectId = new ArrayList<>();
 
-        for (int i = 0; i < name.size(); i++) {
-            List<UUID> getProjectId = projectRepository.getProjectIdByProjectName(name.get(i));
+        for (String s : name) {
+            List<UUID> getProjectId = projectRepository.getProjectIdByProjectName(s);
             projectId.addAll(getProjectId);
         }
-
         List<UUID> responseCountURL = new ArrayList<>();
-
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId =  new ArrayList<>();
 
@@ -646,7 +642,7 @@ public class ProjectServiceImpl implements ProjectService {
         }
         for (String s : responses) {
             if (s.equalsIgnoreCase(projectName)) {
-                return projectName + " is already Exist";
+                throw new IllegalArgumentException(projectName + " is already Exist");
             }
         }
 
@@ -657,7 +653,7 @@ public class ProjectServiceImpl implements ProjectService {
             return projectName + " Create Successfully";
         }else{
             if(authenticationMethod == null){
-                return "Please insert authentication method";
+                throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase("token")){
                 projectRepository.addProjectNameWithToken(projectId,projectName, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,"OWNER",null);
@@ -667,21 +663,19 @@ public class ProjectServiceImpl implements ProjectService {
                 projectRepository.insertIntoProjectUser(currentId(),projectId,"OWNER",null);
                 return projectName + " Create Successfully";
             }else{
-                return "Authentication Method Doesn't in the scope";
+                throw new IllegalArgumentException("Authentication Method Doesn't in the scope");
             }
         }
     }
 
     @Override
-    public List<ResponseInfo> getAllInfoPublicProject(Integer pages, Integer size) {
+    public List<ResponseInfo> getAllInfoPublicProject() {
 
-        List<UUID> projectId = projectRepository.getAllInfoProjectUserView(true,pages,size);
+        List<UUID> projectId = projectRepository.getAllInfoProjectUserView(true);
         List<UUID> responseCountURL = new ArrayList<>();
-
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId =  new ArrayList<>();
         HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
-
         for(UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
             ResponseControllerId.addAll(controllerId);
@@ -689,8 +683,8 @@ public class ProjectServiceImpl implements ProjectService {
             if (ResponseControllerId.size() != 0) {
                 for (UUID uuid : ResponseControllerId) {
                     List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
-                    responseCountURL.addAll(countEndpoint);
-                    returnCountEndpointURL.put(value, responseCountURL.size());
+//                    responseCountURL.addAll(countEndpoint);
+                    returnCountEndpointURL.put(value, countEndpoint.size());
                     responseCountEndpointURL.putAll(returnCountEndpointURL);
                 }
             } else {
@@ -731,15 +725,16 @@ public class ProjectServiceImpl implements ProjectService {
             responseProjectInfoList.addAll(projectInfoList);
 
         }
+
         for (int i = 0; i < projectId.size(); i++) {
             MergedObject mergedObject = new MergedObject();
-            System.out.println("i: "+ i + ": " + projectInfoList.get(i) );
             mergedObject.setProjectInfo(projectInfoList.get(i));
 
             mergedObject.setUserInfo(responseUserInfo.get(i));
             mergedList.add(mergedObject);
             responseMergedList.addAll(mergedList);
         }
+
         for (int i = 0; i < projectId.size(); i++) {
             setAll.put(projectId.get(i), mergedList.get(i));
             responseAllInfo.putAll(setAll);
@@ -752,7 +747,6 @@ public class ProjectServiceImpl implements ProjectService {
             responseInfo.setInfo(responseAllInfo.get(projectId.get(i)));
             responses.add(responseInfo);
         });
-
         return responses;
     }
 
@@ -767,9 +761,9 @@ public class ProjectServiceImpl implements ProjectService {
                     return "Add Successfully";
                 } else {
                     if (userRoles.equalsIgnoreCase("OWNER")) {
-                        return "You're Already Owner of Project";
+                        throw new IllegalArgumentException("You're Already Owner of Project");
                     } else if (userRoles.equalsIgnoreCase("USER")) {
-                        return "You're Already in Project";
+                        throw new IllegalArgumentException("You're Already in Project");
                     }
                 }
             }
@@ -787,9 +781,9 @@ public class ProjectServiceImpl implements ProjectService {
                 projectRepository.updateApiKey(projectName,currentId,newApiKey);
                 return "Apikey updated successfully.";
             }
-            return "This private project work for Token to access";
+            throw new IllegalArgumentException("This private project work for Token to access");
         }
-        return "This project cannot contain apikey.";
+        throw new IllegalArgumentException("This project cannot contain apikey.");
     }
 
     @Override
@@ -803,7 +797,6 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         List<String> allProject = projectRepository.getAllProject();
-        System.out.println("All Project: "+allProject);
         for (String s : allProject) {
             if (s.equalsIgnoreCase(projectName)) {
                 for (UUID owner: userOwner) {
@@ -812,10 +805,10 @@ public class ProjectServiceImpl implements ProjectService {
                         return "Project Delete Successfully";
                     }
                 }
-                return "You're not the owner of projects";
+                throw new IllegalArgumentException("You're not the owner of projects");
             }
         }
-        return projectName+" Does not Exists";
+        throw new IllegalArgumentException(projectName+" Does not Exists");
     }
 
     public List<ResponseProject> getAllProjectOfUser() {

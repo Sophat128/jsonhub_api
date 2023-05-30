@@ -14,9 +14,9 @@ import java.util.UUID;
 public interface EndPointRepository {
 
     @Select("""
-        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify}, #{currentId}, #{controllerId},#{route})
+        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify,method, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
-    void insertData(UUID endpointName, String data,String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+    void methodGET(String httpMethod, UUID endpointName, String data, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
 
     @Select("""
@@ -38,7 +38,7 @@ public interface EndPointRepository {
     @Select("""
             select controller_name from controller where controller_id = #{controllerId}
             """)
-    String getControllerName(Integer controllerId);
+    String getControllerName(UUID controllerId);
 
     @Select("""
             Select controller_id from controller where controller_name = #{controllerName}
@@ -94,4 +94,52 @@ public interface EndPointRepository {
             Update endpoint set path = #{newPath} where path = #{path}
             """)
     void editURL(String path, String newPath);
+
+    @Select("""
+            Select path from endpoint where controller_id = #{controllerId}
+            """)
+    List<String> getPath(UUID controllerId);
+
+    @Select("""
+        insert into endpoint (endpoint_url,request_body,created_date,updated_date,mock_identify,method, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
+        """)
+    void methodPOST(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+
+    @Select("""
+            update endpoint set response_body = CAST(#{myJson} AS JSON) WHERE endpoint_url = #{endpoint}
+            """)
+    void postData(UUID endpoint, String myJson);
+
+    @Select("""
+            select request_body from endpoint where endpoint_url = #{endpoint}
+            """)
+    HashMap<String, Object> getRequestBody(UUID endpoint);
+
+    @Select("""
+            Select method from endpoint where endpoint_url = #{endpoint}
+            """)
+    String getAuthenticationMethod(UUID endpoint);
+
+    @Select("""
+        insert into endpoint (endpoint_url,request_body,response_body,created_date,updated_date,mock_identify,method,user_id,controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON),#{createdDate},#{updatedDate},#{mockIdentify},#{httpMethod},#{currentId},#{controllerId},#{route})
+        """)
+    void methodDELETE(String httpMethod, UUID endpointName, String data, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+
+    @Select("""
+        insert into endpoint (endpoint_url,request_body,created_date,updated_date,mock_identify,method, user_id, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
+        """)
+    void methodUPDATE(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+
+    @Select("""
+            Select endpoint_url from endpoint where path = #{route}
+            """)
+    UUID getEndpointURL(String route);
+
+    @Select("""
+            SELECT p.project_name
+            FROM controller c
+            JOIN project p ON c.project_id = p.project_id
+            WHERE c.controller_id = #{controllerId};
+            """)
+    String getProjectNameByControllerId(UUID controllerId);
 }
