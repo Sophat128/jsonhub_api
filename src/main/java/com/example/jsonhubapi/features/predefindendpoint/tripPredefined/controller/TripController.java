@@ -1,8 +1,7 @@
 package com.example.jsonhubapi.features.predefindendpoint.tripPredefined.controller;
 
 
-import com.example.demopredefinesportfinalproject.model.response.JsonModelResponse;
-import com.example.jsonhubapi.features.predefindendpoint.tripPredefined.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.response.JsonModelResponse;
 import com.example.jsonhubapi.features.predefindendpoint.tripPredefined.service.TripService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,13 +25,12 @@ public class TripController {
     @Operation(summary = "getting Get Json Object")
     public ResponseEntity<?> getAllObject() {
         JsonModelResponse jsonModel = new JsonModelResponse();
-        List<JsonModel> objects = tripService.getAllTrip();
+        List<Object> objects = tripService.getAllTrip();
         List<Map<String, Object>> responseList = new ArrayList<>();
-
-        for (JsonModel obj : objects) {
+        for (Object obj : objects) {
             try {
                 ObjectMapper mapper = new ObjectMapper();
-                JsonNode data = mapper.readTree(obj.getData().toString());
+                JsonNode data = mapper.readTree(obj.toString());
                 Map<String, Object> responseMap = new LinkedHashMap<>();
 //              responseMap.put("id", obj.getId());
                 Map<String, Object> dataMap = extractFields(data);
@@ -45,6 +44,25 @@ public class TripController {
         }
         jsonModel.setData(responseList);
         return ResponseEntity.ok().body(jsonModel);
+    }
+
+    @GetMapping("/trip/{id}")
+    public ResponseEntity<?> getById(@PathVariable Integer id) {
+        JsonModelResponse jsonModelResponse = new JsonModelResponse();
+        Object jsonModel = tripService.getTripById(id);
+        Object dataObject = null;
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode jsonNode = mapper.readTree(jsonModel.toString());
+            Map<String, Object> responseMap = new LinkedHashMap<>();
+            Map<String, Object> dataMap = extractFields(jsonNode);
+            responseMap.putAll(dataMap);
+            dataObject = dataMap;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        jsonModelResponse.setData(dataObject);
+        return ResponseEntity.ok(jsonModelResponse);
     }
 
     private Map<String, Object> extractFields(JsonNode node) {

@@ -1,6 +1,6 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.repository;
 
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
 
@@ -9,7 +9,7 @@ import java.util.List;
 
 @Repository
 @Mapper
-public interface GoodsRepository {
+public interface ProductRepository {
 
     @Select("""
             select jsonb_array_elements(predefined_data)
@@ -18,7 +18,7 @@ public interface GoodsRepository {
                         
                         
                         """)
-    List<Object> getAllGoods();
+    List<Object> getAllProducts();
 
     @Select("""
              SELECT jsonb_build_object('name', obj ->> 'name',
@@ -34,7 +34,7 @@ public interface GoodsRepository {
             LIMIT 1;
             """)
     @Result(column = "predefined_data", property = "data")
-    JsonModel getGoodById(@Param("id") Long id);
+    JsonModel getProductById(@Param("id") Long id);
 
 
 }

@@ -281,13 +281,14 @@ public interface ProjectRepository {
     void modifyUserRole(UUID userId, String roleUser, UUID projectId);
 
     @Select("""
-        SELECT project_id
-        FROM project_user
-        WHERE group_role = 'OWNER'
-          AND project_id IN (SELECT project_id FROM project)
-        ORDER BY project_id ASC                                            
-        """)
-    List<UUID> getAllProjectIdForInfo();
+                SELECT project_id
+                FROM project_user
+                WHERE group_role = 'OWNER'
+                  AND project_id IN (SELECT project_id FROM project)
+                  AND user_id = #{currentId}
+                ORDER BY project_id ASC;                                       
+            """)
+    List<UUID> getAllProjectIdForInfo(UUID curentId);
 
     @Select("""
             SELECT project.is_public

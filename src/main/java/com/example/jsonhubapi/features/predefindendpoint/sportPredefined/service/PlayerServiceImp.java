@@ -1,6 +1,6 @@
 package com.example.jsonhubapi.features.predefindendpoint.sportPredefined.service;
 
-import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
 import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.repository.PlayerRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,13 +16,13 @@ public class PlayerServiceImp implements PlayerService{
     public final PlayerRepository playerRepository;
 
     @Override
-    public  List<JsonModel> getAllPlayers(){
+    public  List<Object> getAllPlayers(){
         return playerRepository.getAllPlayers();
     }
 
     @Override
-    public JsonModel getById(Integer id) {
-        return playerRepository.getById(id);
+    public Object getPlayerById(Integer id) {
+        return playerRepository.getPlayerById(id);
     }
 
 

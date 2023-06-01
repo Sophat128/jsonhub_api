@@ -1,7 +1,7 @@
 package com.example.jsonhubapi.features.predefindendpoint.sportPredefined.controller;
 
-import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.model.JsonModel;
-import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.model.response.JsonModelResponse;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.response.JsonModelResponse;
 import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.service.PlayerService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,13 +24,13 @@ public class PlayerController {
 //    @Operation(summary = "getting Get Json Object")
     public ResponseEntity<?> getAllObject() {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
-        List<JsonModel> objects = playerService.getAllPlayers();
+        List<Object> objects = playerService.getAllPlayers();
         List<Map<String, Object>> responseList = new ArrayList<>();
 
-        for (JsonModel obj : objects) {
+        for (Object obj : objects) {
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
-                JsonNode jsonNode = objectMapper.readTree(obj.getData().toString());
+                JsonNode jsonNode = objectMapper.readTree(obj.toString());
                 Map<String, Object> responseMap = new LinkedHashMap<>();
 //              responseMap.put("id", obj.getId());
                 Map<String, Object> dataMap = extractFields(jsonNode);
@@ -50,11 +50,11 @@ public class PlayerController {
     @GetMapping("/player/{id}")
     public ResponseEntity<?> getById(@PathVariable Integer id) {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
-        JsonModel jsonModel = playerService.getById(id);
+        Object jsonModel = playerService.getPlayerById(id);
         Object dataObject = null;
             try {
                 ObjectMapper mapper = new ObjectMapper();
-                JsonNode jsonNode = mapper.readTree(jsonModel.getData().toString());
+                JsonNode jsonNode = mapper.readTree(jsonModel.toString());
                 Map<String, Object> responseMap = new LinkedHashMap<>();
                 Map<String, Object> dataMap = extractFields(jsonNode);
                 responseMap.putAll(dataMap);
@@ -65,10 +65,6 @@ public class PlayerController {
         jsonModelResponse.setData(dataObject);
         return ResponseEntity.ok(jsonModelResponse);
     }
-
-
-
-
 
     @PostMapping("/insert-player")
     public ResponseEntity<?> insertPlayer(@RequestBody JsonModel jsonModel) throws JsonProcessingException {

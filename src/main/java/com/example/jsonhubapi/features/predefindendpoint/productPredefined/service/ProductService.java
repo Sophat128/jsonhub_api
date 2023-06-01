@@ -1,12 +1,12 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.service;
 
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
 
 import java.util.List;
 
 public interface ProductService {
-    List<Object> getAllGoods();
+    List<Object> getAllProducts();
 
-    JsonModel getGoodById(Long id);
+    JsonModel getProductById(Long id);
 
 }

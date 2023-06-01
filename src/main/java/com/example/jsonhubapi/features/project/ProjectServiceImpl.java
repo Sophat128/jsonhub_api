@@ -454,7 +454,8 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getAllInfoProject() {
-        List<UUID> projectId = projectRepository.getAllProjectIdForInfo();
+
+        List<UUID> projectId = projectRepository.getAllProjectIdForInfo(currentId());
         List<UUID> responseCountURL = new ArrayList<>();
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();

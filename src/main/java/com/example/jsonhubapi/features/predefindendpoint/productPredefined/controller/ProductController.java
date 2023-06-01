@@ -1,8 +1,8 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.controller;
 
 
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.JsonModel;
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.response.JsonModelResponse;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.response.JsonModelResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,7 +31,7 @@ public class ProductController {
 
         JsonModelResponse jsonModel = new JsonModelResponse();
 
-        List<Object> objects = ProductService.getAllGoods();
+        List<Object> objects = ProductService.getAllProducts();
 
         List<Map<String, Object>> responseList = new ArrayList<>();
 
@@ -56,7 +56,7 @@ public class ProductController {
     @GetMapping("/products/{id}")
     public ResponseEntity<?> getGoodById(@PathVariable Long id) {
         JsonModelResponse jsonModel = new JsonModelResponse();
-        JsonModel object = ProductService.getGoodById(id);
+        JsonModel object = ProductService.getProductById(id);
 
         if (object == null) {
             jsonModel.setError("Object not found.");
