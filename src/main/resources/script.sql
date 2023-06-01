@@ -74,15 +74,28 @@ CREATE TABLE IF NOT EXISTS project
 
 
 -- Create the controller table
+-- DROP TABLE IF EXISTS controller CASCADE;
+-- CREATE TABLE IF NOT EXISTS controller
+-- (
+--     controller_id   uuid default uuid_generate_v4() primary key,
+--     controller_name varchar(255) not null,
+--     created_date    timestamp,
+--     updated_date    timestamp,
+--     base_route      varchar(255) not null,
+--     project_id      uuid references project
+-- );
+
+
+-- Create the controller table
 DROP TABLE IF EXISTS controller CASCADE;
-CREATE TABLE IF NOT EXISTS controller
-(
-    controller_id   uuid default uuid_generate_v4() primary key,
-    controller_name varchar(255) not null,
-    created_date    timestamp,
-    updated_date    timestamp,
-    base_route      varchar(255) not null,
-    project_id      uuid references project
+CREATE TABLE IF NOT EXISTS controller(
+        controller_id uuid default uuid_generate_v4() primary key,
+        controller_name varchar(255),
+        created_date timestamp,
+        updated_date timestamp,
+        user_id uuid references app_user on delete cascade on update cascade ,
+        base_route      varchar(255) not null,
+        project_id uuid references project on delete cascade on update cascade
 );
 
 -- Create the favourite table
@@ -111,9 +124,9 @@ CREATE TABLE IF NOT EXISTS endpoint
     endpoint_id   uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
     endpoint_url  uuid        NOT NULL,
     method        varchar(10) not null,
-    response_body jsonb       not null,
-    request_body  jsonb,
-    header        jsonb       not null,
+    response_body jsonb,
+    request_body  jsonb       not null,
+    header        jsonb,
     mock_identify varchar(255),
     path          varchar(255),
     created_date  timestamp,
@@ -2987,10 +3000,5 @@ values ('Product',
         ',(SELECT user_id
         FROM user_role
         WHERE role_id = (SELECT role_id FROM public.role WHERE role_name = 'ROLE_ADMIN'))
-
-
-
-
-
 
        );
