@@ -130,7 +130,6 @@ public class EndpointController {
         var route = uri.substring(18);
 
         ResponseMessages<UUID> responses = new ResponseMessages<>();
-        System.out.println("Check: " +route);
         responses.setPayload(endPointService.getEndpointURL(route));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);

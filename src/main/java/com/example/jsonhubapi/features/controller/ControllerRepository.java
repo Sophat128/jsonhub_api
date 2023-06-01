@@ -12,8 +12,8 @@ import java.util.UUID;
 public interface ControllerRepository{
 
     @Select("""
-            insert into controller (controller_name,created_date,updated_date, user_id, project_id)
-            values(#{c.controllerName},#{c.createdDate},#{c.updatedDate}, #{currentId}, #{projectId})
+            insert into controller (controller_name,created_date,updated_date, user_id, project_id,base_route)
+            values(#{c.controllerName},#{c.createdDate},#{c.updatedDate}, #{currentId}, #{projectId},#{baseRoute})
             returning *
             """)
 
@@ -25,7 +25,7 @@ public interface ControllerRepository{
             @Result(property = "userId", column = "user_id"),
             @Result(property = "projectId", column = "project_id"),
     })
-    Controller insertController(@Param("c") Controller controller, UUID currentId, UUID projectId);
+    Controller insertController(@Param("c") Controller controller, String baseRoute, UUID currentId, UUID projectId);
 
 
     @Select("""
@@ -115,4 +115,9 @@ public interface ControllerRepository{
             AND project_user.group_role = 'OWNER'
             """)
     UUID getProjectIdByName(String projectName, UUID currentId);
+
+    @Select("""
+            Select username from app_user where email = #{usernameOfCurrentUser}
+            """)
+    String getUsername(String usernameOfCurrentUser);
 }

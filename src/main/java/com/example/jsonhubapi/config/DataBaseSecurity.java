@@ -68,6 +68,8 @@ public class DataBaseSecurity{
                                 "/api/list-username",
                                 "/api/all-user-info",
                                 "/api/all-info-project",
+                                "/api/mock/**",
+                                "/api/endpoint-url/**",
                                 "/api/v1/predefine/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

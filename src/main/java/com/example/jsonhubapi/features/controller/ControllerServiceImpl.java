@@ -21,7 +21,12 @@ public class ControllerServiceImpl implements ControllerService{
 
     @Override
     public String insertController(Controller myController, UUID projectId) {
+        String projectName = controllerRepository.getProjectName(projectId);
+        String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
+        String baseRoute = username+"/"+projectName+"/"+myController.getControllerName();
+
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
+
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
         for (String name : allController) {
@@ -30,7 +35,7 @@ public class ControllerServiceImpl implements ControllerService{
             }
         }
         if(groupRole.equals("OWNER") || (groupRole.equals("USER") && subRole.equals("EDITOR")) ) {
-            controllerRepository.insertController(myController, currentId(), projectId);
+            controllerRepository.insertController(myController,baseRoute, currentId(), projectId);
             return "Add Controller Successful..!";
         }else if (subRole.equals("VIEWER")){
             throw new IllegalArgumentException("You can only View...");
