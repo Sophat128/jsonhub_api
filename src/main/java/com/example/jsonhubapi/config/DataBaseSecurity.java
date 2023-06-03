@@ -61,6 +61,7 @@ public class DataBaseSecurity{
                         .requestMatchers(
                                 "/api/forget-password",
                                 "/api/resend-code",
+                                "/api/file-images",
                                 "/api/all-info-public-project",
                                 "/api/verification",
                                 "/api/login",
