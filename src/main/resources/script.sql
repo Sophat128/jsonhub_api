@@ -94,16 +94,17 @@ CREATE TABLE IF NOT EXISTS controller(
         created_date timestamp,
         updated_date timestamp,
         user_id uuid references app_user on delete cascade on update cascade ,
-        base_route      varchar(255) not null,
         project_id uuid references project on delete cascade on update cascade
 );
 
+drop table if exists favorite;
+
 -- Create the favourite table
 DROP TABLE IF EXISTS favourite CASCADE;
-CREATE TABLE IF NOT EXISTS favourite
+CREATE TABLE IF NOT EXISTS favorite
 (
     user_id    uuid references app_user,
-    project_id uuid references project
+    project_id uuid references project on delete cascade on update cascade
 );
 
 -- Create the project_user table
@@ -132,7 +133,8 @@ CREATE TABLE IF NOT EXISTS endpoint
     created_date  timestamp,
     updated_date  timestamp,
     controller_id uuid REFERENCES controller ON DELETE CASCADE ON UPDATE CASCADE,
-    created_by    uuid REFERENCES app_user (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+--     created_by    uuid REFERENCES app_user (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+    user_id uuid references app_user on delete cascade on update cascade
 );
 
 

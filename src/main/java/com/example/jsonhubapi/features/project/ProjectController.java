@@ -40,6 +40,18 @@ public class ProjectController {
         return ResponseEntity.ok().body(responseProjectCreation);
     }
 
+    //Update Project (By-OWNER)
+    @PutMapping("/projects/{projectId}")
+    @Operation(summary = "Update project (access-by-owner)")
+    public ResponseEntity<ResponseMessages<String>> updateProject(@PathVariable UUID projectId,
+                                                                  @RequestParam String newProjectName){
+        ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
+        responseProjectCreation.setDate(LocalDateTime.now());
+        responseProjectCreation.setStatus(true);
+        responseProjectCreation.setPayload(projectService.updateProject(projectId,newProjectName));
+        return ResponseEntity.ok().body(responseProjectCreation);
+    }
+
     //Getting personal projects
     @GetMapping("/personal-projects")
     @Operation(summary = "GET-Personal-Projects")
@@ -49,6 +61,18 @@ public class ProjectController {
         responses.setStatus(true);
         responses.setPayload(projectService.getPersonalProjects());
         return ResponseEntity.ok().body(responses);
+    }
+
+    //Filter by METHOD
+    @GetMapping("/filter-method/{projectId}")
+    @Operation(summary = "Filter-Method-In-Specific-Project")
+    public ResponseEntity<ResponseMessages<List<EndpointResponse>>> filterMethod(@PathVariable UUID projectId,
+                                                                 @RequestParam HttpMethod httpMethod){
+        ResponseMessages<List<EndpointResponse>> response = new ResponseMessages<>();
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        response.setPayload(projectService.getListRequestURL(projectId,httpMethod));
+        return ResponseEntity.ok().body(response);
     }
 
     //Getting personal projects
@@ -244,6 +268,13 @@ public class ProjectController {
     public enum AuthenticationMethod{
         TOKEN,
         APIKEY
+    }
+
+    public enum HttpMethod{
+        GET,
+        DELETE,
+        POST,
+        PUT
     }
 
     public enum RoleUser{

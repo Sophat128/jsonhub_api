@@ -47,4 +47,8 @@ public interface ProjectService {
     String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
+
+    String updateProject(UUID projectId,String newProjectName);
+
+    List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
 }

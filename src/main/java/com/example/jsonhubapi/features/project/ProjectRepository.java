@@ -142,17 +142,17 @@ public interface ProjectRepository {
     UUID getProjectIdToFavourite(String projectName);
 
     @Select("""
-            insert into favorite(user_id,project_id) values (#{currentId},#{projectId})
+            insert into favourite(user_id,project_id) values (#{currentId},#{projectId})
             """)
     void isFavorite(UUID currentId, UUID projectId);
 
     @Select("""
-            delete from favorite where user_id = #{currentId} AND project_id = #{projectId}
+            delete from favourite where user_id = #{currentId} AND project_id = #{projectId}
             """)
     void removeFavorite(UUID currentId, UUID projectId);
 
     @Select("""
-            Select project_id from favorite where project_id = #{projectId} AND user_id = #{currentId}
+            Select project_id from favourite where project_id = #{projectId} AND user_id = #{currentId}
             """)
     UUID isExist(UUID projectId, UUID currentId);
 
@@ -271,7 +271,7 @@ public interface ProjectRepository {
     ProjectInfo getSpecificProjectInfo(UUID projectId);
 
     @Select("""
-            SELECT project_id from favorite where user_id = #{currentId}
+            SELECT project_id from favourite where user_id = #{currentId}
             """)
     List<UUID> getFavoriteProject(UUID currentId);
 
@@ -325,7 +325,31 @@ public interface ProjectRepository {
     List<UUID> getCountUrlOfEachController(UUID uuid);
 
     @Select("""
-            Select controller_name from controller where project_id = #{uuid}
+        SELECT project.project_name 
+        FROM project 
+        INNER JOIN project_user ON project.project_id = project_user.project_id 
+        WHERE project_user.user_id = #{currentId} AND project_user.group_role = #{owner}
+        """)
+    List<String> getProjectName(UUID currentId, String owner);
+
+    @Select("""
+            Update project set project_name = #{newProjectName}, updated_create = #{updatedDate} where project_id = #{projectId}
             """)
-    String getSpecificControllerName(UUID uuid);
+    String updateProjectName(String newProjectName, UUID projectId, LocalDateTime updatedDate);
+
+    @Select("""
+            Select method, path, mock_identify from endpoint where controller_id = #{id}
+            """)
+    @Results(id = "endpointMap", value = {
+            @Result(property = "httpMethod",column = "method"),
+            @Result(property = "route",column = "path"),
+            @Result(property = "mockIdentify",column = "mock_identify"),
+    })
+    List<EndpointResponse> getRequestURL(UUID id);
+
+    @Select("""
+            Select method, path, mock_identify from endpoint where controller_id = #{id} AND method = #{method}
+            """)
+    @ResultMap("endpointMap")
+    List<EndpointResponse> getRequestURLWithMethod(UUID id, String method);
 }
