@@ -352,4 +352,57 @@ public interface ProjectRepository {
             """)
     @ResultMap("endpointMap")
     List<EndpointResponse> getRequestURLWithMethod(UUID id, String method);
+
+    @Select("""
+            SELECT api_key
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )    
+            """)
+    String getApikey(String projectName, String username);
+
+    @Select("""
+            SELECT is_public
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )    
+            """)
+    boolean isPublic(String projectName, String username);
+
+    @Select("""
+            SELECT response_body
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
+            """)
+    Object getData(String route);
+
+    @Select("""
+            SELECT authentication_method
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )    
+            """)
+    String getAuthenticationMethod(String projectName, String username);
 }

@@ -3,13 +3,18 @@ package com.example.jsonhubapi.features.project;
 import com.example.jsonhubapi.email.EmailService;
 import com.example.jsonhubapi.model.response.ResponseMessages;
 import com.example.jsonhubapi.model.response.ResponseProject;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -241,6 +246,22 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
+    //Authorize Endpoint with ApiKey (Private Project)
+    @GetMapping("/authorization/**")
+    @Operation(summary = "access endpoint via apikey")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> endpointUrl(HttpServletRequest r,
+                                         @RequestParam (required = false) String apiKey) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(19);
+
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.accessEndpoint(route,apiKey));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
 
     //Get Favorite Project
     @GetMapping("/favorite-project")

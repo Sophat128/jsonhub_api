@@ -51,7 +51,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodGET(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
-            return  "http://localhost:8080/"+baseRoute +"/"+ path;
+            return  "http://localhost:8080/api/mock/"+baseRoute +"/"+ path;
         }else if(httpMethod.name().equalsIgnoreCase("POST")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -72,7 +72,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodPOST(httpMethod.name(),endpointName, myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
-            return  "http://localhost:8080/"+baseRoute +"/"+ path;
+            return  "http://localhost:8080/api/post-data-endpoint/"+baseRoute +"/"+ path;
         }else if(httpMethod.name().equalsIgnoreCase("DELETE")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -106,7 +106,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodDELETE(httpMethod.name(),endpointName,myJson,toJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
-            return  "http://localhost:8080/"+baseRoute +"/"+ path;
+            return  "http://localhost:8080/api/delete-data-endpoint/"+baseRoute +"/"+ path;
         }else if(httpMethod.name().equalsIgnoreCase("PUT")){
             try {
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -126,7 +126,7 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodUPDATE(httpMethod.name(),endpointName,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
-            return  "http://localhost:8080/"+baseRoute +"/"+ path;
+            return  "http://localhost:8080/api/update-data-endpoint/"+baseRoute +"/"+ path;
         }else{
             throw new IllegalArgumentException("AuthenticationMethod isn't in the scope.");
         }
@@ -242,8 +242,7 @@ public class EndPointServiceImpl implements EndPointService {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
             JsonNode jsonNode = objectMapper.readTree(endpointDataString);
-            Object response = extractFields(jsonNode);
-            return response;
+            return extractFields(jsonNode);
         }
         throw new IllegalArgumentException("Authentication Method isn't in the Scope");
     }

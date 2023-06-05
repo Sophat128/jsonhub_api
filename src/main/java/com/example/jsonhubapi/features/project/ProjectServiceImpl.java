@@ -3,6 +3,10 @@ package com.example.jsonhubapi.features.project;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.controller.ControllerRepository;
 import com.example.jsonhubapi.model.response.ResponseProject;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -18,11 +22,9 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final ControllerRepository controllerRepository;
 
-
     String randomString;
     Random random = new Random();
     StringBuilder apiKeyBuilder = new StringBuilder();
-
 
     public ProjectServiceImpl(ProjectRepository projectRepository, ControllerRepository controllerRepository) {
         this.projectRepository = projectRepository;
@@ -206,7 +208,6 @@ public class ProjectServiceImpl implements ProjectService {
         List<UUID> allProjectOfCurrentUser = projectRepository.getAllProjectIdByCurrentId(currentId());
 
         List<UUID> responseAllController = new ArrayList<>();
-
         List<String> responseProjectName = new ArrayList<>();
 
         for (UUID id : allProjectOfCurrentUser) {
@@ -261,18 +262,11 @@ public class ProjectServiceImpl implements ProjectService {
 
         List<UUID> memberID = projectRepository.getMemberId(projectId);
         List<ResponseUser> responseUserData = new ArrayList<>();
-        HashMap<UUID,ResponseUser> getUserData = new HashMap<>();
 
         for (UUID uuid : memberID) {
             List<ResponseUser> data = projectRepository.getDataUser(uuid,projectId);
             responseUserData.addAll(data);
         }
-
-//        IntStream.range(0, responseUserData.size()).forEach(i -> {
-//            HashMap<UUID, ResponseUser> userData = new HashMap<>();
-//            userData.put(memberID.get(i), responseUserData.get(i));
-//            getUserData.putAll(userData);
-//        });
 
         ResponseDetailProject responseDetailProject = new ResponseDetailProject();
         responseDetailProject.setCountMember(projectRepository.getMemberId(projectId).size());
@@ -804,6 +798,38 @@ public class ProjectServiceImpl implements ProjectService {
         return requestURL;
     }
     @Override
+    public Object accessEndpoint(String route, String apiKey) throws JsonProcessingException {
+        String[] components = route.split("/");
+        String username = components[0];
+        String projectName = components[1];
+        boolean isPublic = projectRepository.isPublic(projectName,username);
+        String checkApiKey = projectRepository.getApikey(projectName,username);
+        String checkAuthentication = projectRepository.getAuthenticationMethod(projectName,username);
+
+        if(isPublic){
+            String data = projectRepository.getData(route).toString();
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+            JsonNode jsonNode = objectMapper.readTree(data);
+            return extractFields(jsonNode);
+        }
+        if(checkAuthentication.equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
+            if(apiKey == null){
+                throw new IllegalArgumentException("Need apikey to access.");
+            }
+                if(apiKey.equalsIgnoreCase(checkApiKey)){
+                    String data = projectRepository.getData(route).toString();
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                    JsonNode jsonNode = objectMapper.readTree(data);
+                    return extractFields(jsonNode);
+                }
+                throw new IllegalArgumentException("ApiKey isn't Correct");
+        }
+        throw new IllegalArgumentException("Only access with Token.");
+    }
+
+    @Override
     public String addUserToProject(UUID userId, UUID projectId){
         List<UUID> eachProjectId = projectRepository.getAllProjectId();
         for (UUID integer : eachProjectId) {
@@ -890,6 +916,49 @@ public class ProjectServiceImpl implements ProjectService {
             return ((UserDetails) principal).getUsername();
         } else {
             return principal.toString();
+        }
+    }
+
+    private Object extractFields(JsonNode node) {
+        if (node.isObject()) {
+            LinkedHashMap<String, Object> map = new LinkedHashMap<>();
+            ObjectMapper mapper = new ObjectMapper();
+            List<String> fieldNames = new ArrayList<>();
+
+            node.fieldNames().forEachRemaining(fieldNames::add);
+            for (String fieldName : fieldNames) {
+                JsonNode fieldNode = node.get(fieldName);
+                if (fieldNode.isValueNode()) {
+                    if (fieldNode.isInt()) {
+                        map.put(fieldName.toLowerCase(), fieldNode.asInt());
+                    } else {
+                        map.put(fieldName.toLowerCase(), fieldNode.asText());
+                    }
+                } else if (fieldNode.isObject()) {
+                    Object nestedMap = extractFields(fieldNode);
+                    map.put(fieldName.toLowerCase(), nestedMap);
+                } else if (fieldNode.isArray()) {
+                    var nestedList = mapper.convertValue(fieldNode, List.class);
+                    map.put(fieldName.toLowerCase(), nestedList);
+                }
+            }
+            return map;
+        } else {
+            if (node.isValueNode()) {
+                if (node.isInt()) {
+                    return node.asInt();
+                } else {
+                    return node.asText();
+                }
+            } else if (node.isArray()) {
+                List<Object> list = new ArrayList<>();
+                for (JsonNode arrayNode : node) {
+                    list.add(extractFields(arrayNode));
+                }
+                return list;
+            } else {
+                return null;
+            }
         }
     }
 
