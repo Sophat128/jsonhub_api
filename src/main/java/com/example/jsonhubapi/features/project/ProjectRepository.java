@@ -97,9 +97,15 @@ public interface ProjectRepository {
     List<UUID> getAllProjectId();
 
     @Select("""
-            select project_id from project where project_name = #{projectName}
-            """)
-    List<UUID> getProjectIdViaProjectName(String projectName);
+    SELECT project.project_id
+    FROM project
+    JOIN project_user ON project.project_id = project_user.project_id
+    WHERE project.project_name = #{projectName}
+    AND project_user.user_id = #{currentId}
+    AND project_user.group_role = #{owner}
+    """)
+    UUID getProjectIdViaProjectName(@Param("projectName") String projectName, @Param("currentId") UUID currentId, @Param("owner") String owner);
+
 
     @Select("""
             SELECT project_name from project where is_public = true
@@ -419,4 +425,15 @@ public interface ProjectRepository {
                         
             """)
     List<UUID> getProjectIdByProjectNameAndCurrentId(String projectName, UUID currentId);
+
+    @Select("""
+            select project_id from project where project_name = #{projectName}
+            """)
+    List<UUID> getProjectIdByNameofProject(String projectName);
+
+    @Select("""
+            insert into project_user (user_id, project_id, group_role, sub_role)
+            VALUES (#{userId},#{projectId},'USER','VIEW_ONLY')
+            """)
+    void addUserToProjectManually(UUID userId, UUID projectId);
 }

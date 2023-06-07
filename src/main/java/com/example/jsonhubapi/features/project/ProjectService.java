@@ -11,7 +11,8 @@ import java.util.UUID;
 @Service
 public interface ProjectService {
 
-    String addUserToProject(UUID userId, UUID projectId) throws MessagingException;
+    String addUserToManuallyProject(String gmail, UUID projectId) throws MessagingException;
+    String addUserToProject(UUID userId, UUID projectId);
 
     String updateApiKey(String projectName, String newApiKey);
 
@@ -19,7 +20,7 @@ public interface ProjectService {
 
     List<ResponseProject> getAllProjectOfUser();
 
-    List<UUID> getProjectIdViaProName(String projectName);
+    UUID getProjectIdViaProName(String projectName);
 
     String getUserEmail(UUID userId);
 
