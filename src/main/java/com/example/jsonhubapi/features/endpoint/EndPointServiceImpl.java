@@ -137,6 +137,10 @@ public class EndPointServiceImpl implements EndPointService {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
         JsonNode jsonNode = objectMapper.readTree(endpointDataString);
+
+
+
+
         return extractFields(jsonNode);
     }
 

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import jakarta.mail.MessagingException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -247,14 +248,13 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseDetailProject listMember(UUID projectId) {
 
-        System.out.println("id: " + projectId);
-
         ProjectInfo getInfoProject = projectRepository.getSpecificProjectInfo(projectId);
-
-        System.out.println("Check : " + getInfoProject);
-
         List<UUID> countController = projectRepository.getControllerFromProjectId(projectId);
         List<UUID> getCountEndPoint = projectRepository.getAllEndpointOfEachController(projectId);
+
+        System.out.println("Check1: " + getInfoProject);
+        System.out.println("Check2: " + countController);
+        System.out.println("Check3: " + getCountEndPoint);
 
         for (UUID id : countController) {
             List<UUID> countEndPoint = projectRepository.getAllEndpointOfEachController(id);
@@ -837,6 +837,30 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public String addUserToManuallyProject(String gmail, UUID projectId) throws MessagingException {
+        UUID userId = projectRepository.getCurrentId(gmail);
+        if(userId != null){
+            List<UUID> eachProjectId = projectRepository.getAllProjectId();
+            for (UUID integer : eachProjectId) {
+                if (Objects.equals(integer, projectId)) {
+                    String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
+                    if (userRoles == null) {
+                        projectRepository.addUserToProjectManually(userId, projectId);
+                        return "Add Successfully";
+                    } else {
+                        if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
+                            throw new IllegalArgumentException("You're Already Owner of Project");
+                        } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
+                            throw new IllegalArgumentException("You're Already in Project");
+                        }
+                    }
+                }
+            }
+        }
+        throw new NotFoundExceptionClass("User not Found.");
+    }
+
+    @Override
     public String updateApiKey(String projectName,String newApiKey) {
         UUID currentId = projectRepository.getCurrentId(getUsernameOfCurrentUser());
         Boolean isPublic = projectRepository.checkPublic(currentId,projectName);
@@ -854,7 +878,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String deleteProject(String projectName) {
 
-        List<UUID> projectId = projectRepository.getProjectIdViaProjectName(projectName);
+        List<UUID> projectId = projectRepository.getProjectIdByNameofProject(projectName);
         List<UUID> userOwner = new ArrayList<>();
         for (UUID id :projectId) {
             List<UUID> ownerProjectId = projectRepository.getOwnerId(id, String.valueOf(Role.OWNER));
@@ -888,8 +912,8 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<UUID> getProjectIdViaProName(String projectName) {
-        return projectRepository.getProjectIdViaProjectName(projectName);
+    public UUID getProjectIdViaProName(String projectName) {
+        return projectRepository.getProjectIdViaProjectName(projectName,currentId(),String.valueOf(Role.OWNER));
     }
 
     UUID currentId()  {

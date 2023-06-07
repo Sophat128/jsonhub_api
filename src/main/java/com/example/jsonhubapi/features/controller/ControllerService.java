@@ -1,5 +1,6 @@
 package com.example.jsonhubapi.features.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,4 +17,6 @@ public interface ControllerService {
     List<String> endpointController(String controllerName, UUID projectId);
 
     List<ResponseInfoController> getAll(String projectName);
+
+    AllInfoController informationController(UUID projectId) throws JsonProcessingException;
 }

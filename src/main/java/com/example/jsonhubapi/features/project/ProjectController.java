@@ -179,14 +179,14 @@ public class ProjectController {
     }
 
     //Add New USER To Project (-Roles-USER)
-    @PostMapping("/invite/{userId}/{projectId}")
+    @PostMapping("/invite/{gmail}/{projectId}")
     @Operation(summary = "Manually-Insert-User-To-Projects")
-    public ResponseEntity<ResponseMessages<String>> AddUserToProject(@PathVariable UUID userId, @PathVariable UUID projectId) throws MessagingException {
+    public ResponseEntity<ResponseMessages<String>> AddUserToProject(@PathVariable String gmail, @PathVariable UUID projectId) throws MessagingException {
         ResponseMessages<String> responseInsertUser = new ResponseMessages<>();
         responseInsertUser.setDate(LocalDateTime.now());
         responseInsertUser.setStatus(true);
-        responseInsertUser.setPayload(projectService.addUserToProject(userId, projectId));
-        emailService.sendMassages(projectService.getUserEmail(userId));
+        responseInsertUser.setPayload(projectService.addUserToManuallyProject(gmail, projectId));
+        emailService.sendMassages(gmail);
         return ResponseEntity.ok().body(responseInsertUser);
     }
 
