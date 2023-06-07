@@ -145,9 +145,10 @@ public class AuthController {
 
         try {
             authenticate(authenticationRequest.getEmail(), authenticationRequest.getPassword());
-        } catch (BadCredentialsException e) {
-            throw new BadCredentialsException("Invalid email or password");
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid email or password");
         }
+
         AuthenticationResponse authenticationResponse = new AuthenticationResponse();
         final UserDetails userDetails = authService
                     .loadUserByUsername(authenticationRequest.getEmail());

@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.project;
 
 import com.example.jsonhubapi.model.response.ResponseProject;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.mail.MessagingException;
 import org.springframework.stereotype.Service;
 
@@ -47,4 +48,10 @@ public interface ProjectService {
     String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
+
+    String updateProject(UUID projectId,String newProjectName);
+
+    List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
+
+    Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
 }

@@ -72,6 +72,8 @@ public class DataBaseSecurity{
                                 "/api/mock/**",
                                 "/api/endpoint-url/**",
                                 "/api/v1/predefine/**",
+                                "/api/file-images",
+                                "/api/authorization/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()
