@@ -206,14 +206,10 @@ public class ProjectServiceImpl implements ProjectService {
 
         HashMap<String,List<UUID>> responseControllerOfProject = new HashMap<>();
         List<UUID> allProjectOfCurrentUser = projectRepository.getAllProjectIdByCurrentId(currentId());
-
-        List<UUID> responseAllController = new ArrayList<>();
         List<String> responseProjectName = new ArrayList<>();
 
         for (UUID id : allProjectOfCurrentUser) {
             List<UUID> allController = projectRepository.getAllController(currentId(), id);
-            responseAllController.addAll(allController);
-
             List<String> projectName = projectRepository.getNameProjects(id);
             responseProjectName.addAll(projectName);
             responseControllerOfProject.put(String.valueOf(id), allController);
@@ -251,7 +247,12 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseDetailProject listMember(UUID projectId) {
 
+        System.out.println("id: " + projectId);
+
         ProjectInfo getInfoProject = projectRepository.getSpecificProjectInfo(projectId);
+
+        System.out.println("Check : " + getInfoProject);
+
         List<UUID> countController = projectRepository.getControllerFromProjectId(projectId);
         List<UUID> getCountEndPoint = projectRepository.getAllEndpointOfEachController(projectId);
 
@@ -280,7 +281,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getInfoProject(String projectName) {
-        List<UUID> projectId = projectRepository.getProjectIdByProjectName(projectName);
+        List<UUID> projectId = projectRepository.getProjectIdByProjectNameAndCurrentId(projectName,currentId());
 
         List<UUID> responseCountURL = new ArrayList<>();
 
@@ -490,25 +491,19 @@ public class ProjectServiceImpl implements ProjectService {
         Map<UUID, MergedObject> responseAllInfo = new HashMap<>();
 
         List<MergedObject> mergedList = new ArrayList<>();
-
-        List<MergedObject> responseMergedList = new ArrayList<>();
-
         List<ResponseProjectInfo> projectInfoList = new ArrayList<>();
-        List<ResponseProjectInfo> responseProjectInfoList = new ArrayList<>();
 
         IntStream.range(0, projectId.size()).forEach(i -> {
             ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
             responseProjectInfo.setUrlEndpoint(responseCountEndpointURL.get(projectId.get(i)));
             responseProjectInfo.setProjectInfo(projectInfos.get(i));
             projectInfoList.add(responseProjectInfo);
-            responseProjectInfoList.addAll(projectInfoList);
         });
         IntStream.range(0, projectId.size()).forEach(i -> {
             MergedObject mergedObject = new MergedObject();
             mergedObject.setProjectInfo(projectInfoList.get(i));
             mergedObject.setUserInfo(responseUserInfo.get(i));
             mergedList.add(mergedObject);
-            responseMergedList.addAll(mergedList);
         });
         IntStream.range(0, projectId.size()).forEach(i -> {
             setAll.put(projectId.get(i), mergedList.get(i));
@@ -575,7 +570,6 @@ public class ProjectServiceImpl implements ProjectService {
                 responseCountEndpointURL.putAll(returnCountEndpointURL);
             }
         }
-
         List<UUID> listUserId = new ArrayList<>();
         List<ProjectInfo> projectInfos = new ArrayList<>();
         List<ResponseUser> responseUserInfo = new ArrayList<>();
@@ -589,7 +583,6 @@ public class ProjectServiceImpl implements ProjectService {
             List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
             responseUserInfo.addAll(userInfo);
         });
-
 
         Map<UUID, MergedObject> setAll = new HashMap<>();
         Map<UUID, MergedObject> responseAllInfo = new HashMap<>();
@@ -667,7 +660,6 @@ public class ProjectServiceImpl implements ProjectService {
     public List<ResponseInfo> getAllInfoPublicProject() {
 
         List<UUID> projectId = projectRepository.getAllInfoProjectUserView(true);
-        HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId =  new ArrayList<>();
         HashMap<UUID, Integer> returnCountEndpointURL = new HashMap<>();
         for(UUID value : projectId) {
@@ -677,13 +669,10 @@ public class ProjectServiceImpl implements ProjectService {
             if (ResponseControllerId.size() != 0) {
                 for (UUID uuid : ResponseControllerId) {
                     List<UUID> countEndpoint = projectRepository.getAllEndpointOfEachController(uuid);
-//                    responseCountURL.addAll(countEndpoint);
                     returnCountEndpointURL.put(value, countEndpoint.size());
-                    responseCountEndpointURL.putAll(returnCountEndpointURL);
                 }
             } else {
                 returnCountEndpointURL.put(value, 0);
-                responseCountEndpointURL.putAll(returnCountEndpointURL);
             }
         }
 
@@ -706,9 +695,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         List<MergedObject> mergedList = new ArrayList<>();
 
-        List<MergedObject> responseMergedList = new ArrayList<>();
         List<ResponseProjectInfo> projectInfoList = new ArrayList<>();
-        List<ResponseProjectInfo> responseProjectInfoList = new ArrayList<>();
 
         for (int i = 0; i < projectId.size(); i++) {
             ResponseProjectInfo responseProjectInfo = new ResponseProjectInfo();
@@ -716,7 +703,6 @@ public class ProjectServiceImpl implements ProjectService {
             responseProjectInfo.setUrlEndpoint(returnCountEndpointURL.get(projectId.get(i)));
             responseProjectInfo.setProjectInfo(projectInfos.get(i));
             projectInfoList.add(responseProjectInfo);
-            responseProjectInfoList.addAll(projectInfoList);
 
         }
 
@@ -726,7 +712,6 @@ public class ProjectServiceImpl implements ProjectService {
 
             mergedObject.setUserInfo(responseUserInfo.get(i));
             mergedList.add(mergedObject);
-            responseMergedList.addAll(mergedList);
         }
 
         for (int i = 0; i < projectId.size(); i++) {
@@ -797,6 +782,7 @@ public class ProjectServiceImpl implements ProjectService {
         }
         return requestURL;
     }
+
     @Override
     public Object accessEndpoint(String route, String apiKey) throws JsonProcessingException {
         String[] components = route.split("/");

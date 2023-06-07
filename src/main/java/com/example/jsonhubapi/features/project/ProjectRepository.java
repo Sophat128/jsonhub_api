@@ -265,9 +265,14 @@ public interface ProjectRepository {
     List<ProjectInfo> getProjectInfo(UUID uuid);
 
     @Select("""
-            Select project_name,is_public,created_date,updated_date from project where project_id = #{uuid}
+            Select project_name,is_public,created_date,updated_date from project where project_id = #{projectId}
             """)
-    @ResultMap("projectMap")
+    @Results(id = "mapperProject", value = {
+            @Result(property = "projectName",column = "project_name"),
+            @Result(property = "isPublic",column = "is_public"),
+            @Result(property = "createdDate",column = "created_date"),
+            @Result(property = "updatedDate",column = "updated_date"),
+    })
     ProjectInfo getSpecificProjectInfo(UUID projectId);
 
     @Select("""
@@ -405,4 +410,13 @@ public interface ProjectRepository {
             )    
             """)
     String getAuthenticationMethod(String projectName, String username);
+
+    @Select("""
+            SELECT p.project_id
+            FROM project_user pu
+            INNER JOIN project p ON pu.project_id = p.project_id
+            WHERE p.project_name = #{projectName} AND pu.user_id = #{currentId};
+                        
+            """)
+    List<UUID> getProjectIdByProjectNameAndCurrentId(String projectName, UUID currentId);
 }
