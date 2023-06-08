@@ -30,10 +30,9 @@ public class ControllerServiceImpl implements ControllerService{
         String projectName = controllerRepository.getProjectName(projectId);
         String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
         String baseRoute = username+"/"+projectName+"/"+myController.getControllerName();
-
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
-
         String groupRole = controllerRepository.getRole(currentId(),projectId);
+
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
         for (String name : allController) {
             if(name.equals(myController.getControllerName())){
@@ -199,6 +198,11 @@ public class ControllerServiceImpl implements ControllerService{
         infoController.setProjectId(String.valueOf(projectId));
         infoController.setControllerInfo(listControllerInfo);
         return infoController;
+    }
+
+    @Override
+    public UUID controllerId(String controllerName, UUID projectId) {
+        return controllerRepository.getControllerID(controllerName,projectId);
     }
 
 

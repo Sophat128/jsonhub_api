@@ -433,7 +433,7 @@ public interface ProjectRepository {
 
     @Select("""
             insert into project_user (user_id, project_id, group_role, sub_role)
-            VALUES (#{userId},#{projectId},'USER','VIEW_ONLY')
+            VALUES (#{userId},#{projectId},'USER',#{subRole})
             """)
-    void addUserToProjectManually(UUID userId, UUID projectId);
+    void addUserToProjectManually(UUID userId, UUID projectId, String subRole);
 }

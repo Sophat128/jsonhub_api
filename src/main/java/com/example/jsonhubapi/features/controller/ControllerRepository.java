@@ -146,4 +146,9 @@ public interface ControllerRepository{
             @Result(property = "updatedDate", column = "updated_date"),
     })
     List<EndpointResponse> getListInfoEndpoint(UUID controllerId);
+
+    @Select("""
+            Select controller_id from controller where controller_name = #{controllerName} AND project_id = #{projectId}
+            """)
+    UUID getControllerID(String controllerName, UUID projectId);
 }

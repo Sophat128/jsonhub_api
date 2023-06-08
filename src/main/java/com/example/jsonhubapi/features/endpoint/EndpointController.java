@@ -148,12 +148,11 @@ public class EndpointController {
     //Delete Endpoint if User Roles-Owner
     @DeleteMapping("/endpoint")
     @Operation(summary = "delete-endpoint (OWNER AND EDITOR)")
-    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@RequestParam String controllerName,
-                                                         @RequestParam UUID currentEndpoint) {
+    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@RequestParam UUID endpointId) {
         ResponseMessages<String> responseDelete = new ResponseMessages<>();
         responseDelete.setDate(LocalDateTime.now());
         responseDelete.setStatus(true);
-        responseDelete.setPayload(endPointService.deleteEndpointByOwner(controllerName,currentEndpoint));
+        responseDelete.setPayload(endPointService.deleteEndpointByOwner(endpointId));
         return ResponseEntity.ok().body(responseDelete);
     }
 
