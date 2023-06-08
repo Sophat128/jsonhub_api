@@ -40,9 +40,9 @@ public interface EndPointRepository {
     Integer getControllerIdByControllerName(String controllerName);
 
     @Select("""
-            delete from endpoint where endpoint_url = #{endpoint}
+            delete from endpoint where endpoint_id = #{endpointId}
             """)
-    void deleteEndPoint(UUID endpoint);
+    void deleteEndPoint(UUID endpointId);
 
     @Select("""
             select endpoint_url from endpoint where controller_id = #{findControllerId}
@@ -50,14 +50,14 @@ public interface EndPointRepository {
     List<UUID> getEndPointByController(Integer findControllerId);
 
     @Select("""
-            select group_roles from project_user where user_id = #{currentId} AND project_id = #{findProjectId}
+            SELECT group_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
             """)
-    String getUserRolesInGroup(UUID currentId, UUID findProjectId);
+    String getUserRolesInGroup(UUID currentId, UUID projectId);
 
     @Select("""
-            select sub_roles from project_user where user_id = #{currentId} AND project_id = #{findProjectId}
+            SELECT sub_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
             """)
-    String getSubRoles(UUID currentId, UUID findProjectId);
+    String getSubRoles(UUID currentId, UUID projectId);
 
     @Select("""
             select controller_name from controller
@@ -141,4 +141,13 @@ public interface EndPointRepository {
             """)
     String getBaseRoute(UUID controllerId);
 
+    @Select("""
+            Select controller_id from endpoint where endpoint_id = #{endpointId}
+            """)
+    UUID getControllerID(UUID endpointId);
+
+    @Select("""
+            Select endpoint_id from endpoint where endpoint_id = #{endpointId}
+            """)
+    UUID getEndPoint(UUID endpointId);
 }

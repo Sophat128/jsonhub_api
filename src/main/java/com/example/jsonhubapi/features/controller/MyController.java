@@ -57,6 +57,18 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
+    //Get ControllerId by ControllerName and ProjectId
+    @GetMapping("/controllerId")
+    @Operation(summary = "endpoint-Controller")
+    public ResponseEntity<ResponseMessages<UUID>> getControllerId(@RequestParam String controllerName, @RequestParam UUID projectId){
+        ResponseMessages<UUID> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.controllerId(controllerName,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+
     //Update Controller
     @PutMapping("/update")
     @Operation(summary = "Update-Controller")

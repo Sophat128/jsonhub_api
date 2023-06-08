@@ -11,7 +11,7 @@ import java.util.UUID;
 @Service
 public interface ProjectService {
 
-    String addUserToManuallyProject(String gmail, UUID projectId) throws MessagingException;
+    String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser) throws MessagingException;
     String addUserToProject(UUID userId, UUID projectId);
 
     String updateApiKey(String projectName, String newApiKey);

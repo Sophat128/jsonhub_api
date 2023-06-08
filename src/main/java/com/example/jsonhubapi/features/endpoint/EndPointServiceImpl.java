@@ -301,38 +301,28 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
-    public String deleteEndpointByOwner(String controllerName, UUID currentEndpoint) {
+    public String deleteEndpointByOwner(UUID endpointId) {
 
-        UUID controllerId = endPointRepository.getControllerId(controllerName);
-        UUID projectId = endPointRepository.getProjectIdByControllerId(controllerId);
-        Integer findControllerId = endPointRepository.getControllerIdByControllerName(controllerName);
-        List<UUID> endpoint = endPointRepository.getEndPointByController(findControllerId);
-        List<String> AllController = endPointRepository.getAllController();
+        UUID isExist = endPointRepository.getEndPoint(endpointId);
+        if(String.valueOf(isExist).equalsIgnoreCase(String.valueOf(endpointId))){
+            UUID controllerId = endPointRepository.getControllerID(endpointId);
+            UUID projectId = endPointRepository.getProjectIdByControllerId(controllerId);
+            String userRoles = endPointRepository.getUserRolesInGroup(currentId(),projectId);
+            String subRoles = endPointRepository.getSubRoles(currentId(),projectId);
 
-        for (String s : AllController) {
-            if (s.equalsIgnoreCase(controllerName)) {
-                for (UUID uuid : endpoint) {
-                    if (uuid.equals(currentEndpoint)) {
-                        String userRoles = endPointRepository.getUserRolesInGroup(currentId(), projectId);
-                        String subRoles = endPointRepository.getSubRoles(currentId(), projectId);
-                        if (userRoles.equalsIgnoreCase("OWNER")) {
-                            endPointRepository.deleteEndPoint(currentEndpoint);
-                            return "Delete Successfully";
-                        } else {
-                            if (subRoles.equalsIgnoreCase("EDITOR")) {
-                                endPointRepository.deleteEndPoint(currentEndpoint);
-                                return "Delete Successfully";
-
-                            } else {
-                                throw new IllegalArgumentException("You Can Only View...");
-                            }
-                        }
-                    }
+            if (userRoles.equalsIgnoreCase("OWNER")) {
+                endPointRepository.deleteEndPoint(endpointId);
+                return "Delete Successfully";
+            } else{
+                if (subRoles.equalsIgnoreCase("EDITOR")) {
+                    endPointRepository.deleteEndPoint(endpointId);
+                    return "Delete Successfully";
+                } else {
+                    throw new IllegalArgumentException("You Can Only View...");
                 }
-                throw new NotFoundExceptionClass("Endpoint Does not Exists");
             }
         }
-        return "";
+        throw new NotFoundExceptionClass("This endpoint is not exist");
     }
 
     private Object extractFields(JsonNode node) {

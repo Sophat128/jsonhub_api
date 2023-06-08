@@ -837,7 +837,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String addUserToManuallyProject(String gmail, UUID projectId) throws MessagingException {
+    public String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser) throws MessagingException {
         UUID userId = projectRepository.getCurrentId(gmail);
         if(userId != null){
             List<UUID> eachProjectId = projectRepository.getAllProjectId();
@@ -845,7 +845,7 @@ public class ProjectServiceImpl implements ProjectService {
                 if (Objects.equals(integer, projectId)) {
                     String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
                     if (userRoles == null) {
-                        projectRepository.addUserToProjectManually(userId, projectId);
+                        projectRepository.addUserToProjectManually(userId, projectId, roleUser.name());
                         return "Add Successfully";
                     } else {
                         if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {

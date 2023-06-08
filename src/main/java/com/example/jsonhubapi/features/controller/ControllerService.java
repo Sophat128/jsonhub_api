@@ -19,4 +19,6 @@ public interface ControllerService {
     List<ResponseInfoController> getAll(String projectName);
 
     AllInfoController informationController(UUID projectId) throws JsonProcessingException;
+
+    UUID controllerId(String controllerName, UUID projectId);
 }
