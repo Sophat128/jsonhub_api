@@ -101,7 +101,7 @@ public interface EndPointRepository {
                 INSERT INTO endpoint(endpoint_url, method, response_body, header, mock_identify, path, created_date, updated_date, controller_id, created_by)\s
                 VALUES (#{endpointName} ,#{httpMethod},CAST(#{responseBody} AS JSON),'{"Content-Type": "application/json"}',#{mockIdentify},#{route},#{createdDate}, #{updatedDate},#{controllerId},#{currentId})
             """)
-    void methodPOST(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
+    void methodPOST(String httpMethod, UUID endpointName, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
     @Select("""
             update endpoint set response_body = CAST(#{myJson} AS JSON) WHERE endpoint_url = #{endpoint}

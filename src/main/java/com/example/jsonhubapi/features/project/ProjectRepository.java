@@ -344,7 +344,7 @@ public interface ProjectRepository {
     List<String> getProjectName(UUID currentId, String owner);
 
     @Select("""
-            Update project set project_name = #{newProjectName}, updated_create = #{updatedDate} where project_id = #{projectId}
+            Update project set project_name = #{newProjectName}, updated_date = #{updatedDate} where project_id = #{projectId}
             """)
     String updateProjectName(String newProjectName, UUID projectId, LocalDateTime updatedDate);
 
