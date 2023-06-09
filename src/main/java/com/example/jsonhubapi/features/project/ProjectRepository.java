@@ -297,9 +297,9 @@ public interface ProjectRepository {
                 WHERE group_role = 'OWNER'
                   AND project_id IN (SELECT project_id FROM project)
                   AND user_id = #{currentId}
-                ORDER BY project_id ASC;                                       
+                ORDER BY project_id ASC                                   
             """)
-    List<UUID> getAllProjectIdForInfo(UUID curentId);
+    List<UUID> getAllProjectIdForInfo(UUID currentId);
 
     @Select("""
             SELECT project.is_public

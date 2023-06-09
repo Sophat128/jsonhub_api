@@ -1,6 +1,8 @@
 package com.example.jsonhubapi.features.endpoint;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.springframework.stereotype.Repository;
 
@@ -149,4 +151,25 @@ public interface EndPointRepository {
             Select endpoint_id from endpoint where endpoint_id = #{endpointId}
             """)
     UUID getEndPoint(UUID endpointId);
+
+    @Select("""
+            SELECT e.endpoint_id, e.created_date, e.method
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
+            """)
+    @Results(id = "endpointMap", value = {
+            @Result(property = "endpointId", column ="endpoint_id"),
+            @Result(property = "createdDate", column ="created_date"),
+            @Result(property = "method", column ="method"),
+    })
+    ResponseInfoEndpoint getInfoEndpoint(String route);
+
+    @Select("""
+            SELECT e.header
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
+            """)
+    Object getHeader(String route);
 }

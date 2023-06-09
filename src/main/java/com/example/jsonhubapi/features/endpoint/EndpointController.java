@@ -135,7 +135,6 @@ public class EndpointController {
         return ResponseEntity.ok().body(responses);
 
     }
-
     //Edit Url
     @PutMapping("/endpoint")
     @Operation(summary = "modify-url-endpoint")

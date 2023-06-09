@@ -168,12 +168,29 @@ public class EndPointServiceImpl implements EndPointService {
 
     @Override
     public ResponseEntity<Object> getData(String route) throws JsonProcessingException {
-        String data = endPointRepository.getData(route).toString();
 
+//        ResponseInfoEndpoint responseInfoEndpoint = endPointRepository.getInfoEndpoint(route);
+
+        //Get ResponseBody
+        String data = endPointRepository.getData(route).toString();
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
         JsonNode jsonNode = objectMapper.readTree(data);
         Object response =  extractFields(jsonNode);
+
+
+//        responseInfoEndpoint.setResponseBody(response);
+//
+//        //Get Header
+//        String header = endPointRepository.getHeader(route).toString();
+//        ObjectMapper objectMapper1 = new ObjectMapper();
+//        objectMapper1.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+//        JsonNode jsonNode1 = objectMapper1.readTree(header);
+//        Object response1 =  extractFields(jsonNode1);
+//        responseInfoEndpoint.setHeader(response1);
+//
+//        System.out.println("Check Obj: " + responseInfoEndpoint);
+
         return ResponseEntity.ok(response);
     }
 
