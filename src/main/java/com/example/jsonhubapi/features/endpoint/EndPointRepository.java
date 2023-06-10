@@ -16,7 +16,7 @@ import java.util.UUID;
 public interface EndPointRepository {
 
     @Select("""
-        insert into endpoint(endpoint_url,request_body,response_body,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
+        insert into endpoint(endpoint_url,request_body,header,response_body,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST('{\"Content-type\": \"Application/Json\"}' AS JSONB) ,CAST(#{responseBody} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
     void methodGET(String httpMethod, UUID endpointName, String data, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
@@ -100,7 +100,7 @@ public interface EndPointRepository {
     List<String> getPath(UUID controllerId);
 
     @Select("""
-        insert into endpoint (endpoint_url,request_body,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
+        insert into endpoint (endpoint_url,request_body,header,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST('{\"Content-type\": \"Application/Json\"}' AS JSONB), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
     void methodPOST(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
@@ -120,12 +120,12 @@ public interface EndPointRepository {
     String getAuthenticationMethod(UUID endpoint);
 
     @Select("""
-        insert into endpoint (endpoint_url,request_body,response_body,created_date,updated_date,mock_identify,method,created_by,controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST(#{responseBody} AS JSON),#{createdDate},#{updatedDate},#{mockIdentify},#{httpMethod},#{currentId},#{controllerId},#{route})
+        insert into endpoint (endpoint_url,request_body,header,response_body,created_date,updated_date,mock_identify,method,created_by,controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST('{\"Content-type\": \"Application/Json\"}' AS JSONB),CAST(#{responseBody} AS JSON),#{createdDate},#{updatedDate},#{mockIdentify},#{httpMethod},#{currentId},#{controllerId},#{route})
         """)
     void methodDELETE(String httpMethod, UUID endpointName, String data, String responseBody, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
     @Select("""
-        insert into endpoint (endpoint_url,request_body,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
+        insert into endpoint (endpoint_url,request_body,header,created_date,updated_date,mock_identify,method, created_by, controller_id,path) values (#{endpointName} ,CAST(#{data} AS JSON),CAST('{\"Content-type\": \"Application/Json\"}' AS JSONB), #{createdDate}, #{updatedDate}, #{mockIdentify},#{httpMethod}, #{currentId}, #{controllerId},#{route})
         """)
     void methodUPDATE(String httpMethod, UUID endpointName, String data, String mockIdentify, UUID currentId, UUID controllerId, LocalDateTime createdDate, LocalDateTime updatedDate, String route);
 
