@@ -36,5 +36,8 @@ public interface ProductRepository {
     @Result(column = "predefined_data", property = "data")
     JsonModel getProductById(@Param("id") Long id);
 
-
+    @Select("""
+            
+            """)
+    String postProductPredefine(String myJson);
 }

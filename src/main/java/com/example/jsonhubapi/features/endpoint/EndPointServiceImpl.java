@@ -25,8 +25,6 @@ public class EndPointServiceImpl implements EndPointService {
 
     @Override
     public String insertData(EndpointController.HttpMethod httpMethod, String data, String mockIdentify, UUID currentId, UUID controllerId, String path) throws JsonProcessingException {
-
-        System.out.println("Data: " + data);
         String baseRoute = endPointRepository.getBaseRoute(controllerId);
         UUID endpointName = UUID.randomUUID();
 
@@ -49,7 +47,6 @@ public class EndPointServiceImpl implements EndPointService {
                     throw new IllegalArgumentException("This route is already exists.");
                 }
             }
-            System.out.println("DATA ti 3 : "  + myJson);
             endPointRepository.methodGET(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
             return  "http://localhost:8080/api/mock/"+baseRoute +"/"+ path;
         }else if(httpMethod.name().equalsIgnoreCase("POST")){

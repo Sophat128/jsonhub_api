@@ -10,4 +10,10 @@ public interface PlayerService {
     JsonModel insertPlayer(JsonModel jsonModel) throws JsonProcessingException;
 
     Object getPlayerById(Integer id);
+
+    String updatePlayerPredefine();
+
+    String deletePlayerPredefine();
+
+    String postPlayerPredefine(String requestBody);
 }
