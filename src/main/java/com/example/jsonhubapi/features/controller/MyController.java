@@ -68,7 +68,6 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
-
     //Update Controller
     @PutMapping("/update")
     @Operation(summary = "Update-Controller")

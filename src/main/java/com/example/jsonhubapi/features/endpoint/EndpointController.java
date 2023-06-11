@@ -40,8 +40,6 @@ public class EndpointController {
                                                                    @RequestBody String requestBody,
                                                                    @RequestParam String route) throws JsonProcessingException {
 
-
-
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
         String response = endPointService.insertData(httpMethod,requestBody,mockIdentify, currentId, controllerId,route);
