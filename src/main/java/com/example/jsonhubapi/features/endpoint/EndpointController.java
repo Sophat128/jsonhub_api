@@ -41,9 +41,8 @@ public class EndpointController {
                                                                    @RequestParam String route) throws JsonProcessingException {
 
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
-        String response = endPointService.insertData(httpMethod,requestBody, mockIdentify, currentId, controllerId,route);
+        String response = endPointService.insertData(httpMethod,requestBody,mockIdentify, currentId, controllerId,route);
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
@@ -135,7 +134,6 @@ public class EndpointController {
         return ResponseEntity.ok().body(responses);
 
     }
-
     //Edit Url
     @PutMapping("/endpoint")
     @Operation(summary = "modify-url-endpoint")

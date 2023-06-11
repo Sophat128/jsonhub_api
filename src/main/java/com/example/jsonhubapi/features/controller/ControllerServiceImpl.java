@@ -45,7 +45,7 @@ public class ControllerServiceImpl implements ControllerService{
         }else if (subRole.equals("VIEWER")){
             throw new IllegalArgumentException("You can only View...");
         }else if (groupRole.equals(null)){
-            throw new NotFoundExceptionClass("Project doesn't Exist");
+            throw new IllegalArgumentException("You're not member in this project");
         }else{
             throw new IllegalArgumentException("You're not member in this project");
         }

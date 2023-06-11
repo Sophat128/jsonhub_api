@@ -66,13 +66,18 @@ public class UserServiceImpl implements UserService {
         }
 
         if(fullName != null){
+
             if(profileImage != null){
                 String profileFile = profileImage.getOriginalFilename();
                 File dest = new File(directoryPath.toFile(), profileFile);
                 profileImage.transferTo(dest);
 
                 if(coverImage != null){
-                    userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
+                    String coverFile = coverImage.getOriginalFilename();
+                    File destCover = new File(directoryPath.toFile(), coverFile);
+                    coverImage.transferTo(destCover);
+
+                    userRepository.updateUserInfo(fullName,profileFile,coverFile,updated_at,getUsernameOfCurrentUser());
                     return "Update Successfully";
                 }else{
                     userRepository.updateFullNameAndProfileImage(fullName,profileFile,updated_at,getUsernameOfCurrentUser());
@@ -117,8 +122,8 @@ public class UserServiceImpl implements UserService {
                 }
             }
         }
-        userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
-        return "Update Successfully";
+//        userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
+        return "";
     }
     @Override
     public String updateUsername(String username) {

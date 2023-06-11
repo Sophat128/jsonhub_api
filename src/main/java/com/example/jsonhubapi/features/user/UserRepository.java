@@ -47,7 +47,7 @@ public interface UserRepository {
     @Select("""
             update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_date = #{updatedAt} where email = #{email}
             """)
-    void updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage, LocalDateTime updatedAt, String email);
+    void updateUserInfo(String fullName, String profileImage, String coverImage, LocalDateTime updatedAt, String email);
 
     @Select("""
             update app_user set username = #{username} where email = #{email}
