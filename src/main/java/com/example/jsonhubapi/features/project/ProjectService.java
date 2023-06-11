@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.project;
 
 import com.example.jsonhubapi.model.response.ResponseProject;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.mail.MessagingException;
 import org.springframework.stereotype.Service;
 
@@ -10,7 +11,8 @@ import java.util.UUID;
 @Service
 public interface ProjectService {
 
-    String addUserToProject(UUID userId, UUID projectId) throws MessagingException;
+    String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser) throws MessagingException;
+    String addUserToProject(UUID userId, UUID projectId);
 
     String updateApiKey(String projectName, String newApiKey);
 
@@ -18,7 +20,7 @@ public interface ProjectService {
 
     List<ResponseProject> getAllProjectOfUser();
 
-    List<UUID> getProjectIdViaProName(String projectName);
+    UUID getProjectIdViaProName(String projectName);
 
     String getUserEmail(UUID userId);
 
@@ -47,4 +49,10 @@ public interface ProjectService {
     String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
+
+    String updateProject(UUID projectId,String newProjectName);
+
+    List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
+
+    Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
 }

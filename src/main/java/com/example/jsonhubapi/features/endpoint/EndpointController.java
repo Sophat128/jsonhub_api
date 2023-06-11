@@ -43,7 +43,6 @@ public class EndpointController {
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
 
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
-
         String response = endPointService.insertData(httpMethod,requestBody, mockIdentify, currentId, controllerId,route);
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -149,12 +148,11 @@ public class EndpointController {
     //Delete Endpoint if User Roles-Owner
     @DeleteMapping("/endpoint")
     @Operation(summary = "delete-endpoint (OWNER AND EDITOR)")
-    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@RequestParam String controllerName,
-                                                         @RequestParam UUID currentEndpoint) {
+    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@RequestParam UUID endpointId) {
         ResponseMessages<String> responseDelete = new ResponseMessages<>();
         responseDelete.setDate(LocalDateTime.now());
         responseDelete.setStatus(true);
-        responseDelete.setPayload(endPointService.deleteEndpointByOwner(controllerName,currentEndpoint));
+        responseDelete.setPayload(endPointService.deleteEndpointByOwner(endpointId));
         return ResponseEntity.ok().body(responseDelete);
     }
 
@@ -173,8 +171,6 @@ public class EndpointController {
         POST,
         PUT
     }
-
-
 
 }
 

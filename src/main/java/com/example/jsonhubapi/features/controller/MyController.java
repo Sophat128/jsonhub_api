@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.controller;
 
 import com.example.jsonhubapi.model.response.ResponseMessages;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,17 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
+    //Get Info Controller
+    @GetMapping("/info-controller/{projectId}")
+    @Operation(summary = "Information controller of projects")
+    public ResponseEntity<ResponseMessages<AllInfoController>> infoController(@PathVariable UUID projectId) throws JsonProcessingException {
+        ResponseMessages<AllInfoController> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.informationController(projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
     //Create Controller of Projects
     @PostMapping("/insert")
     @Operation(summary = "Create-Controller")
@@ -44,6 +56,18 @@ public class MyController {
         responses.setPayload(controllerService.insertController(controller,projectId));
         return ResponseEntity.ok().body(responses);
     }
+
+    //Get ControllerId by ControllerName and ProjectId
+    @GetMapping("/controllerId")
+    @Operation(summary = "endpoint-Controller")
+    public ResponseEntity<ResponseMessages<UUID>> getControllerId(@RequestParam String controllerName, @RequestParam UUID projectId){
+        ResponseMessages<UUID> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.controllerId(controllerName,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
 
     //Update Controller
     @PutMapping("/update")

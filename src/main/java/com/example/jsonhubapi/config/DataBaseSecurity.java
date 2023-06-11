@@ -61,6 +61,7 @@ public class DataBaseSecurity{
                         .requestMatchers(
                                 "/api/forget-password",
                                 "/api/resend-code",
+                                "/api/file-images",
                                 "/api/all-info-public-project",
                                 "/api/file-images",
                                 "/api/verification",
@@ -74,6 +75,8 @@ public class DataBaseSecurity{
                                 "/api/mock/**",
                                 "/api/endpoint-url/**",
                                 "/api/v1/predefine/**",
+                                "/api/file-images",
+                                "/api/authorization/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger/ui.html").permitAll()

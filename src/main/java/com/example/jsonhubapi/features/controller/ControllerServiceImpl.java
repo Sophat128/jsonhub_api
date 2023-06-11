@@ -1,12 +1,18 @@
 package com.example.jsonhubapi.features.controller;
 
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
+import com.example.jsonhubapi.features.project.EndpointResponse;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,10 +30,9 @@ public class ControllerServiceImpl implements ControllerService{
         String projectName = controllerRepository.getProjectName(projectId);
         String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
         String baseRoute = username+"/"+projectName+"/"+myController.getControllerName();
-
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
-
         String groupRole = controllerRepository.getRole(currentId(),projectId);
+
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
         for (String name : allController) {
             if(name.equals(myController.getControllerName())){
@@ -150,6 +155,99 @@ public class ControllerServiceImpl implements ControllerService{
 
             return responseInfoControllers;
         }
+
+    @Override
+    public AllInfoController informationController(UUID projectId) throws JsonProcessingException {
+        AllInfoController infoController = new AllInfoController();
+        List<ControllerInfo> listControllerInfo = new ArrayList<>();
+
+        List<String> controllerName = controllerRepository.getControllerNameByProjectId(projectId, currentId());
+        List<UUID> controllerId = controllerRepository.getControllerIdByProjectId(projectId, currentId());
+
+        for (int i = 0; i < controllerName.size(); i++) {
+            ControllerInfo controllerInfo = new ControllerInfo();
+            controllerInfo.setControllerName(controllerName.get(i));
+
+            List<EndpointResponse> listInfoEndpoint = controllerRepository.getListInfoEndpoint(controllerId.get(i));
+
+            for (EndpointResponse endpointResponse : listInfoEndpoint) {
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                JsonNode jsonNode = objectMapper.readTree(endpointResponse.getResponseBody().toString());
+                Object responseBody = extractFields(jsonNode);
+
+                ObjectMapper objectMapper1 = new ObjectMapper();
+                objectMapper1.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                JsonNode jsonNode1 = objectMapper1.readTree(endpointResponse.getHeader().toString());
+                Object header = extractFields(jsonNode1);
+
+                ObjectMapper objectMapper2 = new ObjectMapper();
+                objectMapper2.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                JsonNode jsonNode2 = objectMapper.readTree(endpointResponse.getRequestBody().toString());
+                Object requestBody = extractFields(jsonNode2);
+
+                endpointResponse.setResponseBody(responseBody);
+                endpointResponse.setHeader(header);
+                endpointResponse.setRequestBody(requestBody);
+            }
+
+            controllerInfo.setEndpointResponse(listInfoEndpoint);
+            listControllerInfo.add(controllerInfo);
+        }
+
+        infoController.setProjectId(String.valueOf(projectId));
+        infoController.setControllerInfo(listControllerInfo);
+        return infoController;
+    }
+
+    @Override
+    public UUID controllerId(String controllerName, UUID projectId) {
+        return controllerRepository.getControllerID(controllerName,projectId);
+    }
+
+
+    private Object extractFields(JsonNode node) {
+        if (node.isObject()) {
+            LinkedHashMap<String, Object> map = new LinkedHashMap<>();
+            ObjectMapper mapper = new ObjectMapper();
+            List<String> fieldNames = new ArrayList<>();
+
+            node.fieldNames().forEachRemaining(fieldNames::add);
+            for (String fieldName : fieldNames) {
+                JsonNode fieldNode = node.get(fieldName);
+                if (fieldNode.isValueNode()) {
+                    if (fieldNode.isInt()) {
+                        map.put(fieldName.toLowerCase(), fieldNode.asInt());
+                    } else {
+                        map.put(fieldName.toLowerCase(), fieldNode.asText());
+                    }
+                } else if (fieldNode.isObject()) {
+                    Object nestedMap = extractFields(fieldNode);
+                    map.put(fieldName.toLowerCase(), nestedMap);
+                } else if (fieldNode.isArray()) {
+                    var nestedList = mapper.convertValue(fieldNode, List.class);
+                    map.put(fieldName.toLowerCase(), nestedList);
+                }
+            }
+            return map;
+        } else {
+            if (node.isValueNode()) {
+                if (node.isInt()) {
+                    return node.asInt();
+                } else {
+                    return node.asText();
+                }
+            } else if (node.isArray()) {
+                List<Object> list = new ArrayList<>();
+                for (JsonNode arrayNode : node) {
+                    list.add(extractFields(arrayNode));
+                }
+                return list;
+            } else {
+                return null;
+            }
+        }
+    }
 
 
     UUID currentId(){

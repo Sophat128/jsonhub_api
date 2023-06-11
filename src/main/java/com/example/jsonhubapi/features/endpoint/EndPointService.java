@@ -11,10 +11,9 @@ public interface EndPointService {
 
     UUID getCurrentId(String usernameOfCurrentUser);
 
-    String deleteEndpointByOwner(String controllerName, UUID currentEndpoint);
+    String deleteEndpointByOwner(UUID currentEndpoint);
 
     Object getDataEndPoint(UUID endpoint) throws JsonProcessingException;
-
 
     String UpdateEndPoint(UUID endpoint, String newData) throws JsonProcessingException;
 

@@ -1,5 +1,6 @@
 package com.example.jsonhubapi.features.controller;
 
+import com.example.jsonhubapi.features.project.EndpointResponse;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
 
@@ -120,4 +121,34 @@ public interface ControllerRepository{
             Select username from app_user where email = #{usernameOfCurrentUser}
             """)
     String getUsername(String usernameOfCurrentUser);
+
+    @Select("""
+            Select controller_name from controller where project_id = #{projectId} AND user_id = #{currentId}
+            """)
+    List<String> getControllerNameByProjectId(UUID projectId, UUID currentId);
+    @Select("""
+            Select controller_id from controller where project_id = #{projectId} AND user_id = #{currentId}
+            """)
+    List<UUID> getControllerIdByProjectId(UUID projectId, UUID currentId);
+
+    @Select("""
+            Select endpoint_id, method,response_body,request_body, header,mock_identify,path,created_date,updated_date from endpoint where controller_id = #{controllerId}
+            """)
+    @Results(id = "endpointMapping" , value = {
+            @Result(property = "endpointId", column = "endpoint_id"),
+            @Result(property = "httpMethod", column = "method"),
+            @Result(property = "responseBody", column = "response_body"),
+            @Result(property = "requestBody", column = "request_body"),
+            @Result(property = "header", column = "header"),
+            @Result(property = "mockIdentify", column = "mock_identify"),
+            @Result(property = "route", column = "path"),
+            @Result(property = "createdDate", column = "created_date"),
+            @Result(property = "updatedDate", column = "updated_date"),
+    })
+    List<EndpointResponse> getListInfoEndpoint(UUID controllerId);
+
+    @Select("""
+            Select controller_id from controller where controller_name = #{controllerName} AND project_id = #{projectId}
+            """)
+    UUID getControllerID(String controllerName, UUID projectId);
 }
