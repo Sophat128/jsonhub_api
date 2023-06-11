@@ -146,4 +146,13 @@ void methodPOST(String httpMethod, UUID endpointName, String responseBody, Strin
             """)
     String getBaseRoute(UUID controllerId);
 
+    @Select("""
+            Select endpoint_id from endpoint where endpoint_id = #{endpointId}
+            """)
+    UUID getEndPoint(UUID endpointId);
+
+    @Select("""
+            Select controller_id from endpoint where endpoint_id = #{endpointId}
+            """)
+    UUID getControllerID(UUID endpointId);
 }

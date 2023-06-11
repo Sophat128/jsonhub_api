@@ -55,4 +55,5 @@ public interface ProjectService {
     List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
 
     Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
+
 }

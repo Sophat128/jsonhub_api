@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -119,6 +118,7 @@ public class ProjectController {
         responses.setPayload(projectService.isFavorite(projectId));
         return ResponseEntity.ok().body(responses);
     }
+
 
     //Update Api-Key
     @PutMapping("/apikey")
