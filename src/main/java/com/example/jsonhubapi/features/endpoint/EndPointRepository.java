@@ -143,7 +143,7 @@ public interface EndPointRepository {
     UUID getEndPoint(UUID endpointId);
 
     @Select("""
-            update endpoint set request_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
+            update endpoint set request_body = CAST(#{myJson} AS JSON), response_body = CAST(#{responseBody} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint}
             """)
-    void updateEndpointMethodDELETE(UUID endpoint, String myJson, LocalDateTime updatedDate);
+    void updateEndpointMethodDELETE(UUID endpoint,String responseBody, String myJson, LocalDateTime updatedDate);
 }

@@ -110,35 +110,50 @@ public class EndPointServiceImpl implements EndPointService {
 
     @Override
     public String UpdateEndPoint(UUID endpoint, String newData, String httpMethod) throws JsonProcessingException {
-        LocalDateTime updatedDate = LocalDateTime.now();
-        try{
+        String checkAuthenticationMethod = endPointRepository.getAuthenticationMethod(endpoint);
+        if(checkAuthenticationMethod.equalsIgnoreCase(httpMethod)){
+            LocalDateTime updatedDate = LocalDateTime.now();
+            try{
+                ObjectMapper objectMapper = new ObjectMapper();
+                Object object = objectMapper.readValue(newData, Object.class);
+                jsonString = objectMapper.writeValueAsString(object);
+            } catch (JsonProcessingException e) {
+                jsonString = "\"" + newData.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+            String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
             ObjectMapper objectMapper = new ObjectMapper();
-            Object object = objectMapper.readValue(newData, Object.class);
-            jsonString = objectMapper.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-            jsonString = "\"" + newData.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
-        }
+            Object object = objectMapper.readValue(sanitizedData, Object.class);
+            String myJson = objectMapper.writeValueAsString(object);
 
-        String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
-        ObjectMapper objectMapper = new ObjectMapper();
-        Object object = objectMapper.readValue(sanitizedData, Object.class);
-        String myJson = objectMapper.writeValueAsString(object);
-
-        if(httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.GET))){
-            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
-            return "Update Successfully";
-        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.POST))) {
-            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
-            return "Update Successfully";
-        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.PUT))) {
-            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
-            return "Update Successfully";
-        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))) {
-            endPointRepository.updateEndpointMethodDELETE(endpoint,myJson,updatedDate);
-            return "Update Successfully";
-        } else{
-            throw new NotFoundExceptionClass("");
+            if(httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.GET))){
+                endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+                return "Update Successfully";
+            } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.POST))) {
+                endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+                return "Update Successfully";
+            } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.PUT))) {
+                endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+                return "Update Successfully";
+            } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))) {
+                String responseBody = "Data delete Successfully.";
+                try {
+                    ObjectMapper obj = new ObjectMapper();
+                    Object myobj = obj.readValue(responseBody, Object.class);
+                    jsonString = obj.writeValueAsString(myobj);
+                } catch (JsonProcessingException e) {
+                    jsonString = "\"" + responseBody.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+                }
+                String objData = jsonString.replaceAll("[\u0000-\u001f]", "");
+                ObjectMapper mapper = new ObjectMapper();
+                Object obj1 = mapper.readValue(objData, Object.class);
+                String toJson = mapper.writeValueAsString(obj1);
+                endPointRepository.updateEndpointMethodDELETE(endpoint,toJson,myJson,updatedDate);
+                return "Update Successfully";
+            } else{
+                throw new NotFoundExceptionClass("Please provide authentication method.");
+            }
         }
+        throw new IllegalArgumentException("This endpoint is not for Method "+httpMethod+".");
     }
 
 
