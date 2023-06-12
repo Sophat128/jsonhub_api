@@ -62,19 +62,9 @@ public interface EndPointRepository {
     String getSubRoles(UUID currentId, UUID projectId);
 
     @Select("""
-            select controller_name from controller
-            """)
-    List<String> getAllController();
-
-    @Select("""
-            update endpoint set request_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
+            update endpoint set request_body = CAST(#{newData} AS JSON),response_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
             """)
     void updateEndpoint(UUID endpoint_url,String newData, LocalDateTime updatedDate);
-
-    @Select("""
-            Select controller_id from controller where controller_name = #{controllerName}
-            """)
-    UUID getControllerId(String controllerName);
 
     @Select("""
             Select project_id from controller where controller_id = #{controllerId}
@@ -153,23 +143,7 @@ public interface EndPointRepository {
     UUID getEndPoint(UUID endpointId);
 
     @Select("""
-            SELECT e.endpoint_id, e.created_date, e.method
-            FROM endpoint e
-            JOIN controller c ON e.controller_id = c.controller_id
-            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
+            update endpoint set request_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
             """)
-    @Results(id = "endpointMap", value = {
-            @Result(property = "endpointId", column ="endpoint_id"),
-            @Result(property = "createdDate", column ="created_date"),
-            @Result(property = "method", column ="method"),
-    })
-    ResponseInfoEndpoint getInfoEndpoint(String route);
-
-    @Select("""
-            SELECT e.header
-            FROM endpoint e
-            JOIN controller c ON e.controller_id = c.controller_id
-            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
-            """)
-    Object getHeader(String route);
+    void updateEndpointMethodDELETE(UUID endpoint, String myJson, LocalDateTime updatedDate);
 }

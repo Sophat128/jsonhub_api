@@ -85,9 +85,11 @@ public class EndpointController {
     //Update Endpoint
     @PutMapping("/update-endpoint")
     @Operation(summary = "Update-Endpoint")
-    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpoint , @RequestBody String newData) throws JsonProcessingException {
+    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpoint,
+                                                                   @RequestBody String newData,
+                                                                   @RequestParam HttpMethod httpMethod) throws JsonProcessingException {
         ResponseMessages<String> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.UpdateEndPoint(endpoint,newData));
+        responses.setPayload(endPointService.UpdateEndPoint(endpoint,newData,httpMethod.name()));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);

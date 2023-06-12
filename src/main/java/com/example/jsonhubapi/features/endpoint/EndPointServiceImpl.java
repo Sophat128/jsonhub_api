@@ -109,7 +109,7 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
-    public String UpdateEndPoint(UUID endpoint, String newData) throws JsonProcessingException {
+    public String UpdateEndPoint(UUID endpoint, String newData, String httpMethod) throws JsonProcessingException {
         LocalDateTime updatedDate = LocalDateTime.now();
         try{
             ObjectMapper objectMapper = new ObjectMapper();
@@ -122,11 +122,23 @@ public class EndPointServiceImpl implements EndPointService {
         String sanitizedData = jsonString.replaceAll("[\u0000-\u001f]", "");
         ObjectMapper objectMapper = new ObjectMapper();
         Object object = objectMapper.readValue(sanitizedData, Object.class);
-
         String myJson = objectMapper.writeValueAsString(object);
 
-        endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
-        return "Update Successfully";
+        if(httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.GET))){
+            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+            return "Update Successfully";
+        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.POST))) {
+            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+            return "Update Successfully";
+        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.PUT))) {
+            endPointRepository.updateEndpoint(endpoint,myJson,updatedDate);
+            return "Update Successfully";
+        } else if (httpMethod.equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))) {
+            endPointRepository.updateEndpointMethodDELETE(endpoint,myJson,updatedDate);
+            return "Update Successfully";
+        } else{
+            throw new NotFoundExceptionClass("");
+        }
     }
 
 
@@ -205,7 +217,7 @@ public class EndPointServiceImpl implements EndPointService {
     public Object deleteMethod(UUID route) throws JsonProcessingException {
         String authenticationMethod = endPointRepository.getAuthenticationMethod(route);
         String endpointDataString = endPointRepository.getDataEndPoint(route).get("response_body").toString();
-        if(authenticationMethod.equalsIgnoreCase("DELETE")){
+        if(authenticationMethod.equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))){
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
             JsonNode jsonNode = objectMapper.readTree(endpointDataString);
