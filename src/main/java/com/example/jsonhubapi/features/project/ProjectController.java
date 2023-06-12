@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -188,7 +187,7 @@ public class ProjectController {
         responseInsertUser.setDate(LocalDateTime.now());
         responseInsertUser.setStatus(true);
         responseInsertUser.setPayload(projectService.addUserToManuallyProject(gmail, projectId,roleUser));
-        emailService.sendMassages(gmail);
+        emailService.invitationUser(gmail);
         return ResponseEntity.ok().body(responseInsertUser);
     }
 

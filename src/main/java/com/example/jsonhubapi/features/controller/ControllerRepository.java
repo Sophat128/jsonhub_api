@@ -26,7 +26,7 @@ public interface ControllerRepository{
             @Result(property = "userId", column = "user_id"),
             @Result(property = "projectId", column = "project_id"),
     })
-    Controller insertController(@Param("c") Controller controller, String baseRoute, UUID currentId, UUID projectId);
+    Controller insertController(@Param("c") Controller controllerName, String baseRoute, UUID currentId, UUID projectId);
 
 
     @Select("""

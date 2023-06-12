@@ -1,5 +1,7 @@
 package com.example.jsonhubapi.features.controller;
 
+import com.example.jsonhubapi.enumeration.Role;
+import com.example.jsonhubapi.enumeration.SubRole;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.project.EndpointResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -27,21 +29,25 @@ public class ControllerServiceImpl implements ControllerService{
 
     @Override
     public String insertController(Controller myController, UUID projectId) {
+        String strWithoutSpaces = myController.getControllerName().replaceAll("\\s+", "");
+
         String projectName = controllerRepository.getProjectName(projectId);
         String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
-        String baseRoute = username+"/"+projectName+"/"+myController.getControllerName();
+        String baseRoute = username+"/"+projectName+"/"+strWithoutSpaces;
+
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
-
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
+
         for (String name : allController) {
-            if(name.equals(myController.getControllerName())){
-                throw new IllegalArgumentException(myController.getControllerName()+" Is Already Exists");
+            if(name.equals(strWithoutSpaces)){
+                throw new IllegalArgumentException(strWithoutSpaces+" Is Already Exists");
             }
         }
-        if(groupRole.equals("OWNER") || (groupRole.equals("USER") && subRole.equals("EDITOR")) ) {
+        if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.VIEWER))) ) {
+            myController.setControllerName(strWithoutSpaces);
             controllerRepository.insertController(myController,baseRoute, currentId(), projectId);
-            return "Add Controller Successful..!";
+            return "Controller "+strWithoutSpaces+ " create successfully.";
         }else if (subRole.equals("VIEWER")){
             throw new IllegalArgumentException("You can only View...");
         }else if (groupRole.equals(null)){
@@ -55,7 +61,7 @@ public class ControllerServiceImpl implements ControllerService{
     public String updateController(String controllerName, UUID controllerId) {
         LocalDateTime updateDate = LocalDateTime.now();
         UUID projectId = controllerRepository.getProjectIdByController(controllerId);
-        UUID ownerId = controllerRepository.getOwnerId(projectId,"OWNER");
+        UUID ownerId = controllerRepository.getOwnerId(projectId,String.valueOf(Role.OWNER));
         if(ownerId == null){
             throw new NotFoundExceptionClass(controllerName+" Doesn't exits");
         }else if(ownerId.equals(currentId())){
@@ -65,7 +71,7 @@ public class ControllerServiceImpl implements ControllerService{
             String roles = controllerRepository.getRole(currentId(),projectId);
             if(roles.equals(null)){
                 throw new NotFoundExceptionClass("You're not member in this Groups");
-            }else if (roles.equals("EDITOR")){
+            }else if (roles.equals(String.valueOf(SubRole.VIEWER))){
                 controllerRepository.updateController(controllerName,controllerId,updateDate);
                 return "Successfully";
             }else{
@@ -78,10 +84,10 @@ public class ControllerServiceImpl implements ControllerService{
         UUID projectId = controllerRepository.getProjectId(controllerId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
-        if(groupRole.equals("OWNER") || (groupRole.equals("USER") && subRole.equals("EDITOR"))){
+        if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.EDITOR)))){
             controllerRepository.deleteController(controllerId,currentId());
             return "Successfully";
-        }else if((groupRole.equals("USER") && subRole.equals("VIEWER"))){
+        }else if((groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.VIEWER)))){
             throw new IllegalArgumentException("You can only View.");
         }
         throw new IllegalArgumentException("You're not the owner.");
@@ -103,36 +109,8 @@ public class ControllerServiceImpl implements ControllerService{
         }
         return null;
     }
-
-//    @Override
-//    public ResponseInfoController getAll(String projectName) {
-//
-//        ResponseInfoController responseInfoController = new ResponseInfoController();
-//
-//        List<String> controllerName = controllerRepository.getAll(currentId(),projectId);
-//
-//        List<UUID> responseControllerId = new ArrayList<>();
-//        for (String s : controllerName) {
-//            List<UUID> controllerId = controllerRepository.getControllerAllId(s, projectId, currentId());
-//            responseControllerId.addAll(controllerId);
-//        }
-//        List<UUID> responseCountEndpointController = new ArrayList<>();
-//
-//        for (int i = 0; i < controllerName.size(); i++) {
-//            responseInfoController.setControllerName(controllerName.get(i));
-//            for (int j = 0; j < responseControllerId.size() ; j++) {
-//                List<UUID> countEndpointController = controllerRepository.countEndpointController(responseControllerId.get(j));
-//                responseCountEndpointController.addAll(countEndpointController);
-//                responseInfoController.setCountEndpointController(responseCountEndpointController.size());
-//            }
-//        }
-//
-//        return responseInfoController;
-//    }
         public List<ResponseInfoController> getAll(String projectName) {
-
             List<ResponseInfoController> responseInfoControllers = new ArrayList<>();
-
             UUID projectId = controllerRepository.getProjectIdByName(projectName,currentId());
 
             List<String> controllerName = controllerRepository.getAll(currentId(), projectId);
@@ -141,18 +119,14 @@ public class ControllerServiceImpl implements ControllerService{
                 ResponseInfoController responseInfoController = new ResponseInfoController();
                 List<UUID> controllerId = controllerRepository.getControllerAllId(name, projectId, currentId());
                 List<UUID> responseCountEndpointController = new ArrayList<>();
-
                 for (UUID id : controllerId) {
                     List<UUID> countEndpointController = controllerRepository.countEndpointController(id);
                     responseCountEndpointController.addAll(countEndpointController);
                 }
-
                 responseInfoController.setControllerName(name);
                 responseInfoController.setCountEndpointController(responseCountEndpointController.size());
-
                 responseInfoControllers.add(responseInfoController);
             }
-
             return responseInfoControllers;
         }
 
@@ -199,12 +173,10 @@ public class ControllerServiceImpl implements ControllerService{
         infoController.setControllerInfo(listControllerInfo);
         return infoController;
     }
-
     @Override
     public UUID controllerId(String controllerName, UUID projectId) {
         return controllerRepository.getControllerID(controllerName,projectId);
     }
-
 
     private Object extractFields(JsonNode node) {
         if (node.isObject()) {
@@ -248,8 +220,6 @@ public class ControllerServiceImpl implements ControllerService{
             }
         }
     }
-
-
     UUID currentId(){
         return controllerRepository.getCurrentId(getUsernameOfCurrentUser());
     }

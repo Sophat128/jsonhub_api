@@ -1,5 +1,9 @@
 package com.example.jsonhubapi.features.project;
 
+import com.example.jsonhubapi.enumeration.AuthenticationMethod;
+import com.example.jsonhubapi.enumeration.HttpMethod;
+import com.example.jsonhubapi.enumeration.Role;
+import com.example.jsonhubapi.enumeration.SubRole;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.controller.ControllerRepository;
 import com.example.jsonhubapi.model.response.ResponseProject;
@@ -7,7 +11,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import jakarta.mail.MessagingException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -252,10 +255,6 @@ public class ProjectServiceImpl implements ProjectService {
         List<UUID> countController = projectRepository.getControllerFromProjectId(projectId);
         List<UUID> getCountEndPoint = projectRepository.getAllEndpointOfEachController(projectId);
 
-        System.out.println("Check1: " + getInfoProject);
-        System.out.println("Check2: " + countController);
-        System.out.println("Check3: " + getCountEndPoint);
-
         for (UUID id : countController) {
             List<UUID> countEndPoint = projectRepository.getAllEndpointOfEachController(id);
             getCountEndPoint.addAll(countEndPoint);
@@ -438,9 +437,9 @@ public class ProjectServiceImpl implements ProjectService {
     public String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId) {
         UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,String.valueOf(Role.OWNER));
         if(currentId().equals(ownerId)){
-            if(roleUser.name().equals("EDITOR") || roleUser.name().equals("VIEWER")){
+            if(roleUser.name().equals(String.valueOf(SubRole.EDITOR)) || roleUser.name().equals(String.valueOf(SubRole.VIEWER))){
                 projectRepository.modifyUserRole(userId,roleUser.name(),projectId);
-                return "Change User Role Successfully..";
+                return "Change User Role Successfully.";
             }else{
                 throw new IllegalArgumentException("SubRole aren't in the scope of (EDITOR,VIEWER)");
             }
@@ -616,6 +615,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
+
+        String strWithoutSpaces = projectName.replaceAll("\\s+", "");
+
         String randomString = UUID.randomUUID().toString();
         Random random = new Random();
         String apiKeyBuilder;
@@ -629,29 +631,29 @@ public class ProjectServiceImpl implements ProjectService {
             responses.addAll(listProjectName);
         }
         for (String s : responses) {
-            if (s.equalsIgnoreCase(projectName)) {
-                throw new IllegalArgumentException(projectName + " is already Exist");
+            if (s.equalsIgnoreCase(strWithoutSpaces)) {
+                throw new IllegalArgumentException(strWithoutSpaces + " is already exist.");
             }
         }
 
         UUID projectId = UUID.randomUUID();
         if(isPublic) {
-            projectRepository.addProjectName(projectId,projectName, true, LocalDateTime.now(), LocalDateTime.now());
+            projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
             projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null);
-            return projectName + " Create Successfully";
+            return strWithoutSpaces + " create successfully";
         }else{
             if(authenticationMethod == null){
                 throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.TOKEN))){
-                projectRepository.addProjectNameWithToken(projectId,projectName, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
+                projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return projectName + " Create Successfully";
+                return strWithoutSpaces + " create successfully";
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
-                projectRepository.addProjectNameWithApiKey(projectId,projectName, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
+                projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return projectName + " Create Successfully";
+                return strWithoutSpaces + " create successfully";
             }else{
-                throw new IllegalArgumentException("Authentication Method Doesn't in the scope");
+                throw new IllegalArgumentException("The authentication method is outside the defined scope.");
             }
         }
     }
@@ -837,7 +839,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser) throws MessagingException {
+    public String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser){
         UUID userId = projectRepository.getCurrentId(gmail);
         if(userId != null){
             List<UUID> eachProjectId = projectRepository.getAllProjectId();
@@ -846,12 +848,12 @@ public class ProjectServiceImpl implements ProjectService {
                     String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
                     if (userRoles == null) {
                         projectRepository.addUserToProjectManually(userId, projectId, roleUser.name());
-                        return "Add Successfully";
+                        return "User Successfully Added - Project Collaboration Begins";
                     } else {
                         if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
-                            throw new IllegalArgumentException("You're Already Owner of Project");
+                            throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
                         } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
-                            throw new IllegalArgumentException("You're Already in Project");
+                            throw new IllegalArgumentException("Existing Membership: You are Already a Member of the Project");
                         }
                     }
                 }
@@ -972,19 +974,5 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
-    public enum HttpMethod{
-        GET,
-        DELETE,
-        POST,
-        PUT
-    }
-    public enum Role{
-        OWNER,
-        USER,
-    }
-    public enum AuthenticationMethod{
-        APIKEY,
-        TOKEN,
-    }
 
 }

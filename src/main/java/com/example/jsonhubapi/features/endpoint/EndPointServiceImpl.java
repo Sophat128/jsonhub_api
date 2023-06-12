@@ -1,5 +1,8 @@
 package com.example.jsonhubapi.features.endpoint;
 
+import com.example.jsonhubapi.enumeration.HttpMethod;
+import com.example.jsonhubapi.enumeration.Role;
+import com.example.jsonhubapi.enumeration.SubRole;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -40,7 +43,7 @@ public class EndPointServiceImpl implements EndPointService {
         Object object = objectMapper.readValue(sanitizedData, Object.class);
         String myJson = objectMapper.writeValueAsString(object);
 
-        if(httpMethod.name().equalsIgnoreCase("GET")){
+        if(httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.GET))){
             List<String> checkPath = endPointRepository.getPath(controllerId);
             for (String s : checkPath) {
                 if (s.equalsIgnoreCase(path)) {
@@ -49,7 +52,7 @@ public class EndPointServiceImpl implements EndPointService {
             }
             endPointRepository.methodGET(httpMethod.name(),endpointName, myJson,myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
             return  "http://localhost:8080/api/mock/"+baseRoute +"/"+ path;
-        }else if(httpMethod.name().equalsIgnoreCase("POST")){
+        }else if(httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.POST))){
 
             List<String> checkPath = endPointRepository.getPath(controllerId);
             for (String s : checkPath){
@@ -58,8 +61,8 @@ public class EndPointServiceImpl implements EndPointService {
                 }
             }
             endPointRepository.methodPOST(httpMethod.name(),endpointName, myJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
-            return  "http://localhost:8080/api/post-data-endpoint/"+baseRoute +"/"+ path;
-        }else if(httpMethod.name().equalsIgnoreCase("DELETE")){
+            return  baseRoute +"/"+ path;
+        }else if(httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))){
 
             String responseBody = "Data delete Successfully.";
             try {
@@ -74,7 +77,6 @@ public class EndPointServiceImpl implements EndPointService {
             Object obj1 = mapper.readValue(objData, Object.class);
             String toJson = mapper.writeValueAsString(obj1);
 
-
             List<String> checkPath = endPointRepository.getPath(controllerId);
             for (String s : checkPath){
                 if (s.equalsIgnoreCase(path)) {
@@ -83,7 +85,7 @@ public class EndPointServiceImpl implements EndPointService {
             }
             endPointRepository.methodDELETE(httpMethod.name(),endpointName,myJson,toJson,mockIdentify, currentId, controllerId, LocalDateTime.now(), LocalDateTime.now(), path);
             return  "http://localhost:8080/api/delete-data-endpoint/"+baseRoute +"/"+ path;
-        }else if(httpMethod.name().equalsIgnoreCase("PUT")){
+        }else if(httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.PUT))){
 
             List<String> checkPath = endPointRepository.getPath(controllerId);
             for (String s : checkPath){
@@ -130,9 +132,6 @@ public class EndPointServiceImpl implements EndPointService {
 
     @Override
     public ResponseEntity<Object> getData(String route) throws JsonProcessingException {
-
-//        ResponseInfoEndpoint responseInfoEndpoint = endPointRepository.getInfoEndpoint(route);
-
         //Get ResponseBody
         String data = endPointRepository.getData(route).toString();
         ObjectMapper objectMapper = new ObjectMapper();
@@ -151,7 +150,7 @@ public class EndPointServiceImpl implements EndPointService {
     @Override
     public ResponseEntity<String> postData(UUID endpoint, String data) throws JsonProcessingException {
         String authenticationMethod = endPointRepository.getAuthenticationMethod(endpoint);
-        if(authenticationMethod.equalsIgnoreCase("POST")){
+        if(authenticationMethod.equalsIgnoreCase(String.valueOf(HttpMethod.POST))){
             //Getting Request_body
             String postDataResponse = endPointRepository.getRequestBody(endpoint).get("request_body").toString();
             ObjectMapper obj = new ObjectMapper();
@@ -173,7 +172,6 @@ public class EndPointServiceImpl implements EndPointService {
 
             String myJson = objectMapper.writeValueAsString(object);
             endPointRepository.postData(endpoint,myJson);
-
             //Getting ResponseBody
             String responseBody = endPointRepository.getDataEndPoint(endpoint).get("response_body").toString();
             ObjectMapper objResponse = new ObjectMapper();
@@ -195,7 +193,6 @@ public class EndPointServiceImpl implements EndPointService {
                     break;
                 }
             }
-
             if(hasCommonKey){
                 return ResponseEntity.ok("Data posted successfully.");
             }
@@ -276,11 +273,11 @@ public class EndPointServiceImpl implements EndPointService {
             String userRoles = endPointRepository.getUserRolesInGroup(currentId(),projectId);
             String subRoles = endPointRepository.getSubRoles(currentId(),projectId);
 
-            if (userRoles.equalsIgnoreCase("OWNER")) {
+            if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
                 endPointRepository.deleteEndPoint(endpointId);
                 return "Delete Successfully";
             } else{
-                if (subRoles.equalsIgnoreCase("EDITOR")) {
+                if (subRoles.equalsIgnoreCase(String.valueOf(SubRole.EDITOR))) {
                     endPointRepository.deleteEndPoint(endpointId);
                     return "Delete Successfully";
                 } else {
@@ -336,7 +333,6 @@ public class EndPointServiceImpl implements EndPointService {
     UUID currentId()  {
         return endPointRepository.getCurrentId(getUsernameOfCurrentUser());
     }
-
     String getUsernameOfCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof UserDetails) {

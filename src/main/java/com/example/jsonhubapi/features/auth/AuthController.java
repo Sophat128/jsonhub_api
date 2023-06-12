@@ -90,7 +90,7 @@ public class AuthController {
         List<String> myEmailRepo = authService.getEmailRepo();
         for(String s : myEmailRepo) {
             if (email.equalsIgnoreCase(s)) {
-                emailService.resendCode(email);
+                emailService.resetPassword(email);
                 return true;
             }
         }
