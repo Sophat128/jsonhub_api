@@ -85,11 +85,11 @@ public class EndpointController {
     //Update Endpoint
     @PutMapping("/update-endpoint")
     @Operation(summary = "Update-Endpoint")
-    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpoint,
+    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpointId,
                                                                    @RequestBody String newData,
                                                                    @RequestParam HttpMethod httpMethod) throws JsonProcessingException {
         ResponseMessages<String> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.UpdateEndPoint(endpoint,newData,httpMethod.name()));
+        responses.setPayload(endPointService.UpdateEndPoint(endpointId,newData,httpMethod.name()));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
@@ -119,6 +119,7 @@ public class EndpointController {
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
+
     }
     //Get-Endpoint-URL by Route
     @GetMapping("/endpoint-url/**")

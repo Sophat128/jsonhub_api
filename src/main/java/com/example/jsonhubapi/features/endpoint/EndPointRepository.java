@@ -62,9 +62,9 @@ public interface EndPointRepository {
     String getSubRoles(UUID currentId, UUID projectId);
 
     @Select("""
-            update endpoint set request_body = CAST(#{newData} AS JSON),response_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint_url}
+            update endpoint set request_body = CAST(#{newData} AS JSON),response_body = CAST(#{newData} AS JSON), updated_date = #{updatedDate} where endpoint_id = #{endpointId}
             """)
-    void updateEndpoint(UUID endpoint_url,String newData, LocalDateTime updatedDate);
+    void updateEndpoint(UUID endpointId,String newData, LocalDateTime updatedDate);
 
     @Select("""
             Select project_id from controller where controller_id = #{controllerId}
@@ -105,7 +105,7 @@ public interface EndPointRepository {
     HashMap<String, Object> getRequestBody(UUID endpoint);
 
     @Select("""
-            Select method from endpoint where endpoint_url = #{endpoint}
+            Select method from endpoint where endpoint_id = #{endpoint}
             """)
     String getAuthenticationMethod(UUID endpoint);
 
