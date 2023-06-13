@@ -41,9 +41,8 @@ public class EndpointController {
                                                                    @RequestParam String route) throws JsonProcessingException {
 
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
-        String response = endPointService.insertData(httpMethod,requestBody, mockIdentify, currentId, controllerId,route);
+        String response = endPointService.insertData(httpMethod,requestBody,mockIdentify, currentId, controllerId,route);
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
@@ -86,9 +85,11 @@ public class EndpointController {
     //Update Endpoint
     @PutMapping("/update-endpoint")
     @Operation(summary = "Update-Endpoint")
-    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpoint , @RequestBody String newData) throws JsonProcessingException {
+    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpointId,
+                                                                   @RequestBody String newData,
+                                                                   @RequestParam HttpMethod httpMethod) throws JsonProcessingException {
         ResponseMessages<String> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.UpdateEndPoint(endpoint,newData));
+        responses.setPayload(endPointService.UpdateEndPoint(endpointId,newData,httpMethod.name()));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
@@ -118,6 +119,7 @@ public class EndpointController {
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
+
     }
     //Get-Endpoint-URL by Route
     @GetMapping("/endpoint-url/**")
@@ -135,7 +137,6 @@ public class EndpointController {
         return ResponseEntity.ok().body(responses);
 
     }
-
     //Edit Url
     @PutMapping("/endpoint")
     @Operation(summary = "modify-url-endpoint")

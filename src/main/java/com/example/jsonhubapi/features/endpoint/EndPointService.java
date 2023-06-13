@@ -15,7 +15,7 @@ public interface EndPointService {
 
     Object getDataEndPoint(UUID endpoint) throws JsonProcessingException;
 
-    String UpdateEndPoint(UUID endpoint, String newData) throws JsonProcessingException;
+    String UpdateEndPoint(UUID endpoint, String newData, String httpMethod) throws JsonProcessingException;
 
 
     Object getData(String route) throws JsonProcessingException;

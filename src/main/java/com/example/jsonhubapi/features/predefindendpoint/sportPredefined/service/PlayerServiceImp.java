@@ -25,6 +25,20 @@ public class PlayerServiceImp implements PlayerService{
         return playerRepository.getPlayerById(id);
     }
 
+    @Override
+    public String updatePlayerPredefine() {
+        return "Data changed successfully.";
+    }
+
+    @Override
+    public String deletePlayerPredefine() {
+        return "Data wiped successfully.";
+    }
+
+    @Override
+    public String postPlayerPredefine(String requestBody) {
+        return "Data sent and received.";
+    }
 
     @Override
     public JsonModel insertPlayer(JsonModel jsonModel) throws JsonProcessingException {

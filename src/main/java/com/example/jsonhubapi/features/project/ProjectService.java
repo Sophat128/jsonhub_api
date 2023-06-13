@@ -56,4 +56,14 @@ public interface ProjectService {
 
     Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
 
+    List<ResponseInfo> sortMyProjectByName();
+    List<ResponseInfo> sortGroupProjectByName();
+    List<ResponseInfo> sortGroupProjectByDate();
+
+
+    List<ResponseInfo> sortMyProjectByDate();
+
+    List<ResponseInfo> sortFavoriteProjectByName();
+
+    List<ResponseInfo> sortFavoriteProjectByDate();
 }

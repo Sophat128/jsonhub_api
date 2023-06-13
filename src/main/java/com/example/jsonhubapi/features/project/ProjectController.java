@@ -90,6 +90,27 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
+    @GetMapping("/sortByDate/groupProject")
+    @Operation(summary = "Sort groupProject by date")
+    public ResponseEntity<?> sortGroupProjectByDate(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortGroupProjectByDate());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    @GetMapping("/sortByName/groupProject")
+    @Operation(summary = "Sort groupProject by name")
+    public ResponseEntity<?> sortGroupProjectByName(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortGroupProjectByName());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+
     //Get all controller in each project
     @GetMapping("/list-controller")
     @Operation(summary = "get-all-controller-of-owner-project")
@@ -140,6 +161,28 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
+    @GetMapping("/sortByName/myProject")
+    @Operation(summary = "Sort myProject by name")
+    public ResponseEntity<?> sortMyProjectByName(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortMyProjectByName());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    @GetMapping("/sortByDate/myProject")
+    @Operation(summary = "Sort myProject by date")
+    public ResponseEntity<?> sortMyProjectByDate(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortMyProjectByDate());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+
+
     //Get All Public Project of User
     @GetMapping("/public/projects")
     @Operation(summary = "getting all public projects")
@@ -188,7 +231,7 @@ public class ProjectController {
         responseInsertUser.setDate(LocalDateTime.now());
         responseInsertUser.setStatus(true);
         responseInsertUser.setPayload(projectService.addUserToManuallyProject(gmail, projectId,roleUser));
-        emailService.sendMassages(gmail);
+        emailService.invitationUser(gmail);
         return ResponseEntity.ok().body(responseInsertUser);
     }
 
@@ -273,6 +316,26 @@ public class ProjectController {
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         responses.setPayload(projectService.getFavoriteProject());
+        return ResponseEntity.ok().body(responses);
+    }
+
+    @GetMapping("/sortByName/favoriteProject")
+    @Operation(summary = "Sort favoriteProject by name")
+    public ResponseEntity<?> sortFavoriteProjectByName(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortFavoriteProjectByName());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    @GetMapping("/sortByDate/favoriteProject")
+    @Operation(summary = "Sort favoriteProject by Date")
+    public ResponseEntity<?> sortFavoriteProjectByDate(){
+        ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.sortFavoriteProjectByDate());
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
 

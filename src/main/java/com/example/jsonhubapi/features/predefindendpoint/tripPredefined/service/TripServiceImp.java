@@ -19,4 +19,19 @@ public class TripServiceImp implements TripService {
     public Object getTripById(Integer id) {
         return tripRepository.getTripById(id);
     }
+
+    @Override
+    public String updateTripPredefine() {
+        return "Data changed successfully.";
+    }
+
+    @Override
+    public String deleteTripPredefine() {
+        return "Data wiped successfully.";
+    }
+
+    @Override
+    public String postTripPredefine(String requestBody) {
+        return "Data sent and received.";
+    }
 }

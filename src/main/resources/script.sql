@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS endpoint
     endpoint_url  uuid        NOT NULL,
     method        varchar(10) not null,
     response_body jsonb,
-    request_body  jsonb       not null,
+    request_body  jsonb,
     header        jsonb,
     mock_identify varchar(255),
     path          varchar(255),

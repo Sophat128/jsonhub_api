@@ -10,7 +10,9 @@ public interface EmailService{
 
     void resendCode(String email) throws MessagingException;
 
-    void sendMassages(String emailByUserID) throws MessagingException;
+    void invitationUser(String emailByUserID) throws MessagingException;
+
+    void resetPassword(String email) throws MessagingException;
 }
 
 
