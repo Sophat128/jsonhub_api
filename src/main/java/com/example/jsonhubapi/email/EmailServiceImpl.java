@@ -68,6 +68,7 @@ public class EmailServiceImpl implements EmailService {
         MimeMessage mimeMessage = emailSender.createMimeMessage();
         MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
         int otp = generateOTP();
+
         UUID findUserId = userRepository.getUserId(email);
 
         userRepository.updateCode(otp,findUserId, LocalDateTime.now().plusMinutes(2));
