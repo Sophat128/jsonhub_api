@@ -1,9 +1,11 @@
 package com.example.jsonhubapi.features.user;
 
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -67,7 +69,7 @@ public interface UserRepository {
     @Select("""
             Select user_id from app_user where email = #{usernameOfCurrentUser}
             """)
-    UUID getUserId(String email);
+    UUID getUserId(String usernameOfCurrentUser);
 
     @Select("""
             update app_user set profile_image = #{profileImages}, cover_image = #{coverImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
