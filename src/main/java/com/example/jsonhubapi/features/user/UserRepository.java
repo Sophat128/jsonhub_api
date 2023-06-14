@@ -67,7 +67,7 @@ public interface UserRepository {
     void updateCode(int otp, UUID id, LocalDateTime updateDate);
 
     @Select("""
-            Select user_id from app_user where email = #{usernameOfCurrentUser}
+            Select user_id from app_user where email = #{email}
             """)
     UUID getUserId(String usernameOfCurrentUser);
 

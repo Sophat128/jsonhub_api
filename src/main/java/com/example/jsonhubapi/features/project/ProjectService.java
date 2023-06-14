@@ -46,7 +46,7 @@ public interface ProjectService {
 
     List<ResponseInfo> getAllInfoProject();
 
-    String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
+    ResponseProjectCreation addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
 

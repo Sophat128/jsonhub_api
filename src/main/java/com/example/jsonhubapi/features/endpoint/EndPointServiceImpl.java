@@ -168,7 +168,6 @@ public class EndPointServiceImpl implements EndPointService {
 
         return ResponseEntity.ok(response);
     }
-
     @Override
     public void editURL(String path, String newPath) {
         endPointRepository.editURL(path,newPath);

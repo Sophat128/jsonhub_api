@@ -34,10 +34,10 @@ public class ProjectController {
     //Create Project for Endpoint (-Roles-OWNER)
     @PostMapping("/projects")
     @Operation(summary = "Create-Project for Controller")
-    public ResponseEntity<ResponseMessages<String>> createProjects(@RequestParam String projectName,
+    public ResponseEntity<ResponseMessages<ResponseProjectCreation>> createProjects(@RequestParam String projectName,
                                                                    @RequestParam(defaultValue = "true") Boolean isPublic,
                                                                    @RequestParam(required = false) AuthenticationMethod authenticationMethod){
-        ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
+        ResponseMessages<ResponseProjectCreation> responseProjectCreation = new ResponseMessages<>();
         responseProjectCreation.setDate(LocalDateTime.now());
         responseProjectCreation.setStatus(true);
         responseProjectCreation.setPayload(projectService.addProjectName(projectName,isPublic,authenticationMethod));
