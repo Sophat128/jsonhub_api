@@ -46,7 +46,7 @@ public interface ProjectService {
 
     List<ResponseInfo> getAllInfoProject();
 
-    ResponseProjectCreation addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
+    String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
 
@@ -55,4 +55,6 @@ public interface ProjectService {
     List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
 
     Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
+
+    ResponseProjectCreation getSpecificApikey(UUID projectId);
 }

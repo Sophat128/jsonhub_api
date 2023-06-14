@@ -614,10 +614,10 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ResponseProjectCreation addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
+    public String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
 
         String strWithoutSpaces = projectName.replaceAll("\\s+", "");
-        ResponseProjectCreation response = new ResponseProjectCreation();
+
         String randomString = UUID.randomUUID().toString();
         Random random = new Random();
         String apiKeyBuilder;
@@ -637,24 +637,21 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         UUID projectId = UUID.randomUUID();
-        response.setProjectId(projectId);
-
         if(isPublic) {
             projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
             projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null);
-            return response;
+            return strWithoutSpaces + " create successfully";
         }else{
-            response.setApiKey(apiKey);
             if(authenticationMethod == null){
                 throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.TOKEN))){
                 projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return response;
+                return strWithoutSpaces + " create successfully";
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
                 projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return response;
+                return strWithoutSpaces + " create successfully";
             }else{
                 throw new IllegalArgumentException("The authentication method is outside the defined scope.");
             }
@@ -818,6 +815,16 @@ public class ProjectServiceImpl implements ProjectService {
                 throw new IllegalArgumentException("ApiKey isn't Correct");
         }
         throw new IllegalArgumentException("Only access with Token.");
+    }
+
+    @Override
+    public ResponseProjectCreation getSpecificApikey(UUID projectId) {
+        UUID userId = projectRepository.getOwnerIdOfProject(projectId, String.valueOf(Role.OWNER));
+        System.out.println("Check: "+userId);
+        if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
+            return  projectRepository.getSpecific(projectId,currentId());
+        }
+        throw new IllegalArgumentException("You are on the owner of project.");
     }
 
     @Override

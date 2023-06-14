@@ -436,4 +436,17 @@ public interface ProjectRepository {
             VALUES (#{userId},#{projectId},'USER',#{subRole})
             """)
     void addUserToProjectManually(UUID userId, UUID projectId, String subRole);
+
+    @Select("""
+        SELECT p.api_key, p.project_id
+        FROM project p
+        INNER JOIN project_user pu ON pu.project_id = p.project_id
+        WHERE p.project_id = #{projectId}
+        AND pu.user_id = #{currentId}
+        """)
+    @Results(id = "apiKeyMap", value = {
+            @Result(property = "apiKey",column = "api_key"),
+            @Result(property = "projectId",column = "project_id"),
+    })
+    ResponseProjectCreation getSpecific(@Param("projectId") UUID projectId, @Param("currentId") UUID currentId);
 }
