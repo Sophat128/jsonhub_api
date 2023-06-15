@@ -352,7 +352,6 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getFavoriteProject() {
-
         List<UUID> projectID = projectRepository.getFavoriteProject(currentId());
         List<String> responseProjectName = new ArrayList<>();
         for (UUID item : projectID) {
@@ -364,7 +363,6 @@ public class ProjectServiceImpl implements ProjectService {
             List<UUID> getProjectId = projectRepository.getProjectIdByProjectName(s);
             projectId.addAll(getProjectId);
         }
-
         List<UUID> responseCountURL = new ArrayList<>();
 
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
@@ -449,12 +447,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getAllInfoProject() {
-
         List<UUID> projectId = projectRepository.getAllProjectIdForInfo(currentId());
-
         HashMap<UUID, Integer> responseCountEndpointURL = new HashMap<>();
         List<UUID> ResponseControllerId = new ArrayList<>();
-
         HashMap<UUID, Integer> returnCountEndpointURL;
         for (UUID value : projectId) {
             List<UUID> controllerId = projectRepository.getControllerFromProjectId(value);
@@ -614,10 +609,9 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
-
+    public ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
+        ResponseProjectCreated reponse = new ResponseProjectCreated();
         String strWithoutSpaces = projectName.replaceAll("\\s+", "");
-
         String randomString = UUID.randomUUID().toString();
         Random random = new Random();
         String apiKeyBuilder;
@@ -638,20 +632,20 @@ public class ProjectServiceImpl implements ProjectService {
 
         UUID projectId = UUID.randomUUID();
         if(isPublic) {
-            projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
+            reponse =  projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
             projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null);
-            return strWithoutSpaces + " create successfully";
+            return reponse;
         }else{
             if(authenticationMethod == null){
                 throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.TOKEN))){
-                projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
+                reponse = projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return strWithoutSpaces + " create successfully";
+                return reponse;
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
-                projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
+                reponse = projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return strWithoutSpaces + " create successfully";
+                return reponse;
             }else{
                 throw new IllegalArgumentException("The authentication method is outside the defined scope.");
             }

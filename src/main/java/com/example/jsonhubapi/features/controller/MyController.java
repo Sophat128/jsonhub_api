@@ -57,6 +57,17 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
+    //Get All info Endpoint of Controller-name and project-id
+    @GetMapping("/list-endpoint/{controllerName}/{projectId}")
+    @Operation(summary = "list-endpoint-of-controller")
+    public ResponseEntity<ResponseMessages<List<ResponseListAndInfoEndpoint>>> getListEndpoint(@PathVariable String controllerName, @PathVariable UUID projectId) throws JsonProcessingException {
+        ResponseMessages<List<ResponseListAndInfoEndpoint>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(controllerService.listEndpointController(controllerName,projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
     //Get ControllerId by ControllerName and ProjectId
     @GetMapping("/controllerId")
     @Operation(summary = "endpoint-Controller")

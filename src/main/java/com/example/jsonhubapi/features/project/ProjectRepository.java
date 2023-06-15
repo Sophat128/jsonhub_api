@@ -19,6 +19,7 @@ public interface ProjectRepository {
 
     @Select("""
             insert into project(project_id,project_name,is_public,created_date, updated_date) values (#{projectId}, #{projectName}, #{isPublic},#{createdDate},#{updatedDate})
+            returning *
             """)
     @Results(id = "projectMapping", value = {
             @Result(column = "project_id" , property = "projectId"),
@@ -29,7 +30,7 @@ public interface ProjectRepository {
             @Result(column = "authentication_method" , property = "authenticationMethod"),
             @Result(column = "api_key" , property = "apiKey"),
     })
-    void addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
+    ResponseProjectCreated addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
 
     @Select("""
             insert into project_user (user_id, project_id, group_role, sub_role)
@@ -174,12 +175,16 @@ public interface ProjectRepository {
 
     @Select("""
             insert into project(project_id,project_name,is_public,authentication_method,created_date, updated_date) values (#{projectId}, #{projectName}, #{isPublic},#{authenticationMethod},#{createdDate},#{updatedDate})
+            returning *
             """)
-    void addProjectNameWithToken(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod,LocalDateTime createdDate, LocalDateTime updatedDate);
+    @ResultMap("projectMapping")
+    ResponseProjectCreated addProjectNameWithToken(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod,LocalDateTime createdDate, LocalDateTime updatedDate);
     @Select("""
             insert into project(project_id,project_name,is_public,authentication_method,api_key,created_date, updated_date) values (#{projectId},#{projectName}, #{isPublic},#{authenticationMethod},#{apiKey},#{createdDate},#{updatedDate})
+            returning *
             """)
-    void addProjectNameWithApiKey(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod, String apiKey,LocalDateTime createdDate, LocalDateTime updatedDate);
+    @ResultMap("projectMapping")
+    ResponseProjectCreated addProjectNameWithApiKey(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod, String apiKey,LocalDateTime createdDate, LocalDateTime updatedDate);
 
     @Select("""
             update project set api_key = null, is_public = true, authentication_method = null where project_id = #{projectId}
@@ -222,7 +227,7 @@ public interface ProjectRepository {
 
     @Select("""
             Insert into project_user(user_id,project_id,group_role,sub_role) values(#{currentId},#{projectId},#{groupRole},#{subRole})
-            """)
+             """)
     void insertIntoProjectUser(UUID currentId, UUID projectId, String groupRole, String subRole);
 
     @Select("""
@@ -297,7 +302,7 @@ public interface ProjectRepository {
                 WHERE group_role = 'OWNER'
                   AND project_id IN (SELECT project_id FROM project)
                   AND user_id = #{currentId}
-                ORDER BY project_id ASC                                   
+                ORDER BY project_id ASC \s
             """)
     List<UUID> getAllProjectIdForInfo(UUID currentId);
 
@@ -336,9 +341,9 @@ public interface ProjectRepository {
     List<UUID> getCountUrlOfEachController(UUID uuid);
 
     @Select("""
-        SELECT project.project_name 
-        FROM project 
-        INNER JOIN project_user ON project.project_id = project_user.project_id 
+        SELECT project.project_name \s
+        FROM project \s
+        INNER JOIN project_user ON project.project_id = project_user.project_id \s
         WHERE project_user.user_id = #{currentId} AND project_user.group_role = #{owner}
         """)
     List<String> getProjectName(UUID currentId, String owner);
@@ -346,7 +351,7 @@ public interface ProjectRepository {
     @Select("""
             Update project set project_name = #{newProjectName}, updated_date = #{updatedDate} where project_id = #{projectId}
             """)
-    String updateProjectName(String newProjectName, UUID projectId, LocalDateTime updatedDate);
+    void updateProjectName(String newProjectName, UUID projectId, LocalDateTime updatedDate);
 
     @Select("""
             Select method, path, mock_identify from endpoint where controller_id = #{id}
@@ -375,7 +380,7 @@ public interface ProjectRepository {
                     FROM app_user
                     WHERE username = #{username}
                 )
-            )    
+            )   \s
             """)
     String getApikey(String projectName, String username);
 
@@ -390,7 +395,7 @@ public interface ProjectRepository {
                     FROM app_user
                     WHERE username = #{username}
                 )
-            )    
+            )   \s
             """)
     boolean isPublic(String projectName, String username);
 
@@ -413,7 +418,7 @@ public interface ProjectRepository {
                     FROM app_user
                     WHERE username = #{username}
                 )
-            )    
+            )   \s
             """)
     String getAuthenticationMethod(String projectName, String username);
 

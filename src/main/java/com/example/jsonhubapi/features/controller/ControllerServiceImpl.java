@@ -177,6 +177,40 @@ public class ControllerServiceImpl implements ControllerService{
     public UUID controllerId(String controllerName, UUID projectId) {
         return controllerRepository.getControllerID(controllerName,projectId);
     }
+    @Override
+    public List<ResponseListAndInfoEndpoint> listEndpointController(String controllerName, UUID projectId) throws JsonProcessingException {
+        List<ResponseListAndInfoEndpoint> infoListEndpoint;
+
+        UUID controllerId = controllerRepository.getControllerIdByProjectIdAndControllerName(projectId,controllerName);
+
+        infoListEndpoint = controllerRepository.getListEndpoint(controllerId);
+
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+
+        for (ResponseListAndInfoEndpoint endpoint : infoListEndpoint) {
+            String headerJson = endpoint.getHeader().toString();
+            String requestBodyJson = endpoint.getRequestBody().toString();
+            String responseBodyJson = endpoint.getResponseBody().toString();
+
+            // Convert header field
+            JsonNode headerJsonNode = objectMapper.readTree(headerJson);
+            Object convertedHeader = extractFields(headerJsonNode);
+            endpoint.setHeader(convertedHeader != null ? convertedHeader : null);
+
+            // Convert requestBody field
+            JsonNode requestBodyJsonNode = objectMapper.readTree(requestBodyJson);
+            Object convertedRequestBody = extractFields(requestBodyJsonNode);
+            endpoint.setRequestBody(convertedRequestBody != null ? convertedRequestBody : null);
+
+            // Convert responseBody field
+            JsonNode responseBodyJsonNode = objectMapper.readTree(responseBodyJson);
+            Object convertedResponseBody = extractFields(responseBodyJsonNode);
+            endpoint.setResponseBody(convertedResponseBody != null ? convertedResponseBody : null);
+        }
+        return infoListEndpoint;
+    }
 
     private Object extractFields(JsonNode node) {
         if (node.isObject()) {

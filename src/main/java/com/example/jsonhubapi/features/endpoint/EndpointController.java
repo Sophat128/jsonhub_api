@@ -13,7 +13,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -155,6 +158,18 @@ public class EndpointController {
         responseDelete.setStatus(true);
         responseDelete.setPayload(endPointService.deleteEndpointByOwner(endpointId));
         return ResponseEntity.ok().body(responseDelete);
+    }
+
+    //Get all Endpoint base on Method.
+    @GetMapping("/filter-endpoint/{projectId}")
+    @Operation(summary = "filter to get endpoint base on method")
+    public ResponseEntity<ResponseMessages<List<ResponseListAndInfoEndpoint>>> listAllEndpoint(@PathVariable UUID projectId,
+                                                                                                              @RequestParam HttpMethod method) throws IOException {
+        ResponseMessages<List<ResponseListAndInfoEndpoint>> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(endPointService.getListEndpoint(projectId,method));
+        return ResponseEntity.ok().body(responses);
     }
 
     String getUsernameOfCurrentUser() {

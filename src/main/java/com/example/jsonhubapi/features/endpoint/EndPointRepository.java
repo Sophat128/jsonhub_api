@@ -32,24 +32,9 @@ public interface EndPointRepository {
     UUID getCurrentId(String usernameOfCurrentUser);
 
     @Select("""
-            select controller_name from controller where controller_id = #{controllerId}
-            """)
-    List<String> getControllerName(UUID controllerId);
-
-    @Select("""
-            Select controller_id from controller where controller_name = #{controllerName}
-            """)
-    Integer getControllerIdByControllerName(String controllerName);
-
-    @Select("""
             delete from endpoint where endpoint_id = #{endpointId}
             """)
     void deleteEndPoint(UUID endpointId);
-
-    @Select("""
-            select endpoint_url from endpoint where controller_id = #{findControllerId}
-            """)
-    List<UUID> getEndPointByController(Integer findControllerId);
 
     @Select("""
             SELECT group_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
@@ -146,4 +131,25 @@ public interface EndPointRepository {
             update endpoint set request_body = CAST(#{myJson} AS JSON), response_body = CAST(#{responseBody} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint}
             """)
     void updateEndpointMethodDELETE(UUID endpoint,String responseBody, String myJson, LocalDateTime updatedDate);
+
+    @Select("""
+            Select controller_id from controller where project_id = #{projectId}
+            """)
+    List<UUID> getAllControllerId(UUID projectId);
+
+    @Select("""
+            Select endpoint_id,method,response_body,request_body,header,path,mock_identify,created_date from endpoint
+            where controller_id = #{controllerId} AND method = #{method}
+            """)
+    @Results(id = "endpointMap", value = {
+            @Result(property = "endpointId", column = "endpoint_id"),
+            @Result(property = "method", column = "method"),
+            @Result(property = "responseBody", column = "response_body"),
+            @Result(property = "requestBody", column = "request_body"),
+            @Result(property = "mockIdentify", column = "mock_identify"),
+            @Result(property = "route", column = "path"),
+            @Result(property = "header", column = "header"),
+            @Result(property = "createdDate", column = "created_date"),
+    })
+    List<ResponseListAndInfoEndpoint> getListEndpointAndInfo(UUID controllerId, String method);
 }
