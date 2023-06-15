@@ -3,6 +3,8 @@ package com.example.jsonhubapi.features.endpoint;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -29,4 +31,6 @@ public interface EndPointService {
     Object updateMethod(UUID route,String data) throws JsonProcessingException;
 
     UUID getEndpointURL(String route);
+
+    List<ResponseListAndInfoEndpoint> getListEndpoint(UUID projectId, EndpointController.HttpMethod method) throws JsonProcessingException;
 }

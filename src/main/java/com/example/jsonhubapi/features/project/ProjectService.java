@@ -46,7 +46,7 @@ public interface ProjectService {
 
     List<ResponseInfo> getAllInfoProject();
 
-    ResponseProjectCreation addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
+    ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
 
     List<ResponseInfo> getAllInfoPublicProject();
 
@@ -60,10 +60,11 @@ public interface ProjectService {
     List<ResponseInfo> sortGroupProjectByName();
     List<ResponseInfo> sortGroupProjectByDate();
 
-
     List<ResponseInfo> sortMyProjectByDate();
 
     List<ResponseInfo> sortFavoriteProjectByName();
 
     List<ResponseInfo> sortFavoriteProjectByDate();
+
+    ResponseProjectCreation getSpecificApikey(UUID projectId);
 }

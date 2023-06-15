@@ -151,4 +151,29 @@ public interface ControllerRepository{
             Select controller_id from controller where controller_name = #{controllerName} AND project_id = #{projectId}
             """)
     UUID getControllerID(String controllerName, UUID projectId);
+
+    @Select("""
+            Select controller_id from controller where project_id = #{projectId}
+            """)
+    List<UUID> getAllControllerId(UUID projectId);
+    @Select("""
+            Select endpoint_id,method,response_body,request_body,header,path,mock_identify,created_date from endpoint
+            where controller_id = #{controllerId}
+            """)
+    @Results(id = "endpointMap", value = {
+            @Result(property = "endpointId", column = "endpoint_id"),
+            @Result(property = "method", column = "method"),
+            @Result(property = "responseBody", column = "response_body"),
+            @Result(property = "requestBody", column = "request_body"),
+            @Result(property = "mockIdentify", column = "mock_identify"),
+            @Result(property = "route", column = "path"),
+            @Result(property = "header", column = "header"),
+            @Result(property = "createdDate", column = "created_date"),
+    })
+    List<ResponseListAndInfoEndpoint> getListEndpoint(UUID uuid);
+
+    @Select("""
+            Select controller_id from controller where project_id = #{projectId} AND controller_name = #{controllerName}
+            """)
+    UUID getControllerIdByProjectIdAndControllerName(UUID projectId, String controllerName);
 }

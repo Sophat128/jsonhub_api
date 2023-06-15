@@ -285,6 +285,43 @@ public class EndPointServiceImpl implements EndPointService {
     }
 
     @Override
+    public List<ResponseListAndInfoEndpoint> getListEndpoint(UUID projectId, EndpointController.HttpMethod method) throws JsonProcessingException {
+        List<ResponseListAndInfoEndpoint> infoListEndpoint = new ArrayList<>();
+        List<ResponseListAndInfoEndpoint> responseInfoListEndpoint = new ArrayList<>();
+
+        List<UUID> controllerId = endPointRepository.getAllControllerId(projectId);
+        for (UUID uuid : controllerId) {
+            infoListEndpoint = endPointRepository.getListEndpointAndInfo(uuid, method.name());
+            responseInfoListEndpoint.addAll(infoListEndpoint);
+        }
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+
+        for (ResponseListAndInfoEndpoint endpoint : responseInfoListEndpoint) {
+            String headerJson = endpoint.getHeader().toString();
+            String requestBodyJson = endpoint.getRequestBody().toString();
+            String responseBodyJson = endpoint.getResponseBody().toString();
+
+            // Convert header field
+            JsonNode headerJsonNode = objectMapper.readTree(headerJson);
+            Object convertedHeader = extractFields(headerJsonNode);
+            endpoint.setHeader(convertedHeader != null ? convertedHeader : null);
+
+            // Convert requestBody field
+            JsonNode requestBodyJsonNode = objectMapper.readTree(requestBodyJson);
+            Object convertedRequestBody = extractFields(requestBodyJsonNode);
+            endpoint.setRequestBody(convertedRequestBody != null ? convertedRequestBody : null);
+
+            // Convert responseBody field
+            JsonNode responseBodyJsonNode = objectMapper.readTree(responseBodyJson);
+            Object convertedResponseBody = extractFields(responseBodyJsonNode);
+            endpoint.setResponseBody(convertedResponseBody != null ? convertedResponseBody : null);
+        }
+        return infoListEndpoint;
+    }
+
+    @Override
     public UUID getCurrentId(String usernameOfCurrentUser) {
         return endPointRepository.getCurrentId(usernameOfCurrentUser);
     }

@@ -23,7 +23,6 @@ import java.util.stream.IntStream;
 @Service
 public class ProjectServiceImpl implements ProjectService {
 
-
     private final ProjectRepository projectRepository;
     private final ControllerRepository controllerRepository;
 
@@ -615,10 +614,9 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ResponseProjectCreation addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
-
+    public ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
+        ResponseProjectCreated reponse = new ResponseProjectCreated();
         String strWithoutSpaces = projectName.replaceAll("\\s+", "");
-        ResponseProjectCreation response = new ResponseProjectCreation();
         String randomString = UUID.randomUUID().toString();
         Random random = new Random();
         String apiKeyBuilder;
@@ -638,24 +636,21 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         UUID projectId = UUID.randomUUID();
-        response.setProjectId(projectId);
-
         if(isPublic) {
-            projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
+            reponse =  projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
             projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null);
-            return response;
+            return reponse;
         }else{
-            response.setApiKey(apiKey);
             if(authenticationMethod == null){
                 throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.TOKEN))){
-                projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
+                reponse = projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return response;
+                return reponse;
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
-                projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
+                reponse = projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
                 projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return response;
+                return reponse;
             }else{
                 throw new IllegalArgumentException("The authentication method is outside the defined scope.");
             }
@@ -833,11 +828,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortGroupProjectByDate() {
         List<ResponseInfo> groupProject = getGroupProjects();
-        Comparator<ResponseInfo> nameComparator = new Comparator<ResponseInfo>() {
-            public int compare(ResponseInfo o1, ResponseInfo o2) {
-                return o1.getInfo().getProjectInfo().getProjectInfo().getCreatedDate().compareTo(o2.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
-            }
-        };
+        Comparator<ResponseInfo> nameComparator = (o1, o2) -> o2.getInfo().getProjectInfo().getProjectInfo().getCreatedDate().compareTo(o1.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
         groupProject.sort(nameComparator);
         return groupProject;
     }
@@ -845,7 +836,9 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortMyProjectByDate() {
         List<ResponseInfo> response = getAllInfoProject();
-        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
+        Comparator<ResponseInfo> nameComparator = (o1, o2) -> o2.getInfo().getProjectInfo().getProjectInfo().getCreatedDate().compareTo(o1.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
+
+//        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
         response.sort(nameComparator);
 
         return response;
@@ -862,7 +855,9 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortFavoriteProjectByDate() {
         List<ResponseInfo> favoriteProjects = getFavoriteProject();
-        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
+        Comparator<ResponseInfo> nameComparator = (o1, o2) -> o2.getInfo().getProjectInfo().getProjectInfo().getCreatedDate().compareTo(o1.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
+
+//        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getCreatedDate());
         favoriteProjects.sort(nameComparator);
         return favoriteProjects;
     }
@@ -875,6 +870,16 @@ public class ProjectServiceImpl implements ProjectService {
         return groupProject;
     }
 
+
+    @Override
+    public ResponseProjectCreation getSpecificApikey(UUID projectId) {
+        UUID userId = projectRepository.getOwnerIdOfProject(projectId, String.valueOf(Role.OWNER));
+        System.out.println("Check: "+userId);
+        if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
+            return  projectRepository.getSpecific(projectId,currentId());
+        }
+        throw new IllegalArgumentException("You are on the owner of project.");
+    }
 
     @Override
     public String addUserToProject(UUID userId, UUID projectId){
