@@ -205,7 +205,7 @@ public class ProjectController {
     //Add New USER via Link To Project (-Roles-USER)
     @PostMapping("/link/{userId}/{projectId}")
     @Operation(summary = "Link-Insert-User-To-Projects")
-    public ResponseEntity<ResponseMessages<String>> link(@PathVariable UUID userId, @PathVariable UUID projectId) throws MessagingException {
+    public ResponseEntity<ResponseMessages<String>> link(@PathVariable UUID userId, @PathVariable UUID projectId){
         ResponseMessages<String> responseInsertUser = new ResponseMessages<>();
         responseInsertUser.setDate(LocalDateTime.now());
         responseInsertUser.setStatus(true);
