@@ -295,6 +295,8 @@ public class EndPointServiceImpl implements EndPointService {
             responseInfoListEndpoint.addAll(infoListEndpoint);
         }
 
+        System.out.println("check: " + responseInfoListEndpoint);
+
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
 
@@ -318,7 +320,7 @@ public class EndPointServiceImpl implements EndPointService {
             Object convertedResponseBody = extractFields(responseBodyJsonNode);
             endpoint.setResponseBody(convertedResponseBody != null ? convertedResponseBody : null);
         }
-        return infoListEndpoint;
+        return responseInfoListEndpoint;
     }
 
     @Override
