@@ -35,7 +35,7 @@ DROP TABLE IF EXISTS user_role CASCADE;
 CREATE TABLE IF NOT EXISTS user_role
 (
     role_id uuid references role,
-    user_id uuid references app_user
+    user_id uuid references app_user on delete cascade on update cascade
 );
 
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS temp_otp
     temp_id      uuid default uuid_generate_v4() primary key,
     otp_code     varchar(15),
     expired_date timestamp,
-    user_id      uuid references app_user
+    user_id      uuid references app_user on delete cascade on update cascade
 );
 
 --Create the pre-defined table
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS predefined_endpoint
     predefined_id   uuid default uuid_generate_v4() primary key,
     predefined_name varchar(100) not null,
     predefined_data jsonb        not null,
-    user_id         uuid references app_user
+    user_id         uuid references app_user on delete cascade on update cascade
 );
 
 -- Create the projects table
