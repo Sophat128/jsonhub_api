@@ -40,12 +40,10 @@ public class AuthServiceImpl implements AuthService{
 
     public MyUserDTO insertUser(MyUserRequest myUserRequest) throws MessagingException {
 
-
         MyUser existingUser = authRepository.findUserByEmail(myUserRequest.getEmail());
         if (existingUser != null) {
             throw new IllegalArgumentException("Email is already Exist");
         }
-
 
         MyUser existingUsername = authRepository.findUsernameByEmail(myUserRequest.getMyUserName());
         if (existingUsername != null) {
@@ -107,13 +105,18 @@ public class AuthServiceImpl implements AuthService{
     @Override
     public String changePassword(String currentPassword, String newPassword, String email) {
 
-        String checkPassword = authRepository.getCurrentPassword(email);
+        String checkPassword = authRepository.getCurrentPassword(email.toLowerCase());
         boolean isCorrect = passwordEncoder.matches(currentPassword,checkPassword);
             if (isCorrect) {
-                authRepository.changePassword(passwordEncoder.encode(newPassword), email);
+                authRepository.changePassword(passwordEncoder.encode(newPassword), email.toLowerCase());
                 return "Password changed successfully.";
             }
         throw new IllegalArgumentException("Current Password isn't correct. Please Try Again.");
+    }
+
+    @Override
+    public Boolean gotVerified(String email) {
+        return authRepository.gotVerified(email);
     }
 
     @Override

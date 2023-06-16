@@ -176,4 +176,19 @@ public interface ControllerRepository{
             Select controller_id from controller where project_id = #{projectId} AND controller_name = #{controllerName}
             """)
     UUID getControllerIdByProjectIdAndControllerName(UUID projectId, String controllerName);
+
+    @Select("""
+            Select controller_name from controller where project_id = #{projectId}
+            """)
+    List<String> getAllControllerName(UUID projectId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId} AND group_role = 'OWNER'
+            """)
+    List<UUID> getAllProjectOfCurrentUser(UUID currentId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getAllProjectOfCurrentId(UUID currentId);
 }

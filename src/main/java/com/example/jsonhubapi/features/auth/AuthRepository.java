@@ -25,7 +25,7 @@ public interface AuthRepository {
 
     @Select("""
             insert into app_user (full_name,username,email,password,created_date,updated_date)
-            values (#{u.fullName},#{u.myUserName},#{u.email},#{u.password}, #{u.createdAt}, #{u.updatedAt})
+            values (#{u.fullName},#{u.myUserName},LOWER(#{u.email}),#{u.password}, #{u.createdAt}, #{u.updatedAt})
             returning *
             """)
     @Results(id = "userMapping", value = {
@@ -111,4 +111,9 @@ public interface AuthRepository {
              update app_user set password = #{newPassword} where email = #{email}
             """)
     void changePassword(String newPassword, String email);
+
+    @Select("""
+            Select is_verify from app_user where email = #{email}
+            """)
+    Boolean gotVerified(String email);
 }

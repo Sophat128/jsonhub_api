@@ -33,10 +33,10 @@ public interface ProjectRepository {
     ResponseProjectCreated addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
 
     @Select("""
-            insert into project_user (user_id, project_id, group_role, sub_role)
-            VALUES (#{userId},#{projectId},'USER','VIEW_ONLY')
+            insert into project_user (user_id, project_id, group_role, sub_role,accepted_date)
+            VALUES (#{userId},#{projectId},'USER','VIEWER',#{acceptedDate})
             """)
-    void addUserToProject(UUID userId, UUID projectId);
+    void addUserToProject(UUID userId, UUID projectId,LocalDateTime acceptedDate);
 
     @Select("""
             select email from app_user where user_id = #{userId}
@@ -132,11 +132,13 @@ public interface ProjectRepository {
     List<UUID> getGroupProjects();
 
     @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) = 1;
+            SELECT project_id
+            FROM project_user
+            WHERE user_id = #{currentId}
+            GROUP BY project_id
+            HAVING COUNT(*) = 1;       
             """)
-    List<UUID> getPersonProjects();
+    List<UUID> getPersonProjects(UUID currentId);
 
     @Select("""
             SELECT project_name from project where project_id = #{num}
@@ -226,9 +228,9 @@ public interface ProjectRepository {
     List<UUID> getProjectIdByOwner(UUID currentId, String owner);
 
     @Select("""
-            Insert into project_user(user_id,project_id,group_role,sub_role) values(#{currentId},#{projectId},#{groupRole},#{subRole})
+            Insert into project_user(user_id,project_id,group_role,sub_role,accepted_date) values(#{currentId},#{projectId},#{groupRole},#{subRole},#{acceptedDate})
              """)
-    void insertIntoProjectUser(UUID currentId, UUID projectId, String groupRole, String subRole);
+    void insertIntoProjectUser(UUID currentId, UUID projectId, String groupRole, String subRole, LocalDateTime acceptedDate);
 
     @Select("""
             SELECT controller_id from controller where project_id = #{id}
@@ -437,10 +439,10 @@ public interface ProjectRepository {
     List<UUID> getProjectIdByNameofProject(String projectName);
 
     @Select("""
-            insert into project_user (user_id, project_id, group_role, sub_role)
-            VALUES (#{userId},#{projectId},'USER',#{subRole})
+            insert into project_user (user_id, project_id, group_role, sub_role,accepted_date)
+            VALUES (#{userId},#{projectId},'USER',#{subRole},#{acceptedDate})
             """)
-    void addUserToProjectManually(UUID userId, UUID projectId, String subRole);
+    void addUserToProjectManually(UUID userId, UUID projectId, String subRole,LocalDateTime acceptedDate);
 
     @Select("""
         SELECT p.api_key, p.project_id
@@ -454,4 +456,19 @@ public interface ProjectRepository {
             @Result(property = "projectId",column = "project_id"),
     })
     ResponseProjectCreation getSpecific(@Param("projectId") UUID projectId, @Param("currentId") UUID currentId);
+
+    @Select("""
+            Select user_id from app_user
+            """)
+    List<UUID> getAllUser();
+
+    @Select("""
+            Select group_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    String getGroupRole(UUID currentId, UUID projectId);
+
+    @Select("""
+            Select is_public from project where project_id = #{projectId}
+            """)
+    Boolean getPrivacy(UUID projectId);
 }

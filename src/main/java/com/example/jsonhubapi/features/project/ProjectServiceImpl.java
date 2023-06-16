@@ -185,24 +185,31 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public String isFavorite(UUID projectId) {
-        List<String> allProject = controllerRepository.getAllProject(projectId);
-        String projectName = controllerRepository.getProjectName(projectId);
-        for (String name: allProject) {
-            if(projectName.equals(name)){
-                UUID getProjectId = projectRepository.getProjectIdToFavourite(projectName);
-                UUID isExist = projectRepository.isExist(getProjectId,currentId());
-                List<UUID> findProjectId = projectRepository.getProjectIdByProjectName(projectName);
-                for (UUID id : findProjectId) {
-                    if(id.equals(isExist)){
-                        projectRepository.removeFavorite(currentId(),isExist);
-                        return "remove "+projectName+" from favorite successfully.";
+        Boolean isPublic = projectRepository.getPrivacy(projectId);
+        if(!isPublic){
+            String groupRole = projectRepository.getGroupRole(currentId(),projectId);
+            if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
+                List<String> allProject = controllerRepository.getAllProject(projectId);
+                String projectName = controllerRepository.getProjectName(projectId);
+                for (String name: allProject) {
+                    if(projectName.equals(name)){
+                        UUID getProjectId = projectRepository.getProjectIdToFavourite(projectName);
+                        UUID isExist = projectRepository.isExist(getProjectId,currentId());
+                        List<UUID> findProjectId = projectRepository.getProjectIdByProjectName(projectName);
+                        for (UUID id : findProjectId) {
+                            if(id.equals(isExist)){
+                                projectRepository.removeFavorite(currentId(),isExist);
+                                return "remove "+projectName+" from favorite successfully.";
+                            }
+                        }
+                        projectRepository.isFavorite(currentId(),projectId);
+                        return "Add "+projectName+" to favourite successfully.";
                     }
                 }
-                projectRepository.isFavorite(currentId(),projectId);
-                return "Add "+projectName+" to Favourite Successfully.";
+                return projectName + " Doesn't Exist";
             }
         }
-        return projectName + " Doesn't Exist";
+        throw new IllegalArgumentException("This project is not public.");
     }
 
     @Override
@@ -352,6 +359,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getFavoriteProject() {
+
+
+
         List<UUID> projectID = projectRepository.getFavoriteProject(currentId());
         List<String> responseProjectName = new ArrayList<>();
         for (UUID item : projectID) {
@@ -519,20 +529,22 @@ public class ProjectServiceImpl implements ProjectService {
     public List<ResponseInfo> getPersonalProjects() {
 
         List<UUID> projectIds = projectRepository.getProjectIdById(currentId());
+        System.out.println("Checking ID : " + projectIds);
         Map<UUID,List<UUID>> userId = new HashMap<>();
         HashMap<UUID,List<UUID>> responseUserId = new HashMap<>();
         List<String> name = new ArrayList<>();
-
         for (UUID projectId : projectIds) {
             userId.put(projectId, projectRepository.getUserId(projectId));
             responseUserId.putAll(userId);
         }
+        System.out.println("Checking1: " + responseUserId);
         List<UUID> id = new ArrayList<>();
         for (int i = 0; i < responseUserId.size(); i++) {
-            if (responseUserId.get(projectIds.get(i)).size() == 1) {
-                id = projectRepository.getPersonProjects();
+            if (responseUserId.get(projectIds.get(i)).size() <= 1) {
+                id.add(projectIds.get(i));
             }
         }
+        System.out.println("Checking2: " + id);
         for (UUID num : id) {
             List<String> draftName = projectRepository.getNameProjects(num);
             name.addAll(draftName);
@@ -610,7 +622,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
-        ResponseProjectCreated reponse = new ResponseProjectCreated();
+        ResponseProjectCreated response;
         String strWithoutSpaces = projectName.replaceAll("\\s+", "");
         String randomString = UUID.randomUUID().toString();
         Random random = new Random();
@@ -632,20 +644,20 @@ public class ProjectServiceImpl implements ProjectService {
 
         UUID projectId = UUID.randomUUID();
         if(isPublic) {
-            reponse =  projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
-            projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null);
-            return reponse;
+            response =  projectRepository.addProjectName(projectId,strWithoutSpaces, true, LocalDateTime.now(), LocalDateTime.now());
+            projectRepository.insertIntoProjectUser(currentId(),projectId, String.valueOf(Role.OWNER),null,LocalDateTime.now());
+            return response;
         }else{
             if(authenticationMethod == null){
                 throw new IllegalArgumentException("Please insert authentication method");
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.TOKEN))){
-                reponse = projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
-                projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return reponse;
+                response = projectRepository.addProjectNameWithToken(projectId,strWithoutSpaces, false,authenticationMethod.name(),LocalDateTime.now(), LocalDateTime.now());
+                projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null,LocalDateTime.now());
+                return response;
             }else if(authenticationMethod.name().equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
-                reponse = projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
-                projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null);
-                return reponse;
+                response = projectRepository.addProjectNameWithApiKey(projectId,strWithoutSpaces, false, authenticationMethod.name(), apiKey,LocalDateTime.now(), LocalDateTime.now());
+                projectRepository.insertIntoProjectUser(currentId(),projectId,String.valueOf(Role.OWNER),null,LocalDateTime.now());
+                return response;
             }else{
                 throw new IllegalArgumentException("The authentication method is outside the defined scope.");
             }
@@ -814,7 +826,6 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ResponseProjectCreation getSpecificApikey(UUID projectId) {
         UUID userId = projectRepository.getOwnerIdOfProject(projectId, String.valueOf(Role.OWNER));
-        System.out.println("Check: "+userId);
         if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
             return  projectRepository.getSpecific(projectId,currentId());
         }
@@ -823,47 +834,68 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public String addUserToProject(UUID userId, UUID projectId){
-        List<UUID> eachProjectId = projectRepository.getAllProjectId();
-        for (UUID integer : eachProjectId) {
-            if (Objects.equals(integer, projectId)) {
-                String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
-                if (userRoles == null) {
-                    projectRepository.addUserToProject(userId, projectId);
-                    return "Add Successfully";
-                } else {
-                    if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
-                        throw new IllegalArgumentException("You're Already Owner of Project");
-                    } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
-                        throw new IllegalArgumentException("You're Already in Project");
+        List<UUID> allProject = projectRepository.getAllProjectIdByCurrentId(currentId());
+        for (UUID id: allProject) {
+            if(String.valueOf(id).equalsIgnoreCase(String.valueOf(projectId))){
+                List<UUID> allUser = projectRepository.getAllUser();
+                for (UUID ids : allUser) {
+                    if(String.valueOf(ids).equalsIgnoreCase(String.valueOf(userId))){
+                        List<UUID> eachProjectId = projectRepository.getAllProjectId();
+                        for (UUID integer : eachProjectId) {
+                            if (String.valueOf(integer).equalsIgnoreCase(String.valueOf(projectId))) {
+                                String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
+                                if (userRoles == null) {
+                                    projectRepository.addUserToProject(userId, projectId,LocalDateTime.now());
+                                    return "You have successfully collaborated.";
+                                } else {
+                                    if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
+                                        throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
+                                    } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
+                                        throw new IllegalArgumentException("Existing Membership: You are Already a Member of the Project");
+                                    }
+                                }
+                            }
+                        }
+                        throw new NotFoundExceptionClass("This project has not been found.");
                     }
                 }
+                throw new IllegalArgumentException("This account has not been registered yet.");
             }
         }
-        return "";
+        throw new IllegalArgumentException("You are not own of this project.");
+
     }
 
     @Override
     public String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser){
         UUID userId = projectRepository.getCurrentId(gmail);
-        if(userId != null){
-            List<UUID> eachProjectId = projectRepository.getAllProjectId();
-            for (UUID integer : eachProjectId) {
-                if (Objects.equals(integer, projectId)) {
-                    String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
-                    if (userRoles == null) {
-                        projectRepository.addUserToProjectManually(userId, projectId, roleUser.name());
-                        return "User Successfully Added - Project Collaboration Begins";
-                    } else {
-                        if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
-                            throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
-                        } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
-                            throw new IllegalArgumentException("Existing Membership: You are Already a Member of the Project");
+        List<UUID> allProject = projectRepository.getAllProjectIdByCurrentId(currentId());
+        for (UUID id: allProject) {
+            if(String.valueOf(id).equalsIgnoreCase(String.valueOf(projectId))){
+                if(userId != null){
+                    List<UUID> eachProjectId = projectRepository.getAllProjectId();
+                    for (UUID integer : eachProjectId) {
+                        if (Objects.equals(integer, projectId)) {
+                            String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
+                            if (userRoles == null) {
+                                projectRepository.addUserToProjectManually(userId, projectId, roleUser.name(),LocalDateTime.now());
+                                return "User Successfully Added - Project Collaboration Begins";
+                            } else {
+                                if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
+                                    throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
+                                } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
+                                    throw new IllegalArgumentException("Existing Membership: You are Already a Member of the Project");
+                                }
+                            }
                         }
                     }
+                    throw new NotFoundExceptionClass("This project has not been found.");
                 }
+                throw new NotFoundExceptionClass("This account has not been registered yet.");
             }
         }
-        throw new NotFoundExceptionClass("User not Found.");
+        throw new IllegalArgumentException("You are not own of this project.");
+
     }
 
     @Override

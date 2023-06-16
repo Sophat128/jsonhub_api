@@ -140,34 +140,28 @@ public class UserServiceImpl implements UserService {
 
     public Integer getPersonalProjects() {
         List<UUID> projectIds = userRepository.getProjectIdById(currentId());
-
-        List<UUID> userId = new ArrayList<>();
-        List<UUID> id = new ArrayList<>();
-
+        List<UUID> response = new ArrayList<>();
         for (UUID projectId : projectIds) {
             List<UUID> projectUserIds = userRepository.getListUserId(projectId);
-            userId.addAll(projectUserIds);
-            if(userId.size() == 1) {
-                id = userRepository.getPersonProjects();
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
             }
         }
-        return id.size();
+        return response.size();
     }
 
+
     public Integer getGroupProjects() {
-
-        List<UUID> projectIds = userRepository.getProjectIdById(currentId());
-        List<UUID> userId = new ArrayList<>();
-        List<UUID> id = new ArrayList<>();
-
+        List<UUID> projectIds = userRepository.getProjectIdByIdForGroup(currentId());
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
         for (UUID projectId : projectIds) {
-            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
-            userId.addAll(projectUserIds);
-            if (userId.size() >= 2) {
-                id = userRepository.getGroupProjects();
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
             }
         }
-        return id.size();
+        return response.size();
     }
 
 

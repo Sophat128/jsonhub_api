@@ -152,4 +152,14 @@ public interface EndPointRepository {
             @Result(property = "createdDate", column = "created_date"),
     })
     List<ResponseListAndInfoEndpoint> getListEndpointAndInfo(UUID controllerId, String method);
+
+    @Select("""
+            Select controller_id from controller where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    List<UUID> getAllController(UUID currentId, UUID projectId);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId} AND group_role = 'OWNER'
+            """)
+    UUID getOwnerId(UUID projectId);
 }

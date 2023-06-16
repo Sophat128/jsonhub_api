@@ -99,15 +99,15 @@ public class EndpointController {
     }
 
     //Generate Endpoint without Domain
-    @GetMapping("/mock/{endpoint}")
-    @Operation(summary = "generate-default-endpoint")
-    public ResponseEntity<ResponseMessages<Object>> getEndpoint(@PathVariable("endpoint") UUID endpoint) throws JsonProcessingException {
-        ResponseMessages<Object> responseEndpointData = new ResponseMessages<>();
-        responseEndpointData.setDate(LocalDateTime.now());
-        responseEndpointData.setStatus(true);
-        responseEndpointData.setPayload(endPointService.getDataEndPoint(endpoint));
-        return ResponseEntity.ok().body(responseEndpointData);
-    }
+//    @GetMapping("/mock/{endpoint}")
+//    @Operation(summary = "generate-default-endpoint")
+//    public ResponseEntity<ResponseMessages<Object>> getEndpoint(@PathVariable("endpoint") UUID endpoint) throws JsonProcessingException {
+//        ResponseMessages<Object> responseEndpointData = new ResponseMessages<>();
+//        responseEndpointData.setDate(LocalDateTime.now());
+//        responseEndpointData.setStatus(true);
+//        responseEndpointData.setPayload(endPointService.getDataEndPoint(endpoint));
+//        return ResponseEntity.ok().body(responseEndpointData);
+//    }
 
     @GetMapping("/mock/**")
     @Operation(summary = "customize-url")
