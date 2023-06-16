@@ -62,6 +62,7 @@ public class DataBaseSecurity{
                                 "/api/forget-password",
                                 "/api/resend-code",
                                 "/api/file-images",
+                                "/api/reset-password",
                                 "/api/all-info-public-project",
                                 "/api/file-images",
                                 "/api/verification",
