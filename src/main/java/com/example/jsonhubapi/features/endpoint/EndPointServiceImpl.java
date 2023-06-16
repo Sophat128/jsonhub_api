@@ -31,7 +31,6 @@ public class EndPointServiceImpl implements EndPointService {
 
         UUID projectId = endPointRepository.getProjectIdByControllerId(controllerId);
         UUID ownerId = endPointRepository.getOwnerId(projectId);
-        System.out.println("IDs: "+projectId);
         String groupRole = endPointRepository.getUserRolesInGroup(currentId,projectId);
         String subRole = endPointRepository.getSubRoles(currentId,projectId);
 

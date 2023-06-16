@@ -529,7 +529,6 @@ public class ProjectServiceImpl implements ProjectService {
     public List<ResponseInfo> getPersonalProjects() {
 
         List<UUID> projectIds = projectRepository.getProjectIdById(currentId());
-        System.out.println("Checking ID : " + projectIds);
         Map<UUID,List<UUID>> userId = new HashMap<>();
         HashMap<UUID,List<UUID>> responseUserId = new HashMap<>();
         List<String> name = new ArrayList<>();
@@ -537,14 +536,12 @@ public class ProjectServiceImpl implements ProjectService {
             userId.put(projectId, projectRepository.getUserId(projectId));
             responseUserId.putAll(userId);
         }
-        System.out.println("Checking1: " + responseUserId);
         List<UUID> id = new ArrayList<>();
         for (int i = 0; i < responseUserId.size(); i++) {
             if (responseUserId.get(projectIds.get(i)).size() <= 1) {
                 id.add(projectIds.get(i));
             }
         }
-        System.out.println("Checking2: " + id);
         for (UUID num : id) {
             List<String> draftName = projectRepository.getNameProjects(num);
             name.addAll(draftName);
@@ -833,6 +830,28 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public String removeMember(UUID projectId, UUID userId) {
+        List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
+        for (UUID pId : getAllProject) {
+            if (String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
+                String groupRole = projectRepository.getGroupRole(currentId(),projectId);
+                if(groupRole == null){
+                    throw new NotFoundExceptionClass("This user have not been found in project.");
+                } else if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
+                    if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
+                        throw new IllegalArgumentException("You cannot remove yourself.");
+                    }
+                    projectRepository.removeUser(projectId,userId);
+                    return "Member removed successfully.";
+                }else{
+                    throw new IllegalArgumentException("You are not owner of project.");
+                }
+            }
+        }
+        throw new IllegalArgumentException("This project have not been found.");
+    }
+
+    @Override
     public String addUserToProject(UUID userId, UUID projectId){
         List<UUID> allProject = projectRepository.getAllProjectIdByCurrentId(currentId());
         for (UUID id: allProject) {
@@ -862,7 +881,7 @@ public class ProjectServiceImpl implements ProjectService {
                 throw new IllegalArgumentException("This account has not been registered yet.");
             }
         }
-        throw new IllegalArgumentException("You are not own of this project.");
+        throw new IllegalArgumentException("You are not owner of this project.");
 
     }
 

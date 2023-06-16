@@ -471,4 +471,11 @@ public interface ProjectRepository {
             Select is_public from project where project_id = #{projectId}
             """)
     Boolean getPrivacy(UUID projectId);
+
+    @Select("""
+            DELETE FROM project_user
+            WHERE project_id = #{projectId}
+              AND user_id = #{userId};
+            """)
+    void removeUser(UUID projectId, UUID userId);
 }

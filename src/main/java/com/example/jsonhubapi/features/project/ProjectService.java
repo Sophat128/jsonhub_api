@@ -57,4 +57,6 @@ public interface ProjectService {
     Object accessEndpoint(String route, String apiKey) throws JsonProcessingException;
 
     ResponseProjectCreation getSpecificApikey(UUID projectId);
+
+    String removeMember(UUID projectId, UUID userId);
 }
