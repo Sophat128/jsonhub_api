@@ -88,15 +88,16 @@ CREATE TABLE IF NOT EXISTS project
 
 -- Create the controller table
 DROP TABLE IF EXISTS controller CASCADE;
-CREATE TABLE IF NOT EXISTS controller(
-        controller_id uuid default uuid_generate_v4() primary key,
-        controller_name varchar(255),
-        created_date timestamp,
-        updated_date timestamp,
-        user_id uuid references app_user on delete cascade on update cascade ,
-        project_id uuid references project on delete cascade on update cascade
+CREATE TABLE IF NOT EXISTS controller
+(
+    controller_id   uuid default uuid_generate_v4() primary key,
+    controller_name varchar(255) not null,
+    created_date    timestamp,
+    updated_date    timestamp,
+    base_route      varchar(255) not null,
+    user_id uuid references app_user ON DELETE CASCADE ON UPDATE CASCADE,
+    project_id      uuid references project ON DELETE CASCADE ON UPDATE CASCADE
 );
-
 drop table if exists favorite;
 
 -- Create the favourite table
