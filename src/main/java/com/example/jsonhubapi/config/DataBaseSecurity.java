@@ -80,8 +80,8 @@ public class DataBaseSecurity{
                                 "/api/authorization/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
-                                "/swagger/ui.html",
-                                "/api/authorization/**").permitAll()
+                                "/swagger/ui.html"
+                                ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling()
