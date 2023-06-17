@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,55 +36,97 @@ public class EndpointController {
     //Auto Creating End-Point
     @PostMapping("/endpoint")
     @Operation(summary = "create-endpoint")
-    public ResponseEntity<ResponseMessages<String>> createEndpoint(@RequestParam HttpMethod httpMethod,
+    public ResponseEntity<ResponseMessages<Object>> createEndpoint(@RequestParam HttpMethod httpMethod,
                                                                    @RequestParam UUID controllerId,
                                                                    @RequestParam(required = false) String mockIdentify,
                                                                    @RequestBody String requestBody,
-                                                                   @RequestParam String route) throws JsonProcessingException {
+                                                                   @RequestParam String customizeURL,
+                                                                   HttpServletRequest request) throws JsonProcessingException {
 
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        String requestURL = request.getRequestURL().toString();
+        String contextPath = request.getContextPath();
+        String servletPath = request.getServletPath();
+        String baseApiUrl = requestURL.replace(contextPath + servletPath, "");
+
         UUID currentId = endPointService.getCurrentId(getUsernameOfCurrentUser());
-        String response = endPointService.insertData(httpMethod,requestBody,mockIdentify, currentId, controllerId,route);
+        Object response = endPointService.insertData(httpMethod,requestBody,mockIdentify, currentId, controllerId,customizeURL,baseApiUrl);
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);
     }
 
-    //POST-Data Endpoint
-    @PostMapping("/post-data-endpoint")
-    @Operation(summary = "POST-Data-Endpoint (Fake Response)")
-    public ResponseEntity<ResponseMessages<Object>> postDataToEndpoint(@RequestParam UUID route , @RequestBody String data) throws JsonProcessingException {
+    //Authorize Endpoint with ApiKey (Private Project) - GET
+    @GetMapping("/authorization/get/**")
+    @Operation(summary = "access by apikey for method GET")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> accessApikeyWithGET(HttpServletRequest r,
+                                         @RequestParam (required = false) String apiKey) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(23);
+
         ResponseMessages<Object> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.postData(route,data));
+        responses.setPayload(endPointService.accessEndpoint(route,apiKey));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
 
-    //Delete-Data Endpoint
-    @DeleteMapping("/delete-data-endpoint")
-    @Operation(summary = "DELETE-Data-Endpoint (Fake Response)")
-    public ResponseEntity<ResponseMessages<Object>> responseDeleteDataToEndpoint(@RequestParam UUID route) throws JsonProcessingException {
+    //Authorize Endpoint with ApiKey (Private Project) -POST
+    @PostMapping("/authorization/post/**")
+    @Operation(summary = "access by apikey for method POST")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> accessApiKeyWithPOST(HttpServletRequest r,
+                                                  @RequestParam (required = false) String apiKey,
+                                                  @RequestBody String data) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(24);
         ResponseMessages<Object> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.deleteMethod(route));
+        responses.setPayload(endPointService.accessPOSTRequestURL(route,apiKey,data));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
 
-    //Update-Data Endpoint
-    @PutMapping("/update-data-endpoint")
-    @Operation(summary = "update-Data-Endpoint (Fake Response)")
-    public ResponseEntity<ResponseMessages<Object>> responseUpdateDataToEndpoint(@RequestParam UUID route, @RequestBody String data) throws JsonProcessingException {
+    //Authorize Endpoint with ApiKey (Private Project) -PUT
+    @PutMapping("/authorization/put/**")
+    @Operation(summary = "access by apikey for method PUT")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> accessApiKeyWithPUT(HttpServletRequest r,
+                                                  @RequestParam (required = false) String apiKey,
+                                                  @RequestBody String data) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(23);
         ResponseMessages<Object> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.updateMethod(route,data));
+        responses.setPayload(endPointService.accessPUTRequestURL(route,apiKey,data));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
 
-    //Update Endpoint
+    //Authorize Endpoint with ApiKey (Private Project) -DELETE
+    @DeleteMapping("/authorization/delete/**")
+    @Operation(summary = "access by apikey for method DELETE")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> accessApikeyWithDELETE(HttpServletRequest r,
+                                                 @RequestParam (required = false) String apiKey) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(26);
+
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.accessDeleteRequestURL(route,apiKey));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+
+//    Update Endpoint
     @PutMapping("/update-endpoint")
     @Operation(summary = "Update-Endpoint")
     public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpointId,
@@ -98,24 +139,62 @@ public class EndpointController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Generate Endpoint without Domain
-//    @GetMapping("/mock/{endpoint}")
-//    @Operation(summary = "generate-default-endpoint")
-//    public ResponseEntity<ResponseMessages<Object>> getEndpoint(@PathVariable("endpoint") UUID endpoint) throws JsonProcessingException {
-//        ResponseMessages<Object> responseEndpointData = new ResponseMessages<>();
-//        responseEndpointData.setDate(LocalDateTime.now());
-//        responseEndpointData.setStatus(true);
-//        responseEndpointData.setPayload(endPointService.getDataEndPoint(endpoint));
-//        return ResponseEntity.ok().body(responseEndpointData);
-//    }
-
-    @GetMapping("/mock/**")
-    @Operation(summary = "customize-url")
+    //Response data RequestURL of GET method
+    @GetMapping("/get/**")
+    @Operation(summary = "response-generate-GET-Request-URL")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
-    public ResponseEntity<?> callMockEndpoint(HttpServletRequest r) throws JsonProcessingException {
+    public ResponseEntity<?> getRequestURL(HttpServletRequest r) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(9);
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.getData(route));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+
+    }
+
+    //Response data RequestURL of POST method
+    @PostMapping("/post/**")
+    @Operation(summary = "response-generate-Post-Request-URL")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> postRequestURL(HttpServletRequest r,
+                                            @RequestBody String data) throws JsonProcessingException {
 
         var uri = r.getRequestURI();
         var route = uri.substring(10);
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.postData(route,data));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Response data RequestURL of PUT method
+    @PutMapping("/put/**")
+    @Operation(summary = "response-generate-Put-Request-URL")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> putRequestURL(HttpServletRequest r,
+                                            @RequestBody String data) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(9);
+        ResponseMessages<Object> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.PutData(route,data));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Response data RequestURL of DELETE method
+    @DeleteMapping("/delete/**")
+    @Operation(summary = "response-generate-DELETE-Request-URL")
+    @Parameters(value = {@Parameter(allowEmptyValue = true)})
+    public ResponseEntity<?> deleteRequestURL(HttpServletRequest r) throws JsonProcessingException {
+
+        var uri = r.getRequestURI();
+        var route = uri.substring(12);
 
         ResponseMessages<Object> responses = new ResponseMessages<>();
         responses.setPayload(endPointService.getData(route));
@@ -124,29 +203,22 @@ public class EndpointController {
         return ResponseEntity.ok().body(responses);
 
     }
-    //Get-Endpoint-URL by Route
-    @GetMapping("/endpoint-url/**")
-    @Operation(summary = "get-endpoint-url-by-routes")
-    @Parameters(value = {@Parameter(allowEmptyValue = true)})
-    public ResponseEntity<?> endpointUrl(HttpServletRequest r){
-
-        var uri = r.getRequestURI();
-        var route = uri.substring(18);
-
-        ResponseMessages<UUID> responses = new ResponseMessages<>();
-        responses.setPayload(endPointService.getEndpointURL(route));
-        responses.setDate(LocalDateTime.now());
-        responses.setStatus(true);
-        return ResponseEntity.ok().body(responses);
-
-    }
     //Edit Url
     @PutMapping("/endpoint")
     @Operation(summary = "modify-url-endpoint")
-    public ResponseEntity<?> updateURL(@RequestParam String path,
-                                       @RequestParam String newPath) {
-        endPointService.editURL(path,newPath);
-        return ResponseEntity.ok().body("New URL: http://localhost:8080/api/mock/" + newPath);
+    public ResponseEntity<ResponseMessages<String>> updateURL(@RequestParam String path,
+                                            @RequestParam String newPath,
+                                            @RequestParam UUID endpointId,
+                                            HttpServletRequest request) {
+        String requestURL = request.getRequestURL().toString();
+        String contextPath = request.getContextPath();
+        String servletPath = request.getServletPath();
+        String baseApiUrl = requestURL.replace(contextPath + servletPath, "");
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setPayload(endPointService.editURL(path,newPath,baseApiUrl,endpointId));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
     }
 
     //Delete Endpoint if User Roles-Owner

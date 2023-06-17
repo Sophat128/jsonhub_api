@@ -39,11 +39,6 @@ public interface ProjectRepository {
     void addUserToProject(UUID userId, UUID projectId,LocalDateTime acceptedDate);
 
     @Select("""
-            select email from app_user where user_id = #{userId}
-            """)
-    String getEmailByUserID(UUID userId);
-
-    @Select("""
             select group_role from project_user where user_id = #{currentId} AND project_id = #{findProjectId}
             """)
     String getUserRolesInGroup(UUID currentId, UUID findProjectId);
@@ -130,15 +125,6 @@ public interface ProjectRepository {
             HAVING COUNT(DISTINCT user_id) >= 2;
             """)
     List<UUID> getGroupProjects();
-
-    @Select("""
-            SELECT project_id
-            FROM project_user
-            WHERE user_id = #{currentId}
-            GROUP BY project_id
-            HAVING COUNT(*) = 1;       
-            """)
-    List<UUID> getPersonProjects(UUID currentId);
 
     @Select("""
             SELECT project_name from project where project_id = #{num}
@@ -370,59 +356,6 @@ public interface ProjectRepository {
             """)
     @ResultMap("endpointMap")
     List<EndpointResponse> getRequestURLWithMethod(UUID id, String method);
-
-    @Select("""
-            SELECT api_key
-            FROM project
-            WHERE project_name = #{projectName} AND project_id IN (
-                SELECT project_id
-                FROM project_user
-                WHERE user_id = (
-                    SELECT user_id
-                    FROM app_user
-                    WHERE username = #{username}
-                )
-            )   \s
-            """)
-    String getApikey(String projectName, String username);
-
-    @Select("""
-            SELECT is_public
-            FROM project
-            WHERE project_name = #{projectName} AND project_id IN (
-                SELECT project_id
-                FROM project_user
-                WHERE user_id = (
-                    SELECT user_id
-                    FROM app_user
-                    WHERE username = #{username}
-                )
-            )   \s
-            """)
-    boolean isPublic(String projectName, String username);
-
-    @Select("""
-            SELECT response_body
-            FROM endpoint e
-            JOIN controller c ON e.controller_id = c.controller_id
-            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
-            """)
-    Object getData(String route);
-
-    @Select("""
-            SELECT authentication_method
-            FROM project
-            WHERE project_name = #{projectName} AND project_id IN (
-                SELECT project_id
-                FROM project_user
-                WHERE user_id = (
-                    SELECT user_id
-                    FROM app_user
-                    WHERE username = #{username}
-                )
-            )   \s
-            """)
-    String getAuthenticationMethod(String projectName, String username);
 
     @Select("""
             SELECT p.project_id

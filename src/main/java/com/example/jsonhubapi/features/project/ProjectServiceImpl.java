@@ -36,11 +36,6 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String getUserEmail(UUID userId) {
-        return projectRepository.getEmailByUserID(userId);
-    }
-
-    @Override
     public List<String> publicProjects() {
         return projectRepository.publicProjects();
     }
@@ -787,39 +782,6 @@ public class ProjectServiceImpl implements ProjectService {
         }
         return requestURL;
     }
-
-    @Override
-    public Object accessEndpoint(String route, String apiKey) throws JsonProcessingException {
-        String[] components = route.split("/");
-        String username = components[0];
-        String projectName = components[1];
-        boolean isPublic = projectRepository.isPublic(projectName,username);
-        String checkApiKey = projectRepository.getApikey(projectName,username);
-        String checkAuthentication = projectRepository.getAuthenticationMethod(projectName,username);
-
-        if(isPublic){
-            String data = projectRepository.getData(route).toString();
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-            JsonNode jsonNode = objectMapper.readTree(data);
-            return extractFields(jsonNode);
-        }
-        if(checkAuthentication.equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
-            if(apiKey == null){
-                throw new IllegalArgumentException("Need apikey to access.");
-            }
-                if(apiKey.equalsIgnoreCase(checkApiKey)){
-                    String data = projectRepository.getData(route).toString();
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-                    JsonNode jsonNode = objectMapper.readTree(data);
-                    return extractFields(jsonNode);
-                }
-                throw new IllegalArgumentException("ApiKey isn't Correct");
-        }
-        throw new IllegalArgumentException("Only access with Token.");
-    }
-
     @Override
     public ResponseProjectCreation getSpecificApikey(UUID projectId) {
         UUID userId = projectRepository.getOwnerIdOfProject(projectId, String.valueOf(Role.OWNER));
