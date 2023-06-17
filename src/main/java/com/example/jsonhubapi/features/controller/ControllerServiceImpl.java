@@ -29,32 +29,38 @@ public class ControllerServiceImpl implements ControllerService{
 
     @Override
     public String insertController(Controller myController, UUID projectId) {
-        String strWithoutSpaces = myController.getControllerName().replaceAll("\\s+", "");
 
+        List<UUID> allProjectId = controllerRepository.getAllProjectOfCurrentId(currentId());
+
+        String strWithoutSpaces = myController.getControllerName().replaceAll("\\s+", "");
         String projectName = controllerRepository.getProjectName(projectId);
         String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
         String baseRoute = username+"/"+projectName+"/"+strWithoutSpaces;
-
         List<String> allController = controllerRepository.getAll(currentId(),projectId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
 
-        for (String name : allController) {
-            if(name.equals(strWithoutSpaces)){
-                throw new IllegalArgumentException(strWithoutSpaces+" Is Already Exists");
+        for (UUID pId : allProjectId) {
+            if(String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
+                for (String name : allController) {
+                    if(name.equals(strWithoutSpaces)){
+                        throw new IllegalArgumentException(strWithoutSpaces+" is already exists");
+                    }
+                }
+                if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.EDITOR))) ) {
+                    myController.setControllerName(strWithoutSpaces);
+                    controllerRepository.insertController(myController,baseRoute, currentId(), projectId);
+                    return "Controller "+strWithoutSpaces+ " create successfully.";
+                }else if (subRole.equals(String.valueOf(SubRole.VIEWER))){
+                    throw new IllegalArgumentException("You can only view...");
+                }else if (groupRole.equals(null)){
+                    throw new IllegalArgumentException("You're not member in this project");
+                }else{
+                    throw new IllegalArgumentException("You're not member in this project");
+                }
             }
         }
-        if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.VIEWER))) ) {
-            myController.setControllerName(strWithoutSpaces);
-            controllerRepository.insertController(myController,baseRoute, currentId(), projectId);
-            return "Controller "+strWithoutSpaces+ " create successfully.";
-        }else if (subRole.equals("VIEWER")){
-            throw new IllegalArgumentException("You can only View...");
-        }else if (groupRole.equals(null)){
-            throw new IllegalArgumentException("You're not member in this project");
-        }else{
-            throw new IllegalArgumentException("You're not member in this project");
-        }
+        throw new IllegalArgumentException("This project has not been found.");
     }
 
     @Override
@@ -179,37 +185,46 @@ public class ControllerServiceImpl implements ControllerService{
     }
     @Override
     public List<ResponseListAndInfoEndpoint> listEndpointController(String controllerName, UUID projectId) throws JsonProcessingException {
-        List<ResponseListAndInfoEndpoint> infoListEndpoint;
+        String strWithoutSpaces = controllerName.replaceAll("\\s+", "");
+        List<String> nameAllController = controllerRepository.getAllControllerName(projectId);
+        List<UUID> allProjectId = controllerRepository.getAllProjectOfCurrentUser(currentId());
+        for (UUID pId: allProjectId) {
+            if(String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
+                for (String name : nameAllController) {
+                    if(name.equalsIgnoreCase(strWithoutSpaces)){
+                        List<ResponseListAndInfoEndpoint> infoListEndpoint;
+                        UUID controllerId = controllerRepository.getControllerIdByProjectIdAndControllerName(projectId,strWithoutSpaces);
+                        infoListEndpoint = controllerRepository.getListEndpoint(controllerId);
+                        ObjectMapper objectMapper = new ObjectMapper();
+                        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
 
-        UUID controllerId = controllerRepository.getControllerIdByProjectIdAndControllerName(projectId,controllerName);
+                        for (ResponseListAndInfoEndpoint endpoint : infoListEndpoint) {
+                            String headerJson = endpoint.getHeader().toString();
+                            String requestBodyJson = endpoint.getRequestBody().toString();
+                            String responseBodyJson = endpoint.getResponseBody().toString();
 
-        infoListEndpoint = controllerRepository.getListEndpoint(controllerId);
+                            // Convert header field
+                            JsonNode headerJsonNode = objectMapper.readTree(headerJson);
+                            Object convertedHeader = extractFields(headerJsonNode);
+                            endpoint.setHeader(convertedHeader != null ? convertedHeader : null);
 
+                            // Convert requestBody field
+                            JsonNode requestBodyJsonNode = objectMapper.readTree(requestBodyJson);
+                            Object convertedRequestBody = extractFields(requestBodyJsonNode);
+                            endpoint.setRequestBody(convertedRequestBody != null ? convertedRequestBody : null);
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-
-        for (ResponseListAndInfoEndpoint endpoint : infoListEndpoint) {
-            String headerJson = endpoint.getHeader().toString();
-            String requestBodyJson = endpoint.getRequestBody().toString();
-            String responseBodyJson = endpoint.getResponseBody().toString();
-
-            // Convert header field
-            JsonNode headerJsonNode = objectMapper.readTree(headerJson);
-            Object convertedHeader = extractFields(headerJsonNode);
-            endpoint.setHeader(convertedHeader != null ? convertedHeader : null);
-
-            // Convert requestBody field
-            JsonNode requestBodyJsonNode = objectMapper.readTree(requestBodyJson);
-            Object convertedRequestBody = extractFields(requestBodyJsonNode);
-            endpoint.setRequestBody(convertedRequestBody != null ? convertedRequestBody : null);
-
-            // Convert responseBody field
-            JsonNode responseBodyJsonNode = objectMapper.readTree(responseBodyJson);
-            Object convertedResponseBody = extractFields(responseBodyJsonNode);
-            endpoint.setResponseBody(convertedResponseBody != null ? convertedResponseBody : null);
+                            // Convert responseBody field
+                            JsonNode responseBodyJsonNode = objectMapper.readTree(responseBodyJson);
+                            Object convertedResponseBody = extractFields(responseBodyJsonNode);
+                            endpoint.setResponseBody(convertedResponseBody != null ? convertedResponseBody : null);
+                        }
+                        return infoListEndpoint;
+                    }
+                }
+                throw new IllegalArgumentException("This controller has not been found.");
+            }
         }
-        return infoListEndpoint;
+        throw new IllegalArgumentException("This project has not been found.");
     }
 
     private Object extractFields(JsonNode node) {

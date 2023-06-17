@@ -67,4 +67,6 @@ public interface ProjectService {
     List<ResponseInfo> sortFavoriteProjectByDate();
 
     ResponseProjectCreation getSpecificApikey(UUID projectId);
+
+    String removeMember(UUID projectId, UUID userId);
 }

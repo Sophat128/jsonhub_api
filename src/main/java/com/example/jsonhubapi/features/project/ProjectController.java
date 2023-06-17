@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +22,7 @@ import java.util.UUID;
 @RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
 @CrossOrigin
+@Slf4j
 public class ProjectController {
 
     private final ProjectService projectService;
@@ -46,7 +48,7 @@ public class ProjectController {
 
     //Get Apikey (specific project)
     @GetMapping("/projects/apikey/{projectId}")
-    @Operation(summary = "Get-ApiKey-from-private-project")
+    @Operation(summary = "Create-Project for Controller")
     public ResponseEntity<ResponseMessages<ResponseProjectCreation>> getApikey(@PathVariable UUID projectId){
         ResponseMessages<ResponseProjectCreation> response = new ResponseMessages<>();
         response.setDate(LocalDateTime.now());
@@ -151,7 +153,6 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
-
     //Update Api-Key
     @PutMapping("/apikey")
     @Operation(summary = "Update Api-key")
@@ -171,7 +172,6 @@ public class ProjectController {
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
-
     @GetMapping("/sortByName/myProject")
     @Operation(summary = "Sort myProject by name")
     public ResponseEntity<?> sortMyProjectByName(){
@@ -191,8 +191,17 @@ public class ProjectController {
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
-
-
+    //Remove user from project
+    @DeleteMapping("/remove-member/{projectId}")
+    @Operation(summary = "remove member from project")
+    public ResponseEntity<ResponseMessages<String>> removeMember(@PathVariable UUID projectId,
+                                                                 @RequestParam UUID userId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.removeMember(projectId,userId));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
 
     //Get All Public Project of User
     @GetMapping("/public/projects")
@@ -349,6 +358,7 @@ public class ProjectController {
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
+
 
     //Get Favorite Project
     @PutMapping("/update-user-role")

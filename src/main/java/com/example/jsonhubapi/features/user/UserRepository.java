@@ -104,7 +104,7 @@ public interface UserRepository {
     List<String> getListUsername();
 
     @Select("""
-            Select project_id from project_user where user_id = #{currentId}
+            Select project_id from project_user where user_id = #{currentId} and group_role = 'OWNER'
             """)
     List<UUID> getProjectIdById(UUID currentId);
 
@@ -114,20 +114,11 @@ public interface UserRepository {
     List<UUID> getListUserId(UUID projectId);
 
     @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) = 1;
-            """)
-    List<UUID> getPersonProjects();
-
-    @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) >= 2;
-            """)
-    List<UUID> getGroupProjects();
-    @Select("""
             select user_id from app_user where email = #{usernameOfCurrentUser}
             """)
     UUID getCurrentId(String usernameOfCurrentUser);
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getProjectIdByIdForGroup(UUID currentId);
 }

@@ -26,4 +26,6 @@ public interface AuthService extends UserDetailsService {
     boolean checkVerify(String email,String otp);
 
     String changePassword(String currentPassword, String newPassword, String email);
+
+    Boolean gotVerified(String email);
 }
