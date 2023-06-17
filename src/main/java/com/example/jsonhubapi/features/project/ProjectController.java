@@ -311,23 +311,6 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Authorize Endpoint with ApiKey (Private Project)
-    @GetMapping("/authorization/**")
-    @Operation(summary = "access endpoint via apikey")
-    @Parameters(value = {@Parameter(allowEmptyValue = true)})
-    public ResponseEntity<?> endpointUrl(HttpServletRequest r,
-                                         @RequestParam (required = false) String apiKey) throws JsonProcessingException {
-
-        var uri = r.getRequestURI();
-        var route = uri.substring(19);
-
-        ResponseMessages<Object> responses = new ResponseMessages<>();
-        responses.setPayload(projectService.accessEndpoint(route,apiKey));
-        responses.setDate(LocalDateTime.now());
-        responses.setStatus(true);
-        return ResponseEntity.ok().body(responses);
-    }
-
     //Get Favorite Project
     @GetMapping("/favorite-project")
     @Operation(summary = "get all favorite Projects")

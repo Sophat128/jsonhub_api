@@ -22,9 +22,12 @@ public interface EndPointRepository {
 
 
     @Select("""
-            select response_body from endpoint where endpoint_url = #{endpoint}
+            SELECT response_body
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
             """)
-    HashMap<String, Object> getDataEndPoint(UUID endpoint);
+    HashMap<String, Object> getDataEndPoint(String route);
 
     @Select("""
             select user_id from app_user where email = #{usernameOfCurrentUser}
@@ -85,14 +88,20 @@ public interface EndPointRepository {
     void postData(UUID endpoint, String myJson);
 
     @Select("""
-            select request_body from endpoint where endpoint_url = #{endpoint}
+            SELECT request_body
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
             """)
-    HashMap<String, Object> getRequestBody(UUID endpoint);
+    HashMap<String, Object> getRequestBody(String route);
 
     @Select("""
-            Select method from endpoint where endpoint_id = #{endpoint}
+            SELECT method
+            FROM endpoint e
+            JOIN controller c ON e.controller_id = c.controller_id
+            WHERE CONCAT(c.base_route, '/', e.path) = #{route}
             """)
-    String getAuthenticationMethod(UUID endpoint);
+    String getAuthenticationMethod(String route);
 
     @Select("""
         insert into endpoint (endpoint_url,request_body,header,response_body,created_date,updated_date,mock_identify,method,created_by,controller_id,path) values (#{endpointName},CAST(#{data} AS JSON),CAST('{\"Content-type\": \"Application/Json\"}' AS JSONB),CAST(#{responseBody} AS JSON),#{createdDate},#{updatedDate},#{mockIdentify},#{httpMethod},#{currentId},#{controllerId},#{route})
@@ -128,7 +137,7 @@ public interface EndPointRepository {
     UUID getEndPoint(UUID endpointId);
 
     @Select("""
-            update endpoint set request_body = CAST(#{myJson} AS JSON), response_body = CAST(#{responseBody} AS JSON), updated_date = #{updatedDate} where endpoint_url = #{endpoint}
+            update endpoint set request_body = CAST(#{myJson} AS JSON), response_body = CAST(#{responseBody} AS JSON), updated_date = #{updatedDate} where endpoint_id = #{endpoint}
             """)
     void updateEndpointMethodDELETE(UUID endpoint,String responseBody, String myJson, LocalDateTime updatedDate);
 
@@ -162,4 +171,79 @@ public interface EndPointRepository {
             Select user_id from project_user where project_id = #{projectId} AND group_role = 'OWNER'
             """)
     UUID getOwnerId(UUID projectId);
+
+    @Select("""
+            Select method from endpoint where endpoint_id = #{endpoint}
+            """)
+    String getAuthenticationMethodById(UUID endpoint);
+
+    @Select("""
+            Select method from endpoint where path = #{path}
+            """)
+    String getAuthenticationMethodByPath(String path);
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId} AND group_role = 'OWNER'
+            """)
+    UUID getOwnerIdByProject(UUID projectId);
+    @Select("""
+        SELECT controller_id
+        FROM endpoint
+        WHERE endpoint_id = #{endpointId} AND path = #{path}
+    """)
+    UUID getControllerIdByEndpointId(UUID endpointId,String path);
+
+    @Select("""
+            Select path from endpoint where controller_id = #{controllerID}
+            """)
+    List<String> getAllPath(UUID controllerID);
+
+    @Select("""
+            Select is_public from project where project_id = #{projectId}
+            """)
+    Boolean getPrivacy(UUID projectId);
+
+    @Select("""
+            SELECT is_public
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )   \s
+            """)
+    boolean isPublic(String projectName, String username);
+
+    @Select("""
+            SELECT api_key
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )   \s
+            """)
+    String getApikey(String projectName, String username);
+
+    @Select("""
+            SELECT authentication_method
+            FROM project
+            WHERE project_name = #{projectName} AND project_id IN (
+                SELECT project_id
+                FROM project_user
+                WHERE user_id = (
+                    SELECT user_id
+                    FROM app_user
+                    WHERE username = #{username}
+                )
+            )   \s
+            """)
+    String getAuthenticationMethods(String projectName, String username);
 }
