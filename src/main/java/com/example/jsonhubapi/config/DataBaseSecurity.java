@@ -59,15 +59,15 @@ public class DataBaseSecurity{
                 .authorizeHttpRequests(request -> request
 //
                         .requestMatchers(
-                                "/api/forget-password",
-                                "/api/resend-code",
+                                "/api/v1/auth/forget-password",
+                                "/api/v1/auth/resend-code",
                                 "/api/file-images",
-                                "/api/reset-password",
+                                "/api/v1/auth/reset-password",
                                 "/api/all-info-public-project",
                                 "/api/file-images",
-                                "/api/verification",
-                                "/api/login",
-                                "/api/register",
+                                "/api/v1/auth/verification",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/register",
                                 "/api/gmail/login",
                                 "/api/gmail/register",
                                 "/api/list-username",
