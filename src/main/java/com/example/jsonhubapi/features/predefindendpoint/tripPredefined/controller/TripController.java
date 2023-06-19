@@ -45,6 +45,7 @@ public class TripController {
     }
 
     @GetMapping("/trip/{id}")
+    @Operation(summary = "predefine trip by id")
     public ResponseEntity<?> getById(@PathVariable Integer id) {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         Object jsonModel = tripService.getTripById(id);
@@ -65,7 +66,7 @@ public class TripController {
 
     // Predefine Post Method
     @PostMapping("/trip")
-    @Operation(summary = "post-trip-products")
+    @Operation(summary = "post trip")
     public ResponseEntity<?> tripsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.postTripPredefine(requestBody);
@@ -77,7 +78,7 @@ public class TripController {
 
     // Predefine delete Method
     @DeleteMapping("/trip")
-    @Operation(summary = "delete-all-trip-products")
+    @Operation(summary = "delete all trip")
     public ResponseEntity<?> productDeleteMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.deleteTripPredefine();
@@ -89,7 +90,7 @@ public class TripController {
 
     // Predefine delete by id Method
     @DeleteMapping("/trip/{id}")
-    @Operation(summary = "delete-by-id-trip-products")
+    @Operation(summary = "delete trip by id ")
     public ResponseEntity<?> tripDeleteMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.deleteTripPredefine();
@@ -101,7 +102,7 @@ public class TripController {
 
     // Predefine Update Method
     @PutMapping("/trip")
-    @Operation(summary = "update-all-trip-products")
+    @Operation(summary = "update all trip")
     public ResponseEntity<?> tripUpdateMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.updateTripPredefine();
@@ -113,7 +114,7 @@ public class TripController {
 
     // Predefine Update by id Method
     @PutMapping("/trip/{id}")
-    @Operation(summary = "update-by-id-trip-products")
+    @Operation(summary = "update trip by id")
     public ResponseEntity<?> tripUpdateMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.updateTripPredefine();

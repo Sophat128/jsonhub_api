@@ -33,7 +33,7 @@ public class FileController {
     }
     // Upload Profile Images
     @PostMapping(value = "/upload-images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Upload Images")
+    @Operation(summary = "upload images")
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<?> uploadFile(@RequestParam(required = false) MultipartFile profileUpload,
                                         @RequestParam(required = false) MultipartFile coverUpload) throws IOException {
@@ -70,7 +70,7 @@ public class FileController {
 
     // Get file
     @GetMapping("/file-images")
-    @Operation(summary = "getting-files")
+    @Operation(summary = "getting files")
     public ResponseEntity<?> getFileByFileName(@RequestParam String fileName) {
         String filePath = "src/main/resources/images/" + fileName;
         Path path = Paths.get(filePath);

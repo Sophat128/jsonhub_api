@@ -120,13 +120,6 @@ public interface ProjectRepository {
     List<UUID> getUserId(UUID id);
 
     @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) >= 2;
-            """)
-    List<UUID> getGroupProjects();
-
-    @Select("""
             SELECT project_name from project where project_id = #{num}
             """)
     List<String> getNameProjects(UUID num);
@@ -411,4 +404,9 @@ public interface ProjectRepository {
               AND user_id = #{userId};
             """)
     void removeUser(UUID projectId, UUID userId);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getListUserId(UUID projectId);
 }

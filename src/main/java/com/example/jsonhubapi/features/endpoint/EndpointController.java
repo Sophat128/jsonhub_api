@@ -35,7 +35,7 @@ public class EndpointController {
 
     //Auto Creating End-Point
     @PostMapping("/endpoint")
-    @Operation(summary = "create-endpoint")
+    @Operation(summary = "create endpoint")
     public ResponseEntity<ResponseMessages<Object>> createEndpoint(@RequestParam HttpMethod httpMethod,
                                                                    @RequestParam UUID controllerId,
                                                                    @RequestParam(required = false) String mockIdentify,
@@ -59,7 +59,7 @@ public class EndpointController {
 
     //Authorize Endpoint with ApiKey (Private Project) - GET
     @GetMapping("/authorization/get/**")
-    @Operation(summary = "access by apikey for method GET")
+    @Operation(summary = "GET requestURL access by apikey")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> accessApikeyWithGET(HttpServletRequest r,
                                          @RequestParam (required = false) String apiKey) throws JsonProcessingException {
@@ -76,7 +76,7 @@ public class EndpointController {
 
     //Authorize Endpoint with ApiKey (Private Project) -POST
     @PostMapping("/authorization/post/**")
-    @Operation(summary = "access by apikey for method POST")
+    @Operation(summary = "POST requestURL access by apikey")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> accessApiKeyWithPOST(HttpServletRequest r,
                                                   @RequestParam (required = false) String apiKey,
@@ -93,7 +93,7 @@ public class EndpointController {
 
     //Authorize Endpoint with ApiKey (Private Project) -PUT
     @PutMapping("/authorization/put/**")
-    @Operation(summary = "access by apikey for method PUT")
+    @Operation(summary = "PUT requestURL access by apikey")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> accessApiKeyWithPUT(HttpServletRequest r,
                                                   @RequestParam (required = false) String apiKey,
@@ -110,7 +110,7 @@ public class EndpointController {
 
     //Authorize Endpoint with ApiKey (Private Project) -DELETE
     @DeleteMapping("/authorization/delete/**")
-    @Operation(summary = "access by apikey for method DELETE")
+    @Operation(summary = "DELETE requestURL access by apikey")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> accessApikeyWithDELETE(HttpServletRequest r,
                                                  @RequestParam (required = false) String apiKey) throws JsonProcessingException {
@@ -127,9 +127,9 @@ public class EndpointController {
 
 
 //    Update Endpoint
-    @PutMapping("/update-endpoint")
-    @Operation(summary = "Update-Endpoint")
-    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@RequestParam UUID endpointId,
+    @PutMapping("/update-endpoint/{endpointId}")
+    @Operation(summary = "modify endpoint")
+    public ResponseEntity<ResponseMessages<String>> updateEndpoint(@PathVariable UUID endpointId,
                                                                    @RequestBody String newData,
                                                                    @RequestParam HttpMethod httpMethod) throws JsonProcessingException {
         ResponseMessages<String> responses = new ResponseMessages<>();
@@ -141,7 +141,7 @@ public class EndpointController {
 
     //Response data RequestURL of GET method
     @GetMapping("/get/**")
-    @Operation(summary = "response-generate-GET-Request-URL")
+    @Operation(summary = "getting response generated GET requestURL")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> getRequestURL(HttpServletRequest r) throws JsonProcessingException {
 
@@ -152,12 +152,11 @@ public class EndpointController {
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
-
     }
 
     //Response data RequestURL of POST method
     @PostMapping("/post/**")
-    @Operation(summary = "response-generate-Post-Request-URL")
+    @Operation(summary = "getting response generated POST requestURL")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> postRequestURL(HttpServletRequest r,
                                             @RequestBody String data) throws JsonProcessingException {
@@ -173,7 +172,7 @@ public class EndpointController {
 
     //Response data RequestURL of PUT method
     @PutMapping("/put/**")
-    @Operation(summary = "response-generate-Put-Request-URL")
+    @Operation(summary = "getting response generated PUT requestURL")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> putRequestURL(HttpServletRequest r,
                                             @RequestBody String data) throws JsonProcessingException {
@@ -189,7 +188,7 @@ public class EndpointController {
 
     //Response data RequestURL of DELETE method
     @DeleteMapping("/delete/**")
-    @Operation(summary = "response-generate-DELETE-Request-URL")
+    @Operation(summary = "getting response generated DELETE requestURL")
     @Parameters(value = {@Parameter(allowEmptyValue = true)})
     public ResponseEntity<?> deleteRequestURL(HttpServletRequest r) throws JsonProcessingException {
 
@@ -204,11 +203,11 @@ public class EndpointController {
 
     }
     //Edit Url
-    @PutMapping("/endpoint")
-    @Operation(summary = "modify-url-endpoint")
+    @PutMapping("/endpoint/{endpointId}")
+    @Operation(summary = "change requestURL")
     public ResponseEntity<ResponseMessages<String>> updateURL(@RequestParam String path,
                                             @RequestParam String newPath,
-                                            @RequestParam UUID endpointId,
+                                            @PathVariable UUID endpointId,
                                             HttpServletRequest request) {
         String requestURL = request.getRequestURL().toString();
         String contextPath = request.getContextPath();
@@ -222,9 +221,9 @@ public class EndpointController {
     }
 
     //Delete Endpoint if User Roles-Owner
-    @DeleteMapping("/endpoint")
-    @Operation(summary = "delete-endpoint (OWNER AND EDITOR)")
-    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@RequestParam UUID endpointId) {
+    @DeleteMapping("/endpoint/{endpointId}")
+    @Operation(summary = "delete endpoint access `OWNER,EDITOR` of project")
+    public ResponseEntity<ResponseMessages<String>> deleteEndPoint(@PathVariable UUID endpointId) {
         ResponseMessages<String> responseDelete = new ResponseMessages<>();
         responseDelete.setDate(LocalDateTime.now());
         responseDelete.setStatus(true);
@@ -234,9 +233,9 @@ public class EndpointController {
 
     //Get all Endpoint base on Method.
     @GetMapping("/filter-endpoint/{projectId}")
-    @Operation(summary = "filter to get endpoint base on method")
+    @Operation(summary = "filter requestURL base on method")
     public ResponseEntity<ResponseMessages<List<ResponseListAndInfoEndpoint>>> listAllEndpoint(@PathVariable UUID projectId,
-                                                                                                              @RequestParam HttpMethod method) throws IOException {
+                                                                                               @RequestParam HttpMethod method) throws IOException {
         ResponseMessages<List<ResponseListAndInfoEndpoint>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);

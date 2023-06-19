@@ -17,7 +17,7 @@ import java.util.List;
 //@CrossOrigin(origins = "*", allowedHeaders = "*")
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
@@ -29,7 +29,7 @@ public class UserController {
 
     //get-all-user
     @GetMapping("/all-user-info")
-    @Operation(summary = "get-all-user")
+    @Operation(summary = "getting all user information")
     public ResponseEntity<List<ResponseUserInfo>> userInfo (){
         List<ResponseUserInfo> info = userService.getInfo();
         return ResponseEntity.ok().body(info);
@@ -37,7 +37,7 @@ public class UserController {
 
     //current-user
     @GetMapping("/user-info")
-    @Operation(summary = "current-user-info")
+    @Operation(summary = "get current user information")
     public ResponseEntity<ResponseMessages<ResponseInfoProfile>> currentUserInfo(){
         ResponseMessages<ResponseInfoProfile> currentUserInfo = new ResponseMessages<>();
         currentUserInfo.setDate(LocalDateTime.now());
@@ -49,7 +49,7 @@ public class UserController {
     //update info
     @PutMapping(value = "/info-update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    @Operation(summary = "update-info")
+    @Operation(summary = "update information of current user")
     public ResponseEntity<ResponseMessages<String>> updateInfo(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) MultipartFile profileImage,
@@ -79,7 +79,7 @@ public class UserController {
 
     //update username
     @PutMapping("/username")
-    @Operation(summary = "update-username")
+    @Operation(summary = "change username")
     public ResponseEntity<ResponseMessages<String>> updateUsername(@RequestParam String username){
         ResponseMessages<String> response = new ResponseMessages<>();
         response.setPayload(userService.updateUsername(username));
@@ -89,15 +89,15 @@ public class UserController {
     }
 
     //Get all username
-    @GetMapping("/list-username")
-    @Operation(summary = "get-all-username")
-    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
-        ResponseMessages<List<String>> response = new ResponseMessages<>();
-        response.setPayload(userService.listUsername());
-        response.setDate(LocalDateTime.now());
-        response.setStatus(true);
-        return ResponseEntity.ok().body(response);
-    }
+//    @GetMapping("/list-username")
+//    @Operation(summary = "get-all-username")
+//    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
+//        ResponseMessages<List<String>> response = new ResponseMessages<>();
+//        response.setPayload(userService.listUsername());
+//        response.setDate(LocalDateTime.now());
+//        response.setStatus(true);
+//        return ResponseEntity.ok().body(response);
+//    }
 
     private boolean isImageFile(MultipartFile file) {
         String contentType = file.getContentType();

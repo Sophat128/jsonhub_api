@@ -24,6 +24,7 @@ public class PlayerController {
 
 
     @GetMapping("/players")
+    @Operation(summary = "predefine players")
     public ResponseEntity<?> getAllObject() {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         List<Object> objects = playerService.getAllPlayers();
@@ -48,6 +49,7 @@ public class PlayerController {
 
 
     @GetMapping("/player/{id}")
+    @Operation(summary = "predefine players by id")
     public ResponseEntity<?> getById(@PathVariable Integer id) {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         Object jsonModel = playerService.getPlayerById(id);
@@ -68,7 +70,7 @@ public class PlayerController {
 
     // Predefine Post Method
     @PostMapping("/player")
-    @Operation(summary = "post-player-products")
+    @Operation(summary = "post player products")
     public ResponseEntity<?> productsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.postPlayerPredefine(requestBody);
@@ -80,7 +82,7 @@ public class PlayerController {
 
     // Predefine delete Method
     @DeleteMapping("/player")
-    @Operation(summary = "delete-all-player-products")
+    @Operation(summary = "delete all player products")
     public ResponseEntity<?> productDeleteMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.deletePlayerPredefine();
@@ -92,7 +94,7 @@ public class PlayerController {
 
     // Predefine delete by id Method
     @DeleteMapping("/player/{id}")
-    @Operation(summary = "delete-by-id-player-products")
+    @Operation(summary = "delete by id player products")
     public ResponseEntity<?> productDeleteMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.deletePlayerPredefine();
@@ -104,7 +106,7 @@ public class PlayerController {
 
     // Predefine Update Method
     @PutMapping("/player")
-    @Operation(summary = "update-all-player-products")
+    @Operation(summary = "update all player products")
     public ResponseEntity<?> productUpdateMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.updatePlayerPredefine();
@@ -116,7 +118,7 @@ public class PlayerController {
 
     // Predefine Update by id Method
     @PutMapping("/player/{id}")
-    @Operation(summary = "update-by-id-player-products")
+    @Operation(summary = "update by id player products")
     public ResponseEntity<?> productUpdateMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.updatePlayerPredefine();

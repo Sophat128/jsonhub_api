@@ -35,7 +35,7 @@ public class ProjectController {
 
     //Create Project for Endpoint (-Roles-OWNER)
     @PostMapping("/projects")
-    @Operation(summary = "Create-Project for Controller")
+    @Operation(summary = "create project")
     public ResponseEntity<ResponseMessages<ResponseProjectCreated>> createProjects(@RequestParam String projectName,
                                                                    @RequestParam(defaultValue = "true") Boolean isPublic,
                                                                    @RequestParam(required = false) AuthenticationMethod authenticationMethod){
@@ -48,7 +48,7 @@ public class ProjectController {
 
     //Get Apikey (specific project)
     @GetMapping("/projects/apikey/{projectId}")
-    @Operation(summary = "Create-Project for Controller")
+    @Operation(summary = "getting apikey (specific project)")
     public ResponseEntity<ResponseMessages<ResponseProjectCreation>> getApikey(@PathVariable UUID projectId){
         ResponseMessages<ResponseProjectCreation> response = new ResponseMessages<>();
         response.setDate(LocalDateTime.now());
@@ -59,7 +59,7 @@ public class ProjectController {
 
     //Update Project (By-OWNER)
     @PutMapping("/projects/{projectId}")
-    @Operation(summary = "Update project (access-by-owner)")
+    @Operation(summary = "update project `OWNER`")
     public ResponseEntity<ResponseMessages<String>> updateProject(@PathVariable UUID projectId,
                                                                   @RequestParam String newProjectName){
         ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
@@ -71,7 +71,7 @@ public class ProjectController {
 
     //Getting personal projects
     @GetMapping("/personal-projects")
-    @Operation(summary = "GET-Personal-Projects")
+    @Operation(summary = "get personal project of current user")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> personalProjects(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -80,21 +80,21 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Filter by METHOD
-    @GetMapping("/filter-method/{projectId}")
-    @Operation(summary = "Filter-Method-In-Specific-Project")
-    public ResponseEntity<ResponseMessages<List<EndpointResponse>>> filterMethod(@PathVariable UUID projectId,
-                                                                 @RequestParam HttpMethod httpMethod){
-        ResponseMessages<List<EndpointResponse>> response = new ResponseMessages<>();
-        response.setDate(LocalDateTime.now());
-        response.setStatus(true);
-        response.setPayload(projectService.getListRequestURL(projectId,httpMethod));
-        return ResponseEntity.ok().body(response);
-    }
+//    //Filter by METHOD
+//    @GetMapping("/filter-method/{projectId}")
+//    @Operation(summary = "filter requestURL base on HTTPMethod (specific project)")
+//    public ResponseEntity<ResponseMessages<List<EndpointResponse>>> filterMethod(@PathVariable UUID projectId,
+//                                                                 @RequestParam HttpMethod httpMethod){
+//        ResponseMessages<List<EndpointResponse>> response = new ResponseMessages<>();
+//        response.setDate(LocalDateTime.now());
+//        response.setStatus(true);
+//        response.setPayload(projectService.getListRequestURL(projectId,httpMethod));
+//        return ResponseEntity.ok().body(response);
+//    }
 
     //Getting personal projects
     @GetMapping("/group-projects")
-    @Operation(summary = "GET-Group-Projects")
+    @Operation(summary = "get group project of current project")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> groupProjects(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -104,7 +104,7 @@ public class ProjectController {
     }
 
     @GetMapping("/sortByDate/groupProject")
-    @Operation(summary = "Sort groupProject by date")
+    @Operation(summary = "sort group project by date")
     public ResponseEntity<?> sortGroupProjectByDate(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortGroupProjectByDate());
@@ -114,7 +114,7 @@ public class ProjectController {
     }
 
     @GetMapping("/sortByName/groupProject")
-    @Operation(summary = "Sort groupProject by name")
+    @Operation(summary = "sort group project by name")
     public ResponseEntity<?> sortGroupProjectByName(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortGroupProjectByName());
@@ -126,7 +126,7 @@ public class ProjectController {
 
     //Get all controller in each project
     @GetMapping("/list-controller")
-    @Operation(summary = "get-all-controller-of-owner-project")
+    @Operation(summary = "get all controller of owner project")
     public ResponseEntity<ResponseMessages<List<ResponseProjectAndControllerInfo>>> allController(){
         ResponseMessages<List<ResponseProjectAndControllerInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -136,15 +136,15 @@ public class ProjectController {
     }
 
     //Get Project-Name by Project-id
-    @GetMapping("/project-id/{projectName}")
-    @Operation(summary = "GET-PROJECT-ID")
-    public ResponseEntity<?> getProjectId(@PathVariable String projectName){
-        return ResponseEntity.ok().body(projectService.getProjectIdViaProName(projectName));
-    }
+//    @GetMapping("/project-id/{projectName}")
+//    @Operation(summary = "GET-PROJECT-ID")
+//    public ResponseEntity<?> getProjectId(@PathVariable String projectName){
+//        return ResponseEntity.ok().body(projectService.getProjectIdViaProName(projectName));
+//    }
 
     //Add Project to Favourite
     @PostMapping("/favourite-projects")
-    @Operation(summary = "Favourite-Projects")
+    @Operation(summary = "favourite projects")
     public ResponseEntity<ResponseMessages<String>> favourite(@RequestParam UUID projectId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setStatus(true);
@@ -154,9 +154,9 @@ public class ProjectController {
     }
 
     //Update Api-Key
-    @PutMapping("/apikey")
-    @Operation(summary = "Update Api-key")
-    public ResponseEntity<?> updateApiKey(@RequestParam String projectName,
+    @PutMapping("/apikey/{projectName}")
+    @Operation(summary = "update apikey")
+    public ResponseEntity<?> updateApiKey(@PathVariable String projectName,
                                           @RequestParam String newApiKey){
         String message = projectService.updateApiKey(projectName, newApiKey);
         return ResponseEntity.ok().body(message);
@@ -173,7 +173,7 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
     @GetMapping("/sortByName/myProject")
-    @Operation(summary = "Sort myProject by name")
+    @Operation(summary = "sort myProject by name")
     public ResponseEntity<?> sortMyProjectByName(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortMyProjectByName());
@@ -183,7 +183,7 @@ public class ProjectController {
     }
 
     @GetMapping("/sortByDate/myProject")
-    @Operation(summary = "Sort myProject by date")
+    @Operation(summary = "sort myProject by date")
     public ResponseEntity<?> sortMyProjectByDate(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortMyProjectByDate());
@@ -212,14 +212,14 @@ public class ProjectController {
 
     //Get All private Project of Owner
     @GetMapping("/private/projects")
-    @Operation(summary = "can see if you are owner")
+    @Operation(summary = "getting private of current user")
     public ResponseEntity<?> privateProject(){
         return ResponseEntity.ok().body(projectService.privateProjects());
     }
 
     //Change Privacy Project
     @PutMapping("/privacy/{projectId}")
-    @Operation(summary = "project's privacy")
+    @Operation(summary = "change project's privacy")
     public ResponseEntity<ResponseMessages<String>> privacy(@PathVariable UUID projectId,
                                                             @RequestParam(defaultValue = "true") Boolean isPublic,
                                                             @RequestParam(required = false) AuthenticationMethod authenticationMethod){
@@ -231,9 +231,9 @@ public class ProjectController {
     }
 
     //Delete Projects
-    @DeleteMapping("/projects")
-    @Operation(summary = "delete project (OWNER)")
-    public ResponseEntity<ResponseMessages<String>> deleteProjects(@RequestParam String projectName){
+    @DeleteMapping("/projects/{projectName}")
+    @Operation(summary = "delete project `OWNER`")
+    public ResponseEntity<ResponseMessages<String>> deleteProjects(@PathVariable String projectName){
         ResponseMessages<String> responseDelete = new ResponseMessages<>();
         responseDelete.setDate(LocalDateTime.now());
         responseDelete.setStatus(true);
@@ -243,7 +243,7 @@ public class ProjectController {
 
     //Add New USER To Project (-Roles-USER)
     @PostMapping("/invite/{gmail}/{projectId}")
-    @Operation(summary = "Manually-Insert-User-To-Projects")
+    @Operation(summary = "manually insert user to projects")
     public ResponseEntity<ResponseMessages<String>> AddUserToProject(@PathVariable String gmail,
                                                                      @PathVariable UUID projectId,
                                                                      @RequestParam RoleUser roleUser) throws MessagingException {
@@ -257,7 +257,7 @@ public class ProjectController {
 
     //Add New USER via Link To Project (-Roles-USER)
     @PostMapping("/link/{userId}/{projectId}")
-    @Operation(summary = "Link-Insert-User-To-Projects")
+    @Operation(summary = "link insert user to projects")
     public ResponseEntity<ResponseMessages<String>> link(@PathVariable UUID userId, @PathVariable UUID projectId){
         ResponseMessages<String> responseInsertUser = new ResponseMessages<>();
         responseInsertUser.setDate(LocalDateTime.now());
@@ -268,7 +268,7 @@ public class ProjectController {
 
     //Get all member in project
     @GetMapping("/list-member")
-    @Operation(summary = "list-member-projects")
+    @Operation(summary = "list member projects")
     public ResponseEntity<ResponseMessages<ResponseDetailProject>> listMember(@RequestParam UUID projectId){
         ResponseMessages<ResponseDetailProject> response = new ResponseMessages<>();
         response.setStatus(true);
@@ -279,7 +279,7 @@ public class ProjectController {
 
     //Get Info Project
     @GetMapping("/list-info-project/{projectName}")
-    @Operation(summary = "Info Projects")
+    @Operation(summary = "info projects")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getInfoProject(@PathVariable String projectName){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -291,7 +291,7 @@ public class ProjectController {
 
     //Get all Info project
     @GetMapping("/all-info-public-project")
-    @Operation(summary = "All Info Projects -> Public (USER VIEW)")
+    @Operation(summary = "all info public projects")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoPublicProject(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -302,7 +302,7 @@ public class ProjectController {
 
     //Get all Info project
     @GetMapping("/all-info-project")
-    @Operation(summary = "All Info Projects -> Owner Project")
+    @Operation(summary = "all info projects `OWNER project`")
     public ResponseEntity<ResponseMessages<List<ResponseInfo>>> getAllInfoProject(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
@@ -323,7 +323,7 @@ public class ProjectController {
     }
 
     @GetMapping("/sortByName/favoriteProject")
-    @Operation(summary = "Sort favoriteProject by name")
+    @Operation(summary = "sort favoriteProject by name")
     public ResponseEntity<?> sortFavoriteProjectByName(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortFavoriteProjectByName());
@@ -333,7 +333,7 @@ public class ProjectController {
     }
 
     @GetMapping("/sortByDate/favoriteProject")
-    @Operation(summary = "Sort favoriteProject by Date")
+    @Operation(summary = "sort favoriteProject by Date")
     public ResponseEntity<?> sortFavoriteProjectByDate(){
         ResponseMessages<List<ResponseInfo>> responses = new ResponseMessages<>();
         responses.setPayload(projectService.sortFavoriteProjectByDate());
@@ -345,7 +345,7 @@ public class ProjectController {
 
     //Get Favorite Project
     @PutMapping("/update-user-role")
-    @Operation(summary = "owner modify user role")
+    @Operation(summary = "change user's role")
     public ResponseEntity<ResponseMessages<String>> changeUserRole(@RequestParam UUID userId, @RequestParam RoleUser roleUser, @RequestParam UUID projectId){
         ResponseMessages<String> responses = new ResponseMessages<>();
         responses.setDate(LocalDateTime.now());
