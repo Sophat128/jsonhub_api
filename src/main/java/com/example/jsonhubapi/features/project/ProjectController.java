@@ -80,18 +80,6 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
-//    //Filter by METHOD
-//    @GetMapping("/filter-method/{projectId}")
-//    @Operation(summary = "filter requestURL base on HTTPMethod (specific project)")
-//    public ResponseEntity<ResponseMessages<List<EndpointResponse>>> filterMethod(@PathVariable UUID projectId,
-//                                                                 @RequestParam HttpMethod httpMethod){
-//        ResponseMessages<List<EndpointResponse>> response = new ResponseMessages<>();
-//        response.setDate(LocalDateTime.now());
-//        response.setStatus(true);
-//        response.setPayload(projectService.getListRequestURL(projectId,httpMethod));
-//        return ResponseEntity.ok().body(response);
-//    }
-
     //Getting personal projects
     @GetMapping("/group-projects")
     @Operation(summary = "get group project of current project")
@@ -210,6 +198,34 @@ public class ProjectController {
         return ResponseEntity.ok().body(projectService.publicProjects());
     }
 
+
+    //Get All Public Project of other user
+    @GetMapping("/public/projects/{username}")
+    @Operation(summary = "getting all other user public projects")
+    public ResponseEntity<ResponseMessages<List<ResponseInfo>>> publicProjectOfUser(@PathVariable String username){
+        ResponseMessages<List<ResponseInfo>> response = new ResponseMessages<>();
+        response.setStatus(true);
+        response.setDate(LocalDateTime.now());
+        response.setPayload(projectService.getPublicOfOtherUser(username));
+        return ResponseEntity.ok().body(response);
+    }
+
+    //Get Size private project of other user
+    @GetMapping("/private/projects/{username}")
+    @Operation(summary = "getting size of other user private projects")
+    public ResponseEntity<ResponseMessages<Integer>> privateProjectOfUser(@PathVariable String username){
+        ResponseMessages<Integer> response = new ResponseMessages<>();
+        Integer size = projectService.getPrivateProjectSize(username);
+        if(size <= 0){
+            throw new IllegalArgumentException("Private project is empty.");
+        }
+        response.setStatus(true);
+        response.setDate(LocalDateTime.now());
+        response.setPayload(size);
+        return ResponseEntity.ok().body(response);
+    }
+
+
     //Get All private Project of Owner
     @GetMapping("/private/projects")
     @Operation(summary = "getting private of current user")
@@ -240,6 +256,8 @@ public class ProjectController {
         responseDelete.setPayload(projectService.deleteProject(projectName));
         return ResponseEntity.ok().body(responseDelete);
     }
+
+
 
     //Add New USER To Project (-Roles-USER)
     @PostMapping("/invite/{gmail}/{projectId}")

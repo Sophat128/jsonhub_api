@@ -409,4 +409,33 @@ public interface ProjectRepository {
             Select user_id from project_user where project_id = #{projectId}
             """)
     List<UUID> getListUserId(UUID projectId);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID getUserIdByUsername(String username);
+
+    @Select("""
+                SELECT project_id
+                FROM project
+                WHERE is_public = true
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+
+    List<UUID> getAllProjectIdForInfoForUser(UUID userId);
+
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectByUsername(UUID userId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getGroupProjectIdById(UUID currentId);
 }

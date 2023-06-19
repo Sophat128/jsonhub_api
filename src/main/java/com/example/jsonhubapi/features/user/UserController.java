@@ -17,7 +17,7 @@ import java.util.List;
 //@CrossOrigin(origins = "*", allowedHeaders = "*")
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
@@ -43,6 +43,17 @@ public class UserController {
         currentUserInfo.setDate(LocalDateTime.now());
         currentUserInfo.setStatus(true);
         currentUserInfo.setPayload(userService.getCurrentUser());
+        return ResponseEntity.ok().body(currentUserInfo);
+    }
+
+    //info-user-by-username
+    @GetMapping("/user-detail/{username}")
+    @Operation(summary = "get user information")
+    public ResponseEntity<ResponseMessages<ResponseInfoProfile>> userInfoByUsername(@PathVariable String username){
+        ResponseMessages<ResponseInfoProfile> currentUserInfo = new ResponseMessages<>();
+        currentUserInfo.setDate(LocalDateTime.now());
+        currentUserInfo.setStatus(true);
+        currentUserInfo.setPayload(userService.getUserInformation(username));
         return ResponseEntity.ok().body(currentUserInfo);
     }
 
