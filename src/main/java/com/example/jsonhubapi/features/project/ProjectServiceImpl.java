@@ -7,10 +7,8 @@ import com.example.jsonhubapi.enumeration.SubRole;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.features.controller.ControllerRepository;
 import com.example.jsonhubapi.model.response.ResponseProject;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -994,7 +992,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortMyProjectByName() {
         List<ResponseInfo> response = getAllInfoProject();
-        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName());
+        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName(), String::compareToIgnoreCase);
         response.sort(nameComparator);
 
         return response;
@@ -1022,7 +1020,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortFavoriteProjectByName() {
         List<ResponseInfo> favoriteProjects = getFavoriteProject();
-        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName());
+        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName(), String::compareToIgnoreCase);
         favoriteProjects.sort(nameComparator);
         return favoriteProjects;
     }
@@ -1040,7 +1038,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ResponseInfo> sortGroupProjectByName(){
         List<ResponseInfo> groupProject = getGroupProjects();
-        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName());
+        Comparator<ResponseInfo> nameComparator = Comparator.comparing(o -> o.getInfo().getProjectInfo().getProjectInfo().getProjectName(), String::compareToIgnoreCase);
         groupProject.sort(nameComparator);
         return groupProject;
     }
