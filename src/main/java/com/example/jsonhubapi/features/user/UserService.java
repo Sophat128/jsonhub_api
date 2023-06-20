@@ -17,4 +17,6 @@ public interface UserService{
     String updateUsername(String username);
 
     List<String> listUsername();
+
+    ResponseInfoProfile getUserInformation(String username);
 }

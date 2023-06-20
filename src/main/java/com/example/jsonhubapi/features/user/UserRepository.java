@@ -1,13 +1,11 @@
 package com.example.jsonhubapi.features.user;
 
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -121,4 +119,37 @@ public interface UserRepository {
             Select project_id from project_user where user_id = #{currentId}
             """)
     List<UUID> getProjectIdByIdForGroup(UUID currentId);
+
+    @Select("""
+            SELECT full_name,username,email,profile_image,cover_image,created_date from app_user where username = #{username}
+            """)
+    @ResultMap("infoProfile")
+    InfoProfile getUserInfo(String username);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID getUserIdByUsername(String username);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID isUsernameExist(String username);
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectIdById(UUID userId);
+
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectIdByIdForGroup(UUID userId);
 }

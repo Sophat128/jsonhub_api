@@ -42,7 +42,7 @@ public class AuthController {
 
     //Register
     @PostMapping("/register")
-    @Operation(summary = "register")
+    @Operation(summary = "auth-register")
     public ResponseEntity<ResponseMessages<MyUserDTO>> register(@Valid @RequestBody MyUserRequest myUserRequest) throws MessagingException {
         MyUserDTO myUserDTO = authService.insertUser(myUserRequest);
         //getVerifyCode
@@ -55,7 +55,7 @@ public class AuthController {
 
     //Code Verify
     @PostMapping("/verification")
-    @Operation(summary = "Verify-Code OTP")
+    @Operation(summary = "otp verification code")
     public ResponseEntity<ResponseMessages<String>> verifyOTP(@RequestParam String email,@RequestParam String otp) {
         boolean isVerified = authService.checkVerify(email.toLowerCase(),otp);
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
@@ -73,7 +73,7 @@ public class AuthController {
 
     //resendCode
     @PostMapping("/resend-code")
-    @Operation(summary = "Resend-Code by Email")
+    @Operation(summary = "resend otp verification")
     public ResponseEntity<String> resendCode(@RequestParam String email) {
         try {
             emailService.resendCode(email.toLowerCase());
@@ -84,7 +84,7 @@ public class AuthController {
     }
 
     //Input Email(forgetPassword)
-    @Operation(summary = "Input Email for Navigator to Reset Password")
+    @Operation(summary = "input email for navigate to forget password")
     @PostMapping("/forget-password")
     public Boolean username(@RequestParam String email) throws MessagingException {
         List<String> myEmailRepo = authService.getEmailRepo();
@@ -99,7 +99,7 @@ public class AuthController {
 
     //Changed password
     @PostMapping("/change-password")
-    @Operation(summary = "change-Password")
+    @Operation(summary = "change password")
     public ResponseEntity<ResponseMessages<String>> changePassword(@RequestBody InfoChangePassword password){
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
 
@@ -119,7 +119,7 @@ public class AuthController {
 
     //Forget Password
     @PostMapping("/reset-password")
-    @Operation(summary = "Reset-Password")
+    @Operation(summary = "reset new password")
     public ResponseEntity<ResponseMessages<String>> forgetPassword(@RequestParam String otpCode,
                                                                    @RequestBody InfoResetPassword resetPassword){
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
@@ -144,7 +144,7 @@ public class AuthController {
 
     //Login
     @PostMapping("/login")
-    @Operation(summary = "login")
+    @Operation(summary = "auth login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest){
 
         try {

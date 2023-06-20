@@ -71,16 +71,18 @@ public class DataBaseSecurity{
                                 "/api/gmail/login",
                                 "/api/gmail/register",
                                 "/api/list-username",
-                                "/api/all-user-info",
+                                "/api/v1/all-user-info",
+                                "/api/v1/user-detail/**",
                                 "/api/all-info-project",
                                 "/api/mock/**",
+                                "api/public/projects/**",
+                                "api/private/projects/**",
                                 "/api/endpoint-url/**",
                                 "/api/v1/predefine/**",
                                 "/api/file-images",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
-                                "/swagger/ui.html"
-                                ).permitAll()
+                                "/swagger/ui.html").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling()

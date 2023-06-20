@@ -120,13 +120,6 @@ public interface ProjectRepository {
     List<UUID> getUserId(UUID id);
 
     @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) >= 2;
-            """)
-    List<UUID> getGroupProjects();
-
-    @Select("""
             SELECT project_name from project where project_id = #{num}
             """)
     List<String> getNameProjects(UUID num);
@@ -411,4 +404,38 @@ public interface ProjectRepository {
               AND user_id = #{userId};
             """)
     void removeUser(UUID projectId, UUID userId);
+
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getListUserId(UUID projectId);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID getUserIdByUsername(String username);
+
+    @Select("""
+                SELECT project_id
+                FROM project
+                WHERE is_public = true
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+
+    List<UUID> getAllProjectIdForInfoForUser(UUID userId);
+
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectByUsername(UUID userId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getGroupProjectIdById(UUID currentId);
 }

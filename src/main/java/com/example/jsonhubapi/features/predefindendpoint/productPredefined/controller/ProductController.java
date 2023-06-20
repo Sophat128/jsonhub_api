@@ -26,7 +26,7 @@ public class ProductController {
 
     // get all
     @GetMapping("/products")
-    @Operation(summary = "predefine-products")
+    @Operation(summary = "predefine products")
     public ResponseEntity<?> getAllObject() {
 
         JsonModelResponse jsonModel = new JsonModelResponse();
@@ -52,7 +52,7 @@ public class ProductController {
 
     // get by id
     @GetMapping("/products/{id}")
-    @Operation(summary = "predefine-products-by-id")
+    @Operation(summary = "predefine products by id")
     public ResponseEntity<?> getGoodById(@PathVariable Long id) {
         JsonModelResponse jsonModel = new JsonModelResponse();
         JsonModel object = ProductService.getProductById(id);
@@ -79,7 +79,7 @@ public class ProductController {
 
     // Predefine Post Method
     @PostMapping("/products")
-    @Operation(summary = "post-predefine-products")
+    @Operation(summary = "post predefine products")
     public ResponseEntity<?> productsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = ProductService.postProductPredefine(requestBody);
@@ -91,7 +91,7 @@ public class ProductController {
 
     // Predefine delete Method
     @DeleteMapping("/products")
-    @Operation(summary = "delete-all-predefine-products")
+    @Operation(summary = "delete all predefine products")
     public ResponseEntity<?> productDeleteMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = ProductService.deleteProductPredefine();
@@ -103,7 +103,7 @@ public class ProductController {
 
     // Predefine delete by id Method
     @DeleteMapping("/products/{id}")
-    @Operation(summary = "delete-by-id-predefine-products")
+    @Operation(summary = "delete by id predefine products")
     public ResponseEntity<?> productDeleteMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = ProductService.deleteProductPredefine();
@@ -115,7 +115,7 @@ public class ProductController {
 
     // Predefine Update Method
     @PutMapping("/products")
-    @Operation(summary = "update-all-predefine-products")
+    @Operation(summary = "update all predefine products")
     public ResponseEntity<?> productUpdateMethod (){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = ProductService.updateProductPredefine();
@@ -127,7 +127,7 @@ public class ProductController {
 
     // Predefine Update by id Method
     @PutMapping("/products/{id}")
-    @Operation(summary = "update-by-id-predefine-products")
+    @Operation(summary = "update by id predefine products")
     public ResponseEntity<?> productUpdateMethodById (@PathVariable Integer id){
         ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = ProductService.updateProductPredefine();

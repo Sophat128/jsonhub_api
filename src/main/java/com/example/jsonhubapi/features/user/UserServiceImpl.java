@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.user;
 
 import com.example.jsonhubapi.config.FileStorageProperties;
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
     private final FileStorageProperties fileStorageProperties;
     private final UserRepository userRepository;
+    ResponseInfoProfile response = new ResponseInfoProfile();
 
     public UserServiceImpl(FileStorageProperties fileStorageProperties, UserRepository userRepository) {
         this.fileStorageProperties = fileStorageProperties;
@@ -150,9 +152,62 @@ public class UserServiceImpl implements UserService {
         return response.size();
     }
 
+    public Integer getPersonalProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getProjectIdById(userId);
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
+            }
+        }
+        return response.size();
+    }
+
+    public Integer getPersonalPrivateProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getPrivateProjectIdById(userId);
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
+            }
+        }
+        return response.size();
+    }
 
     public Integer getGroupProjects() {
         List<UUID> projectIds = userRepository.getProjectIdByIdForGroup(currentId());
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
+            }
+        }
+        return response.size();
+    }
+
+    public Integer getGroupProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getProjectIdByIdForGroup(userId);
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
+            }
+        }
+        return response.size();
+    }
+
+    public Integer getGroupPrivateProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getPrivateProjectIdByIdForGroup(userId);
         List<UUID> projectUserIds;
         List<UUID> response = new ArrayList<>();
         for (UUID projectId : projectIds) {
@@ -169,6 +224,32 @@ public class UserServiceImpl implements UserService {
     public List<String> listUsername() {
         return userRepository.getListUsername();
     }
+    @Override
+    public ResponseInfoProfile getUserInformation(String username) {
+
+        UUID isExist = userRepository.isUsernameExist(username);
+
+        if(isExist == null){
+            throw new NotFoundExceptionClass("User have not been found.");
+        }
+        InfoProfile infoProfile;
+        infoProfile = userRepository.getUserInfo(username);
+        LocalDateTime now = infoProfile.getCreatedAt();
+        YearMonth yearMonth = YearMonth.from(now);
+
+        response.setUserEmail(infoProfile.getUserEmail());
+        response.setUserName(infoProfile.getUserName());
+        response.setFullName(infoProfile.getFullName());
+        response.setProfileImages(infoProfile.getProfileImages());
+        response.setCoverImages(infoProfile.getCoverImages());
+        response.setCreated_at(yearMonth);
+        response.setPersonalProject(getPersonalProjectsByUser(username)-getPersonalPrivateProjectsByUser(username));
+        response.setGroupProject(getGroupProjectsByUser(username)-getGroupPrivateProjectsByUser(username));
+        return response;
+    }
+
+
+
     UUID currentId()  {
         return userRepository.getCurrentId(getUsernameOfCurrentUser());
     }
