@@ -16,7 +16,6 @@ public interface ProjectService {
     String updateApiKey(String projectName, String newApiKey);
     String deleteProject(String projectName);
     List<ResponseProject> getAllProjectOfUser();
-    UUID getProjectIdViaProName(String projectName);
     List<String> publicProjects();
     List<String> privateProjects();
     String changePrivacy(UUID projectId, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
@@ -32,7 +31,6 @@ public interface ProjectService {
     ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
     List<ResponseInfo> getAllInfoPublicProject();
     String updateProject(UUID projectId,String newProjectName);
-    List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod);
     List<ResponseInfo> sortMyProjectByName();
     List<ResponseInfo> sortGroupProjectByName();
     List<ResponseInfo> sortGroupProjectByDate();
@@ -43,4 +41,5 @@ public interface ProjectService {
     String removeMember(UUID projectId, UUID userId);
     List<ResponseInfo> getPublicOfOtherUser(String username);
     Integer getPrivateProjectSize(String username);
+    String getMemberRoleInProject(UUID projectId);
 }

@@ -438,4 +438,9 @@ public interface ProjectRepository {
             Select project_id from project_user where user_id = #{currentId}
             """)
     List<UUID> getGroupProjectIdById(UUID currentId);
+
+    @Select("""
+            Select sub_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
+            """)
+    String getSubRole(UUID currentId, UUID projectId);
 }

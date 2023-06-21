@@ -1,7 +1,6 @@
 package com.example.jsonhubapi.features.project;
 
 import com.example.jsonhubapi.enumeration.AuthenticationMethod;
-import com.example.jsonhubapi.enumeration.HttpMethod;
 import com.example.jsonhubapi.enumeration.Role;
 import com.example.jsonhubapi.enumeration.SubRole;
 import com.example.jsonhubapi.exception.NotFoundExceptionClass;
@@ -170,10 +169,10 @@ public class ProjectServiceImpl implements ProjectService {
         Boolean isPublic = projectRepository.getPrivacy(projectId);
         UUID ownerId = projectRepository.getOwnerIdOfProject(projectId, "OWNER");
         String projectName = controllerRepository.getProjectName(projectId);
+        List<String> allProject = controllerRepository.getAllProject(projectId);
 
         if(!String.valueOf(ownerId).equalsIgnoreCase(String.valueOf(currentId()))) {
             if (isPublic) {
-                List<String> allProject = controllerRepository.getAllProject(projectId);
                 for (String name : allProject) {
                     if (projectName.equals(name)) {
                         UUID getProjectId = projectRepository.getProjectIdToFavourite(projectName);
@@ -190,11 +189,25 @@ public class ProjectServiceImpl implements ProjectService {
                     }
                 }
                 return projectName + " Doesn't Exist";
-
             }
             throw new IllegalArgumentException("This project is not public.");
         }
-        return "Add " + projectName + " to favourite successfully.";
+        for (String name : allProject) {
+            if (projectName.equals(name)) {
+                UUID getProjectId = projectRepository.getProjectIdToFavourite(projectName);
+                UUID isExist = projectRepository.isExist(getProjectId, currentId());
+                List<UUID> findProjectId = projectRepository.getProjectIdByProjectName(projectName);
+                for (UUID id : findProjectId) {
+                    if (id.equals(isExist)) {
+                        projectRepository.removeFavorite(currentId(), isExist);
+                        return "remove " + projectName + " from favorite successfully.";
+                    }
+                }
+                projectRepository.isFavorite(currentId(), projectId);
+                return "Add " + projectName + " to favourite successfully.";
+            }
+        }
+        return projectName + " Doesn't Exist";
     }
 
     @Override
@@ -730,41 +743,6 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<EndpointResponse> getListRequestURL(UUID projectId, ProjectController.HttpMethod httpMethod) {
-        List<UUID> getControllerId = projectRepository.getControllerFromProjectId(projectId);
-
-        List<EndpointResponse> requestURL = new ArrayList<>();
-        for (UUID id : getControllerId) {
-            if (httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.GET))){
-                requestURL = projectRepository.getRequestURLWithMethod(id, httpMethod.name());
-                if (requestURL.isEmpty()){
-                    throw new NotFoundExceptionClass("Empty..");
-                }
-                return requestURL;
-            }else if (httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.POST))){
-                requestURL = projectRepository.getRequestURLWithMethod(id,httpMethod.name());
-                if (requestURL.isEmpty()){
-                    throw new NotFoundExceptionClass("Empty..");
-                }
-                return requestURL;
-            }else if (httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.DELETE))){
-                requestURL = projectRepository.getRequestURLWithMethod(id,httpMethod.name());
-                if (requestURL.isEmpty()){
-                    throw new NotFoundExceptionClass("Empty..");
-                }
-                return requestURL;
-            } else if (httpMethod.name().equalsIgnoreCase(String.valueOf(HttpMethod.PUT))) {
-                requestURL = projectRepository.getRequestURLWithMethod(id,httpMethod.name());
-                if (requestURL.isEmpty()){
-                    throw new NotFoundExceptionClass("Empty..");
-                }
-                return requestURL;
-            }
-            requestURL = projectRepository.getRequestURL(id);
-        }
-        return requestURL;
-    }
-    @Override
     public ResponseProjectCreation getSpecificApikey(UUID projectId) {
         UUID userId = projectRepository.getOwnerIdOfProject(projectId, String.valueOf(Role.OWNER));
         if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
@@ -871,6 +849,21 @@ public class ProjectServiceImpl implements ProjectService {
         UUID userId = projectRepository.getUserIdByUsername(username);
         Integer sizePrivateProject = projectRepository.getPrivateProjectByUsername(userId).size();
         return sizePrivateProject;
+    }
+
+    @Override
+    public String getMemberRoleInProject(UUID projectId) {
+        List<UUID> projectIds = projectRepository.getAllProjectId();
+        if (!projectIds.contains(projectId)) {
+            throw new NotFoundExceptionClass("Project has not been found.");
+        }
+
+        String groupRole = projectRepository.getGroupRole(currentId(),projectId);
+        if(groupRole == null){
+            throw new IllegalArgumentException("You have not been found in this project.");
+        }
+        String subRole = projectRepository.getSubRole(currentId(),projectId);
+        return groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))? groupRole: subRole;
     }
 
     @Override
@@ -988,11 +981,6 @@ public class ProjectServiceImpl implements ProjectService {
             response.addAll(getProject);
         }
         return response;
-    }
-
-    @Override
-    public UUID getProjectIdViaProName(String projectName) {
-        return projectRepository.getProjectIdViaProjectName(projectName,currentId(),String.valueOf(Role.OWNER));
     }
 
     UUID currentId()  {

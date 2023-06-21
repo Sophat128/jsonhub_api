@@ -78,6 +78,7 @@ public class DataBaseSecurity{
                                 "api/public/projects/**",
                                 "api/private/projects/**",
                                 "/api/endpoint-url/**",
+                                "/api/project-id/**",
                                 "/api/v1/predefine/**",
                                 "/api/file-images",
                                 "/v3/api-docs/**",

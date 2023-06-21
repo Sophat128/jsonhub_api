@@ -123,13 +123,6 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Get Project-Name by Project-id
-//    @GetMapping("/project-id/{projectName}")
-//    @Operation(summary = "GET-PROJECT-ID")
-//    public ResponseEntity<?> getProjectId(@PathVariable String projectName){
-//        return ResponseEntity.ok().body(projectService.getProjectIdViaProName(projectName));
-//    }
-
     //Add Project to Favourite
     @PostMapping("/favourite-projects")
     @Operation(summary = "favourite projects")
@@ -138,6 +131,17 @@ public class ProjectController {
         responses.setStatus(true);
         responses.setDate(LocalDateTime.now());
         responses.setPayload(projectService.isFavorite(projectId));
+        return ResponseEntity.ok().body(responses);
+    }
+
+    //Get Member Role in Project
+    @GetMapping("/projects/role/{projectId}")
+    @Operation(summary = "get member role")
+    public ResponseEntity<?> getProjectId(@PathVariable UUID projectId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setStatus(true);
+        responses.setDate(LocalDateTime.now());
+        responses.setPayload(projectService.getMemberRoleInProject(projectId));
         return ResponseEntity.ok().body(responses);
     }
 
@@ -160,6 +164,7 @@ public class ProjectController {
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);
     }
+
     @GetMapping("/sortByName/myProject")
     @Operation(summary = "sort myProject by name")
     public ResponseEntity<?> sortMyProjectByName(){
