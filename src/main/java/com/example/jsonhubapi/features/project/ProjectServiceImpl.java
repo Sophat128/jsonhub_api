@@ -727,19 +727,30 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String updateProject(UUID projectId,String newProjectName) {
         List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
-        for (UUID id : getAllProject) {
-            if(id.equals(projectId)){
-                List<String> responseAllProjectName = projectRepository.getProjectName(currentId(), String.valueOf(Role.OWNER));
-                for (String s : responseAllProjectName) {
-                    if (s.equalsIgnoreCase(newProjectName)) {
-                        throw new IllegalArgumentException("The project name must be unique.");
+        UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,String.valueOf(Role.OWNER));
+
+        if(ownerId != currentId()){
+            String userRole = projectRepository.getUserRolesInGroup(currentId(),projectId);
+            if(userRole == null) {
+                throw new IllegalArgumentException("This project is doesn't exist in your storage.");
+            }else if(userRole.equalsIgnoreCase(String.valueOf(SubRole.EDITOR))){
+                for (UUID id : getAllProject) {
+                    if(id.equals(projectId)){
+                        List<String> responseAllProjectName = projectRepository.getAllProjectName(currentId());
+                        for (String s : responseAllProjectName) {
+                            if (s.equalsIgnoreCase(newProjectName)) {
+                                throw new IllegalArgumentException("The project name must be unique.");
+                            }
+                        }
+                        projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
+                        return  "The "+ newProjectName + " has been successfully updated.";
                     }
                 }
-                projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
-                return  "The "+ newProjectName + " has been successfully updated.";
+                throw new IllegalArgumentException("You can only view.");
             }
         }
-        throw new IllegalArgumentException("This project is doesn't exist in your storage.");
+        projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
+        return  "The "+ newProjectName + " has been successfully updated.";
     }
 
     @Override
@@ -864,6 +875,15 @@ public class ProjectServiceImpl implements ProjectService {
         }
         String subRole = projectRepository.getSubRole(currentId(),projectId);
         return groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))? groupRole: subRole;
+    }
+
+    @Override
+    public String getProjectNameByProjectId(UUID projectId) {
+        List<UUID> getAllProject = projectRepository.getAllProjectId();
+        if (!getAllProject.contains(projectId)) {
+            throw new NotFoundExceptionClass("Project has not been found.");
+        }
+        return projectRepository.getProjectNameByProjectId(projectId);
     }
 
     @Override

@@ -57,9 +57,20 @@ public class ProjectController {
         return ResponseEntity.ok().body(response);
     }
 
+    //Get ProjectName by ProjectId
+    @GetMapping("/project-name/{projectId}")
+    @Operation(summary = "getting project name")
+    public ResponseEntity<ResponseMessages<String>> getProjectName(@PathVariable UUID projectId){
+        ResponseMessages<String> response = new ResponseMessages<>();
+        response.setDate(LocalDateTime.now());
+        response.setStatus(true);
+        response.setPayload(projectService.getProjectNameByProjectId(projectId));
+        return ResponseEntity.ok().body(response);
+    }
+
     //Update Project (By-OWNER)
     @PutMapping("/projects/{projectId}")
-    @Operation(summary = "update project `OWNER`")
+    @Operation(summary = "update project `OWNER AND EDITOR`")
     public ResponseEntity<ResponseMessages<String>> updateProject(@PathVariable UUID projectId,
                                                                   @RequestParam String newProjectName){
         ResponseMessages<String> responseProjectCreation = new ResponseMessages<>();
