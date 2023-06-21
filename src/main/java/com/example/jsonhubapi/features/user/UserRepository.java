@@ -148,7 +148,7 @@ public interface UserRepository {
             SELECT project_id
                 FROM project
                 WHERE is_public = false
-                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                  AND project_id IN (SELECT project_id FROM project_user WHERE user_id = #{currentId})
                 ORDER BY project_id ASC;
             """)
     List<UUID> getPrivateProjectIdByIdForGroup(UUID userId);
