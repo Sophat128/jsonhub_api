@@ -75,7 +75,7 @@ public class ControllerServiceImpl implements ControllerService{
             return "Successfully";
         }else{
             String roles = controllerRepository.getRole(currentId(),projectId);
-            if(roles.equals(null)){
+            if(roles==null){
                 throw new NotFoundExceptionClass("You're not member in this Groups");
             }else if (roles.equals(String.valueOf(SubRole.VIEWER))){
                 controllerRepository.updateController(controllerName,controllerId,updateDate);
