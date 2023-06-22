@@ -7,6 +7,7 @@ import com.example.jsonhubapi.model.response.ResponseMessages;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +22,11 @@ import java.util.*;
 public class PlayerController {
 
     public final PlayerService playerService;
+    ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
 
 
-    @GetMapping("/players")
-    @Operation(summary = "predefine players")
+    @GetMapping("/get-all-players")
+    @Operation(summary = "getting all predefine players")
     public ResponseEntity<?> getAllObject() {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         List<Object> objects = playerService.getAllPlayers();
@@ -48,9 +50,9 @@ public class PlayerController {
     }
 
 
-    @GetMapping("/player/{id}")
-    @Operation(summary = "predefine players by id")
-    public ResponseEntity<?> getById(@PathVariable Integer id) {
+    @GetMapping("/get-player-by-id/{id}")
+    @Operation(summary = "get players by id")
+    public ResponseEntity<?> getById(@PathVariable Integer id) throws JsonProcessingException {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         Object jsonModel = playerService.getPlayerById(id);
         Object dataObject = null;
@@ -64,27 +66,26 @@ public class PlayerController {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+//
         jsonModelResponse.setData(dataObject);
         return ResponseEntity.ok(jsonModelResponse);
     }
 
     // Predefine Post Method
-    @PostMapping("/player")
-    @Operation(summary = "post player products")
+    @PostMapping("/insert/player")
+    @Operation(summary = "insert player")
     public ResponseEntity<?> productsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-        String response = playerService.postPlayerPredefine(requestBody);
-        responseMassagesString.setPayload(response);
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(playerService.postPlayerPredefine(requestBody));
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);
     }
 
     // Predefine delete Method
-    @DeleteMapping("/player")
-    @Operation(summary = "delete all player products")
+    @DeleteMapping("/delete-all-player")
+    @Operation(summary = "delete all predefine player")
     public ResponseEntity<?> productDeleteMethod (){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = playerService.deletePlayerPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -93,10 +94,9 @@ public class PlayerController {
     }
 
     // Predefine delete by id Method
-    @DeleteMapping("/player/{id}")
-    @Operation(summary = "delete by id player products")
-    public ResponseEntity<?> productDeleteMethodById (@PathVariable Integer id){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+    @DeleteMapping("/delete-player-by-id/{id}")
+    @Operation(summary = "delete player by id")
+        public ResponseEntity<?> productDeleteMethodById (@PathVariable Integer id){
         String response = playerService.deletePlayerPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -105,10 +105,9 @@ public class PlayerController {
     }
 
     // Predefine Update Method
-    @PutMapping("/player")
-    @Operation(summary = "update all player products")
-    public ResponseEntity<?> productUpdateMethod (){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+    @PutMapping("/update-all-player")
+    @Operation(summary = "update all predefine player")
+    public ResponseEntity<?> productUpdateMethod (@RequestBody(required = false) String newData){
         String response = playerService.updatePlayerPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -117,12 +116,12 @@ public class PlayerController {
     }
 
     // Predefine Update by id Method
-    @PutMapping("/player/{id}")
-    @Operation(summary = "update by id player products")
-    public ResponseEntity<?> productUpdateMethodById (@PathVariable Integer id){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-        String response = playerService.updatePlayerPredefine();
-        responseMassagesString.setPayload(response);
+    @PutMapping("/update-player-id/{id}")
+    @Operation(summary = "update player by id")
+    public ResponseEntity<?> productUpdateMethodById (@PathVariable Integer id,
+                                                      @RequestBody(required = false) String newData) throws JsonProcessingException {
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(playerService.updatePlayerPredefineById(newData));
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);
