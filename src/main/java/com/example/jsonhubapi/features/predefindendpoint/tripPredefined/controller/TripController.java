@@ -21,8 +21,10 @@ import java.util.*;
 @RequiredArgsConstructor
 public class TripController {
     public final TripService tripService;
-    @GetMapping("/trip")
-    @Operation(summary = "predefine trip")
+    ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+
+    @GetMapping("/get-all-trip")
+    @Operation(summary = "getting all trip")
     public ResponseEntity<?> getAllObject() {
         JsonModelResponse jsonModel = new JsonModelResponse();
         List<Object> objects = tripService.getAllTrip();
@@ -44,8 +46,8 @@ public class TripController {
         return ResponseEntity.ok().body(jsonModel);
     }
 
-    @GetMapping("/trip/{id}")
-    @Operation(summary = "predefine trip by id")
+    @GetMapping("/get-trip-by-id/{id}")
+    @Operation(summary = "get trip by id")
     public ResponseEntity<?> getById(@PathVariable Integer id) {
         JsonModelResponse jsonModelResponse = new JsonModelResponse();
         Object jsonModel = tripService.getTripById(id);
@@ -65,22 +67,20 @@ public class TripController {
     }
 
     // Predefine Post Method
-    @PostMapping("/trip")
-    @Operation(summary = "post trip")
+    @PostMapping("/insert/trip")
+    @Operation(summary = "insert trip")
     public ResponseEntity<?> tripsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-        String response = tripService.postTripPredefine(requestBody);
-        responseMassagesString.setPayload(response);
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(tripService.postTripPredefine(requestBody));
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);
     }
 
     // Predefine delete Method
-    @DeleteMapping("/trip")
-    @Operation(summary = "delete all trip")
+    @DeleteMapping("/delete-all-trip")
+    @Operation(summary = "delete all predefine trip")
     public ResponseEntity<?> productDeleteMethod (){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.deleteTripPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -89,10 +89,9 @@ public class TripController {
     }
 
     // Predefine delete by id Method
-    @DeleteMapping("/trip/{id}")
+    @DeleteMapping("/delete-trip-by-id/{id}")
     @Operation(summary = "delete trip by id ")
     public ResponseEntity<?> tripDeleteMethodById (@PathVariable Integer id){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
         String response = tripService.deleteTripPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -101,10 +100,9 @@ public class TripController {
     }
 
     // Predefine Update Method
-    @PutMapping("/trip")
-    @Operation(summary = "update all trip")
-    public ResponseEntity<?> tripUpdateMethod (){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+    @PutMapping("/update-all-trip")
+    @Operation(summary = "update all predefine trip")
+    public ResponseEntity<?> tripUpdateMethod (@RequestBody(required = false) String newData){
         String response = tripService.updateTripPredefine();
         responseMassagesString.setPayload(response);
         responseMassagesString.setDate(LocalDateTime.now());
@@ -113,12 +111,12 @@ public class TripController {
     }
 
     // Predefine Update by id Method
-    @PutMapping("/trip/{id}")
+    @PutMapping("/update-trip-by-id/{id}")
     @Operation(summary = "update trip by id")
-    public ResponseEntity<?> tripUpdateMethodById (@PathVariable Integer id){
-        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
-        String response = tripService.updateTripPredefine();
-        responseMassagesString.setPayload(response);
+    public ResponseEntity<?> tripUpdateMethodById (@PathVariable Integer id,
+                                                   @RequestBody(required = false) String newData) throws JsonProcessingException {
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(tripService.updateTripPredefineById(newData));
         responseMassagesString.setDate(LocalDateTime.now());
         responseMassagesString.setStatus(true);
         return ResponseEntity.ok().body(responseMassagesString);

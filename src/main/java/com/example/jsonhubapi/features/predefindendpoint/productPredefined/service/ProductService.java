@@ -10,9 +10,11 @@ public interface ProductService {
 
     JsonModel getProductById(Long id);
 
-    String postProductPredefine(String requestBody) throws JsonProcessingException;
+    Object postProductPredefine(String requestBody) throws JsonProcessingException;
 
     String deleteProductPredefine();
 
     String updateProductPredefine();
+
+    Object updateProductPredefineById(String newData) throws JsonProcessingException;
 }

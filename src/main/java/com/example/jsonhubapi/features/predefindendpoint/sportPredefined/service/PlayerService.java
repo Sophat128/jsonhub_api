@@ -9,11 +9,13 @@ public interface PlayerService {
     List<Object> getAllPlayers();
     JsonModel insertPlayer(JsonModel jsonModel) throws JsonProcessingException;
 
-    Object getPlayerById(Integer id);
+    Object getPlayerById(Integer id) throws JsonProcessingException;
 
     String updatePlayerPredefine();
 
     String deletePlayerPredefine();
 
-    String postPlayerPredefine(String requestBody);
+    Object postPlayerPredefine(String requestBody) throws JsonProcessingException;
+
+    Object updatePlayerPredefineById(String newData) throws JsonProcessingException;
 }
