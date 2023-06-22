@@ -157,8 +157,11 @@ public class ProjectController {
     @Operation(summary = "update apikey")
     public ResponseEntity<?> updateApiKey(@PathVariable String projectName,
                                           @RequestParam String newApiKey){
-        String message = projectService.updateApiKey(projectName, newApiKey);
-        return ResponseEntity.ok().body(message);
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setStatus(true);
+        responses.setDate(LocalDateTime.now());
+        responses.setPayload(projectService.updateApiKey(projectName, newApiKey));
+        return ResponseEntity.ok().body(responses);
     }
 
     //Get All Project of User
@@ -202,6 +205,17 @@ public class ProjectController {
 //        responses.setStatus(true);
 //        return ResponseEntity.ok().body(responses);
 //    }
+
+    //Get ApiKey
+    @GetMapping("/get-apikey/{projectId}")
+    @Operation(summary = "getting apikey")
+    public ResponseEntity<?> apikey(@PathVariable UUID projectId){
+        ResponseMessages<String> responses = new ResponseMessages<>();
+        responses.setPayload(projectService.getApiKey(projectId));
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        return ResponseEntity.ok().body(responses);
+    }
 
     @DeleteMapping("/remove-member/{projectId}")
     @Operation(summary = "remove member from project")

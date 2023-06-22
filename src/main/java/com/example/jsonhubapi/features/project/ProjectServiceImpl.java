@@ -50,12 +50,22 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String changePrivacy(UUID projectId, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod) {
         UUID ownerProject = projectRepository.getOwnerIdOfProject(projectId,String.valueOf(Role.OWNER));
+        List<UUID> getAllProject = projectRepository.getAllProjectIds(currentId());
+        if(!getAllProject.contains(projectId)){
+            throw new IllegalArgumentException("This project is not exists in your repository.");
+        }
         if (currentId().equals(ownerProject)){
             if(isPublic){
                 projectRepository.updateProject(projectId);
                 return "Privacy has changed successfully";
             }else{
-                if(authenticationMethod.name() != null) {
+                String checkAuthenticationMethod = projectRepository.getAuthenticationMethod(projectId);
+                if(authenticationMethod == null) {
+                    throw new IllegalArgumentException("Please insert AuthenticationMethod.");
+                }else{
+                    if(checkAuthenticationMethod.equalsIgnoreCase(authenticationMethod.name())){
+                        throw new IllegalArgumentException("This private project is already "+ authenticationMethod.name());
+                    }
                     randomString = UUID.randomUUID().toString();
                     int apiKeyLength = 18;
                     for (int i = 0; i < apiKeyLength; i++) {
@@ -71,10 +81,8 @@ public class ProjectServiceImpl implements ProjectService {
                         projectRepository.updateProjectToPrivateWithApiKey(projectId,authenticationMethod.name(),apiKey);
                         return "Privacy has changed successfully";
                     }else{
-                        return "Authentication not in the scope (token,apikey)";
+                        return "Authentication method not supported. Please use either 'TOKEN' or 'APIKEY'.";
                     }
-                }else{
-                    throw new IllegalArgumentException("Please insert AuthenticationMethod.");
                 }
             }
         }else{
@@ -443,15 +451,27 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId) {
         UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,String.valueOf(Role.OWNER));
+        List<UUID> allProjectId = projectRepository.getAllProjectIdByUserId(currentId());
+        List<UUID> memberId = projectRepository.getMemberId(projectId);
+        if(!allProjectId.contains(projectId)){
+            throw new NotFoundExceptionClass("This project has not been found in your repository.");
+        }
+        if(!memberId.contains(userId)){
+          throw new NotFoundExceptionClass("This user is not in the project.");
+        }
+        String checkRole = projectRepository.getSubRole(userId,projectId);
         if(currentId().equals(ownerId)){
             if(roleUser.name().equals(String.valueOf(SubRole.EDITOR)) || roleUser.name().equals(String.valueOf(SubRole.VIEWER))){
+                if(checkRole.equalsIgnoreCase(roleUser.name())){
+                    throw new IllegalArgumentException("This user is already " + roleUser.name());
+                }
                 projectRepository.modifyUserRole(userId,roleUser.name(),projectId);
-                return "Change User Role Successfully.";
+                return "Changed user role successfully.";
             }else{
                 throw new IllegalArgumentException("SubRole aren't in the scope of (EDITOR,VIEWER)");
             }
         }
-        throw new IllegalArgumentException("Only Owner project can Edit.");
+        throw new IllegalArgumentException("Warning: allow only owner project.");
     }
 
     @Override
@@ -729,26 +749,32 @@ public class ProjectServiceImpl implements ProjectService {
     public String updateProject(UUID projectId,String newProjectName) {
         List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
         UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,String.valueOf(Role.OWNER));
+        List<String> allProjectOfOwnerProject = projectRepository.getAllProjectName(ownerId);
+        List<String> responseAllProjectName = projectRepository.getAllProjectName(currentId());
 
-        if(ownerId != currentId()){
+        if(!String.valueOf(ownerId).equalsIgnoreCase(String.valueOf(currentId()))){
             String userRole = projectRepository.getUserRolesInGroup(currentId(),projectId);
+            String subRole = projectRepository.getSubRole(currentId(),projectId);
             if(userRole == null) {
                 throw new IllegalArgumentException("This project is doesn't exist in your storage.");
-            }else if(userRole.equalsIgnoreCase(String.valueOf(SubRole.EDITOR))){
+            }else if(subRole.equalsIgnoreCase(String.valueOf(SubRole.EDITOR))){
                 for (UUID id : getAllProject) {
                     if(id.equals(projectId)){
-                        List<String> responseAllProjectName = projectRepository.getAllProjectName(currentId());
-                        for (String s : responseAllProjectName) {
-                            if (s.equalsIgnoreCase(newProjectName)) {
-                                throw new IllegalArgumentException("The project name must be unique.");
+                            if(!allProjectOfOwnerProject.contains(newProjectName)){
+                                if (responseAllProjectName.contains(newProjectName)) {
+                                    throw new IllegalArgumentException("The project name must be unique.");
+                                }
+                                projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
+                                return  "The "+ newProjectName + " has been successfully updated.";
                             }
-                        }
-                        projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
-                        return  "The "+ newProjectName + " has been successfully updated.";
+                        throw new IllegalArgumentException("The project name must be unique.");
                     }
                 }
-                throw new IllegalArgumentException("You can only view.");
             }
+            throw new IllegalArgumentException("You can only view.");
+        }
+        if (responseAllProjectName.contains(newProjectName)) {
+            throw new IllegalArgumentException("The project name must be unique.");
         }
         projectRepository.updateProjectName(newProjectName,projectId,LocalDateTime.now());
         return  "The "+ newProjectName + " has been successfully updated.";
@@ -921,6 +947,19 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public String getApiKey(UUID projectId) {
+        String apiKey = projectRepository.getApikey(projectId);
+        List<UUID> projectIds = projectRepository.getAllProjectIds(currentId());
+        if(!projectIds.contains(projectId)){
+            throw new NotFoundExceptionClass("This project has not been found in ur storage.");
+        }
+        if(apiKey == null){
+            throw new NotFoundExceptionClass("This project is not private.");
+        }
+        return apiKey;
+    }
+
+    @Override
     public String addUserToProject(UUID userId, UUID projectId){
         List<UUID> allProject = projectRepository.getAllProjectIdByCurrentId(currentId());
         for (UUID id: allProject) {
@@ -939,7 +978,7 @@ public class ProjectServiceImpl implements ProjectService {
                                     if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
                                         throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
                                     } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
-                                        throw new IllegalArgumentException("Existing Membership: You are Already a Member of the Project");
+                                        throw new IllegalArgumentException("Existing Membership: This user are Already a Member of the Project");
                                     }
                                 }
                             }
@@ -982,7 +1021,7 @@ public class ProjectServiceImpl implements ProjectService {
                 throw new NotFoundExceptionClass("This account has not been registered yet.");
             }
         }
-        throw new IllegalArgumentException("You are not own of this project.");
+        throw new IllegalArgumentException("You are not owner of this project.");
 
     }
 
@@ -990,6 +1029,20 @@ public class ProjectServiceImpl implements ProjectService {
     public String updateApiKey(String projectName,String newApiKey) {
         UUID currentId = projectRepository.getCurrentId(getUsernameOfCurrentUser());
         Boolean isPublic = projectRepository.checkPublic(currentId,projectName);
+
+        UUID projectId = projectRepository.getProjectIdByProjectNameAndUser(projectName,currentId);
+        if(projectId == null){
+            throw new NotFoundExceptionClass("This project have not been found in your repository.");
+        }
+        UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,"OWNER");
+        List<UUID> member = projectRepository.getMemberId(projectId);
+
+        if (member.contains(currentId)){
+            if(!String.valueOf(ownerId).equalsIgnoreCase(String.valueOf(currentId))){
+                throw new IllegalArgumentException("Illegal to change apikey.");
+            }
+        }
+
         String authenticationMethod = projectRepository.authenticationMethod(currentId,projectName);
         if(!isPublic){
             if(authenticationMethod.equalsIgnoreCase(String.valueOf(AuthenticationMethod.APIKEY))){
@@ -1004,26 +1057,24 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public String deleteProject(String projectName) {
 
-        List<UUID> projectId = projectRepository.getProjectIdByNameofProject(projectName);
-        List<UUID> userOwner = new ArrayList<>();
-        for (UUID id :projectId) {
-            List<UUID> ownerProjectId = projectRepository.getOwnerId(id, String.valueOf(Role.OWNER));
-            userOwner.addAll(ownerProjectId);
+        UUID projectId = projectRepository.getProjectIdByProjectNameAndUser(projectName,currentId());
+        if(projectId==null){
+            throw new NotFoundExceptionClass("This project have not been found in your storage.");
         }
-
-        List<String> allProject = projectRepository.getAllProject();
-        for (String s : allProject) {
-            if (s.equalsIgnoreCase(projectName)) {
-                for (UUID owner: userOwner) {
-                    if (owner.equals(currentId())) {
-                        projectRepository.deleteProject(projectName);
-                        return "Project Delete Successfully";
-                    }
-                }
-                throw new IllegalArgumentException("You're not the owner of projects");
+        List<UUID> getAllProject = projectRepository.getAllProjectIds(currentId());
+        UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,"OWNER");
+        List<UUID> memberId = projectRepository.getMemberId(projectId);
+        if(!String.valueOf(ownerId).equalsIgnoreCase(String.valueOf(currentId()))){
+            if(!memberId.contains(currentId())){
+                throw new IllegalArgumentException("You are not member of this project.");
             }
+            throw new IllegalArgumentException("Illegal to delete project.");
         }
-        throw new IllegalArgumentException(projectName+" Does not Exists");
+        if(!getAllProject.contains(projectId)){
+            throw new NotFoundExceptionClass("This project have not been found in your storage.");
+        }
+        projectRepository.deleteProject(projectName);
+        return "Project Delete Successfully";
     }
 
     public List<ResponseProject> getAllProjectOfUser() {
