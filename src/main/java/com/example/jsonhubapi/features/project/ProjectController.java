@@ -181,12 +181,23 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
     //Remove user from project
+//    @DeleteMapping("/remove-member/{projectId}")
+//    @Operation(summary = "remove member from project")
+//    public ResponseEntity<ResponseMessages<String>> removeMember(@PathVariable UUID projectId,
+//                                                                 @RequestParam UUID userId){
+//        ResponseMessages<String> responses = new ResponseMessages<>();
+//        responses.setPayload(projectService.removeMember(projectId,userId));
+//        responses.setDate(LocalDateTime.now());
+//        responses.setStatus(true);
+//        return ResponseEntity.ok().body(responses);
+//    }
+
     @DeleteMapping("/remove-member/{projectId}")
     @Operation(summary = "remove member from project")
     public ResponseEntity<ResponseMessages<String>> removeMember(@PathVariable UUID projectId,
-                                                                 @RequestParam UUID userId){
+                                                                 @RequestParam String username){
         ResponseMessages<String> responses = new ResponseMessages<>();
-        responses.setPayload(projectService.removeMember(projectId,userId));
+        responses.setPayload(projectService.removeMember(projectId,username));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);

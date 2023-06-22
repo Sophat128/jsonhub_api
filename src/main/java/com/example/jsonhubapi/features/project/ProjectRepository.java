@@ -22,13 +22,13 @@ public interface ProjectRepository {
             returning *
             """)
     @Results(id = "projectMapping", value = {
-            @Result(column = "project_id" , property = "projectId"),
-            @Result(column = "project_name" , property = "projectName"),
-            @Result(column = "is_public" , property = "isPublic"),
-            @Result(column = "created_date" , property = "createdDate"),
-            @Result(column = "updated_date" , property = "updatedDate"),
-            @Result(column = "authentication_method" , property = "authenticationMethod"),
-            @Result(column = "api_key" , property = "apiKey"),
+            @Result(column = "project_id", property = "projectId"),
+            @Result(column = "project_name", property = "projectName"),
+            @Result(column = "is_public", property = "isPublic"),
+            @Result(column = "created_date", property = "createdDate"),
+            @Result(column = "updated_date", property = "updatedDate"),
+            @Result(column = "authentication_method", property = "authenticationMethod"),
+            @Result(column = "api_key", property = "apiKey"),
     })
     ResponseProjectCreated addProjectName(UUID projectId, String projectName, Boolean isPublic, LocalDateTime createdDate, LocalDateTime updatedDate);
 
@@ -36,7 +36,7 @@ public interface ProjectRepository {
             insert into project_user (user_id, project_id, group_role, sub_role,accepted_date)
             VALUES (#{userId},#{projectId},'USER','VIEWER',#{acceptedDate})
             """)
-    void addUserToProject(UUID userId, UUID projectId,LocalDateTime acceptedDate);
+    void addUserToProject(UUID userId, UUID projectId, LocalDateTime acceptedDate);
 
     @Select("""
             select group_role from project_user where user_id = #{currentId} AND project_id = #{findProjectId}
@@ -63,24 +63,24 @@ public interface ProjectRepository {
             """)
     void deleteProject(String projectName);
 
-        @Select("""
-                select project_name,api_key,created_date,is_public,updated_date from project where project_id = #{projectId}
-                """)
-        @Results(
-                id = "myProject", value = {
-                @Result(column = "project_name", property = "projectName"),
-                @Result(column = "created_date", property = "createdDate"),
-                @Result(column = "is_public", property = "isPublic"),
-                @Result(column = "updated_date", property = "updatedDate"),
-                @Result(column = "api_key", property = "apiKey")
-        }
-        )
-        List<ResponseProject> getAllProjectOfUser(UUID projectId) ;
+    @Select("""
+            select project_name,api_key,created_date,is_public,updated_date from project where project_id = #{projectId}
+            """)
+    @Results(
+            id = "myProject", value = {
+            @Result(column = "project_name", property = "projectName"),
+            @Result(column = "created_date", property = "createdDate"),
+            @Result(column = "is_public", property = "isPublic"),
+            @Result(column = "updated_date", property = "updatedDate"),
+            @Result(column = "api_key", property = "apiKey")
+    }
+    )
+    List<ResponseProject> getAllProjectOfUser(UUID projectId);
 
     @Select("""
             select user_id from project_user where project_id = #{projectId} AND group_role = #{groupRole}
             """)
-    List<UUID> getOwnerId(UUID projectId,String groupRole);
+    List<UUID> getOwnerId(UUID projectId, String groupRole);
 
     @Select("""
             select project_name from project
@@ -93,13 +93,13 @@ public interface ProjectRepository {
     List<UUID> getAllProjectId();
 
     @Select("""
-    SELECT project.project_id
-    FROM project
-    JOIN project_user ON project.project_id = project_user.project_id
-    WHERE project.project_name = #{projectName}
-    AND project_user.user_id = #{currentId}
-    AND project_user.group_role = #{owner}
-    """)
+            SELECT project.project_id
+            FROM project
+            JOIN project_user ON project.project_id = project_user.project_id
+            WHERE project.project_name = #{projectName}
+            AND project_user.user_id = #{currentId}
+            AND project_user.group_role = #{owner}
+            """)
     UUID getProjectIdViaProjectName(@Param("projectName") String projectName, @Param("currentId") UUID currentId, @Param("owner") String owner);
 
 
@@ -159,22 +159,25 @@ public interface ProjectRepository {
             returning *
             """)
     @ResultMap("projectMapping")
-    ResponseProjectCreated addProjectNameWithToken(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod,LocalDateTime createdDate, LocalDateTime updatedDate);
+    ResponseProjectCreated addProjectNameWithToken(UUID projectId, String projectName, Boolean isPublic, String authenticationMethod, LocalDateTime createdDate, LocalDateTime updatedDate);
+
     @Select("""
             insert into project(project_id,project_name,is_public,authentication_method,api_key,created_date, updated_date) values (#{projectId},#{projectName}, #{isPublic},#{authenticationMethod},#{apiKey},#{createdDate},#{updatedDate})
             returning *
             """)
     @ResultMap("projectMapping")
-    ResponseProjectCreated addProjectNameWithApiKey(UUID projectId,String projectName, Boolean isPublic, String authenticationMethod, String apiKey,LocalDateTime createdDate, LocalDateTime updatedDate);
+    ResponseProjectCreated addProjectNameWithApiKey(UUID projectId, String projectName, Boolean isPublic, String authenticationMethod, String apiKey, LocalDateTime createdDate, LocalDateTime updatedDate);
 
     @Select("""
             update project set api_key = null, is_public = true, authentication_method = null where project_id = #{projectId}
             """)
     void updateProject(UUID projectId);
+
     @Select("""
             update project set api_key = null, is_public = false, authentication_method = #{authenticationMethod} where project_id = #{projectId}
             """)
     void updateProjectToPrivateWithToken(UUID projectId, String authenticationMethod);
+
     @Select("""
             update project set api_key = #{apiKey}, is_public = false, authentication_method = #{authenticationMethod} where project_id = #{projectId}
             """)
@@ -238,10 +241,10 @@ public interface ProjectRepository {
             WHERE app_user.user_id = #{id} AND project_user.project_id = #{projectId};
             """)
     @Results(id = "userMap", value = {
-            @Result(property = "username",column = "username"),
-            @Result(property = "imagePath",column = "profile_image"),
-            @Result(property = "groupRole",column = "group_role"),
-            @Result(property = "subRole",column = "sub_role"),
+            @Result(property = "username", column = "username"),
+            @Result(property = "imagePath", column = "profile_image"),
+            @Result(property = "groupRole", column = "group_role"),
+            @Result(property = "subRole", column = "sub_role"),
     })
     List<ResponseUser> getDataUser(UUID id, UUID projectId);
 
@@ -249,10 +252,10 @@ public interface ProjectRepository {
             Select project_name,is_public,created_date,updated_date from project where project_id = #{uuid}
             """)
     @Results(id = "projectMap", value = {
-            @Result(property = "projectName",column = "project_name"),
-            @Result(property = "isPublic",column = "is_public"),
-            @Result(property = "createdDate",column = "created_date"),
-            @Result(property = "updatedDate",column = "updated_date"),
+            @Result(property = "projectName", column = "project_name"),
+            @Result(property = "isPublic", column = "is_public"),
+            @Result(property = "createdDate", column = "created_date"),
+            @Result(property = "updatedDate", column = "updated_date"),
     })
     List<ProjectInfo> getProjectInfo(UUID uuid);
 
@@ -260,10 +263,10 @@ public interface ProjectRepository {
             Select project_name,is_public,created_date,updated_date from project where project_id = #{projectId}
             """)
     @Results(id = "mapperProject", value = {
-            @Result(property = "projectName",column = "project_name"),
-            @Result(property = "isPublic",column = "is_public"),
-            @Result(property = "createdDate",column = "created_date"),
-            @Result(property = "updatedDate",column = "updated_date"),
+            @Result(property = "projectName", column = "project_name"),
+            @Result(property = "isPublic", column = "is_public"),
+            @Result(property = "createdDate", column = "created_date"),
+            @Result(property = "updatedDate", column = "updated_date"),
     })
     ProjectInfo getSpecificProjectInfo(UUID projectId);
 
@@ -295,6 +298,7 @@ public interface ProjectRepository {
               AND project.project_name = #{projectName};
             """)
     Boolean checkPublic(UUID currentId, String projectName);
+
     @Select("""
             SELECT project.authentication_method
             FROM project
@@ -303,12 +307,13 @@ public interface ProjectRepository {
               AND project.project_name = #{projectName};
             """)
     String authenticationMethod(UUID currentId, String projectName);
+
     @Select("""
-        SELECT project_id
-        FROM project_user
-        WHERE group_role = 'OWNER'
-          AND project_id IN (SELECT project_id FROM project WHERE is_public = #{b})
-        ORDER BY project_id ASC""")
+            SELECT project_id
+            FROM project_user
+            WHERE group_role = 'OWNER'
+              AND project_id IN (SELECT project_id FROM project WHERE is_public = #{b})
+            ORDER BY project_id ASC""")
     List<UUID> getAllInfoProjectUserView(boolean b);
 
     @Select("""
@@ -322,11 +327,11 @@ public interface ProjectRepository {
     List<UUID> getCountUrlOfEachController(UUID uuid);
 
     @Select("""
-        SELECT project.project_name \s
-        FROM project \s
-        INNER JOIN project_user ON project.project_id = project_user.project_id \s
-        WHERE project_user.user_id = #{currentId} AND project_user.group_role = #{owner}
-        """)
+            SELECT project.project_name \s
+            FROM project \s
+            INNER JOIN project_user ON project.project_id = project_user.project_id \s
+            WHERE project_user.user_id = #{currentId} AND project_user.group_role = #{owner}
+            """)
     List<String> getProjectName(UUID currentId, String owner);
 
     @Select("""
@@ -338,9 +343,9 @@ public interface ProjectRepository {
             Select method, path, mock_identify from endpoint where controller_id = #{id}
             """)
     @Results(id = "endpointMap", value = {
-            @Result(property = "httpMethod",column = "method"),
-            @Result(property = "route",column = "path"),
-            @Result(property = "mockIdentify",column = "mock_identify"),
+            @Result(property = "httpMethod", column = "method"),
+            @Result(property = "route", column = "path"),
+            @Result(property = "mockIdentify", column = "mock_identify"),
     })
     List<EndpointResponse> getRequestURL(UUID id);
 
@@ -368,18 +373,18 @@ public interface ProjectRepository {
             insert into project_user (user_id, project_id, group_role, sub_role,accepted_date)
             VALUES (#{userId},#{projectId},'USER',#{subRole},#{acceptedDate})
             """)
-    void addUserToProjectManually(UUID userId, UUID projectId, String subRole,LocalDateTime acceptedDate);
+    void addUserToProjectManually(UUID userId, UUID projectId, String subRole, LocalDateTime acceptedDate);
 
     @Select("""
-        SELECT p.api_key, p.project_id
-        FROM project p
-        INNER JOIN project_user pu ON pu.project_id = p.project_id
-        WHERE p.project_id = #{projectId}
-        AND pu.user_id = #{currentId}
-        """)
+            SELECT p.api_key, p.project_id
+            FROM project p
+            INNER JOIN project_user pu ON pu.project_id = p.project_id
+            WHERE p.project_id = #{projectId}
+            AND pu.user_id = #{currentId}
+            """)
     @Results(id = "apiKeyMap", value = {
-            @Result(property = "apiKey",column = "api_key"),
-            @Result(property = "projectId",column = "project_id"),
+            @Result(property = "apiKey", column = "api_key"),
+            @Result(property = "projectId", column = "project_id"),
     })
     ResponseProjectCreation getSpecific(@Param("projectId") UUID projectId, @Param("currentId") UUID currentId);
 
@@ -398,12 +403,18 @@ public interface ProjectRepository {
             """)
     Boolean getPrivacy(UUID projectId);
 
+//        @Select("""
+//            DELETE FROM project_user
+//            WHERE project_id = #{projectId}
+//              AND user_id = #{userId};
+//            """)
+//    void removeUser(UUID projectId, UUID userId);
     @Select("""
             DELETE FROM project_user
-            WHERE project_id = #{projectId}
-              AND user_id = #{userId};
-            """)
-    void removeUser(UUID projectId, UUID userId);
+                                      WHERE project_id = #{projectId}
+                                        AND user_id IN (SELECT user_id FROM app_user WHERE username = #{username});
+                """)
+    void removeUser(UUID projectId, String username);
 
     @Select("""
             Select user_id from project_user where project_id = #{projectId}
@@ -422,7 +433,6 @@ public interface ProjectRepository {
                   AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
                 ORDER BY project_id ASC;
             """)
-
     List<UUID> getAllProjectIdForInfoForUser(UUID userId);
 
     @Select("""

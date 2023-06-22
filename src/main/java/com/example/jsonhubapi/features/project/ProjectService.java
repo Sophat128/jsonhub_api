@@ -37,7 +37,9 @@ public interface ProjectService {
     List<ResponseInfo> sortFavoriteProjectByName();
     List<ResponseInfo> sortFavoriteProjectByDate();
     ResponseProjectCreation getSpecificApikey(UUID projectId);
-    String removeMember(UUID projectId, UUID userId);
+//    String removeMember(UUID projectId, UUID userId);
+    String removeMember(UUID projectId, String username);
+
     List<ResponseInfo> getPublicOfOtherUser(String username);
     Integer getPrivateProjectSize(String username);
     String getMemberRoleInProject(UUID projectId);
