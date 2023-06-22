@@ -771,17 +771,22 @@ public class ProjectServiceImpl implements ProjectService {
                 if(groupRole == null){
                     throw new NotFoundExceptionClass("This user have not been found in project.");
                 } else if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
+                    List<UUID> getAllUserInProject = projectRepository.getUserId(projectId);
+                    if (!getAllUserInProject.contains(userId)) {
+                        throw new NotFoundExceptionClass("This user not in the project.");
+                    }
                     if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
                         throw new IllegalArgumentException("You cannot remove yourself.");
                     }
                     projectRepository.removeUser(projectId,userId);
                     return "Member removed successfully.";
                 }else{
-                    throw new IllegalArgumentException("You are not owner of project.");
+                    projectRepository.removeUser(projectId,userId);
+                    return "You have removed yourself successfully.";
                 }
             }
         }
-        throw new IllegalArgumentException("This project have not been found.");
+        throw new IllegalArgumentException("This project have not been found in your repository.");
     }
 
     @Override

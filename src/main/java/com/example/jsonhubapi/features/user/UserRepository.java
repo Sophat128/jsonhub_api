@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -152,4 +151,9 @@ public interface UserRepository {
                 ORDER BY project_id ASC;
             """)
     List<UUID> getPrivateProjectIdByIdForGroup(UUID userId);
+
+    @Select("""
+            Select username from app_user where user_id = #{userId}
+            """)
+    String getUsername(UUID userId);
 }
