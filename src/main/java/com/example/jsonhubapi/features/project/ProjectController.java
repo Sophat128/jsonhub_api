@@ -3,13 +3,9 @@ package com.example.jsonhubapi.features.project;
 import com.example.jsonhubapi.email.EmailService;
 import com.example.jsonhubapi.model.response.ResponseMessages;
 import com.example.jsonhubapi.model.response.ResponseProject;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.mail.MessagingException;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -196,12 +192,23 @@ public class ProjectController {
         return ResponseEntity.ok().body(responses);
     }
     //Remove user from project
+//    @DeleteMapping("/remove-member/{projectId}")
+//    @Operation(summary = "remove member from project")
+//    public ResponseEntity<ResponseMessages<String>> removeMember(@PathVariable UUID projectId,
+//                                                                 @RequestParam UUID userId){
+//        ResponseMessages<String> responses = new ResponseMessages<>();
+//        responses.setPayload(projectService.removeMember(projectId,userId));
+//        responses.setDate(LocalDateTime.now());
+//        responses.setStatus(true);
+//        return ResponseEntity.ok().body(responses);
+//    }
+
     @DeleteMapping("/remove-member/{projectId}")
     @Operation(summary = "remove member from project")
     public ResponseEntity<ResponseMessages<String>> removeMember(@PathVariable UUID projectId,
-                                                                 @RequestParam UUID userId){
+                                                                 @RequestParam String username){
         ResponseMessages<String> responses = new ResponseMessages<>();
-        responses.setPayload(projectService.removeMember(projectId,userId));
+        responses.setPayload(projectService.removeMember(projectId,username));
         responses.setDate(LocalDateTime.now());
         responses.setStatus(true);
         return ResponseEntity.ok().body(responses);

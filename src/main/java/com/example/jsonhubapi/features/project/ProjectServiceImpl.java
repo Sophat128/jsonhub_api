@@ -8,6 +8,7 @@ import com.example.jsonhubapi.features.controller.ControllerRepository;
 import com.example.jsonhubapi.model.response.ResponseProject;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -763,30 +764,58 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public String removeMember(UUID projectId, UUID userId) {
+//    public String removeMember(UUID projectId, UUID userId) {
+//        List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
+//        for (UUID pId : getAllProject) {
+//            if (String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
+//                String groupRole = projectRepository.getGroupRole(currentId(),projectId);
+//                if(groupRole == null){
+//                    throw new NotFoundExceptionClass("This user have not been found in project.");
+//                } else if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
+//                    List<UUID> getAllUserInProject = projectRepository.getUserId(projectId);
+//                    if (!getAllUserInProject.contains(userId)) {
+//                        throw new NotFoundExceptionClass("This user not in the project.");
+//                    }
+//                    if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
+//                        throw new IllegalArgumentException("You cannot remove yourself.");
+//                    }
+//                    projectRepository.removeUser(projectId,userId);
+//                    return "Member removed successfully.";
+//                }else{
+//                    projectRepository.removeUser(projectId,userId);
+//                    return "You have removed yourself successfully.";
+//                }
+//            }
+//        }
+//        throw new IllegalArgumentException("This project have not been found in your repository.");
+//    }
+    public String removeMember(UUID projectId, String username) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String currentName = authentication.getName();
         List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
         for (UUID pId : getAllProject) {
-            if (String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
-                String groupRole = projectRepository.getGroupRole(currentId(),projectId);
-                if(groupRole == null){
+            if (String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))) {
+                String groupRole = projectRepository.getGroupRole(currentId(), projectId);
+                if (groupRole == null) {
                     throw new NotFoundExceptionClass("This user have not been found in project.");
-                } else if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
-                    List<UUID> getAllUserInProject = projectRepository.getUserId(projectId);
-                    if (!getAllUserInProject.contains(userId)) {
+                } else if (groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
+//                    List<UUID> getAllUserInProject = projectRepository.getUserId(projectId);
+                    List<String> getAllUsernameInProject = projectRepository.getAllUsernameByProjectId(projectId);
+                    if (!getAllUsernameInProject.contains(username)) {
                         throw new NotFoundExceptionClass("This user not in the project.");
                     }
-                    if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
+                    if (currentName.equalsIgnoreCase(username)) {
                         throw new IllegalArgumentException("You cannot remove yourself.");
                     }
-                    projectRepository.removeUser(projectId,userId);
+                    projectRepository.removeUser(projectId, username);
                     return "Member removed successfully.";
-                }else{
-                    projectRepository.removeUser(projectId,userId);
+                } else {
+                    projectRepository.removeUser(projectId,username);
                     return "You have removed yourself successfully.";
                 }
             }
         }
-        throw new IllegalArgumentException("This project have not been found in your repository.");
+        throw new IllegalArgumentException("This project have not been found.");
     }
 
     @Override
