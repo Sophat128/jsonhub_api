@@ -248,6 +248,10 @@ public class UserServiceImpl implements UserService {
         return response;
     }
 
+    @Override
+    public String getUsername(UUID userId) {
+        return userRepository.getUsername(userId);
+    }
 
 
     UUID currentId()  {

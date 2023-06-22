@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 //@CrossOrigin(origins = "*", allowedHeaders = "*")
 @CrossOrigin(origins = "http://localhost:3000")
@@ -54,6 +55,17 @@ public class UserController {
         currentUserInfo.setDate(LocalDateTime.now());
         currentUserInfo.setStatus(true);
         currentUserInfo.setPayload(userService.getUserInformation(username));
+        return ResponseEntity.ok().body(currentUserInfo);
+    }
+
+    //Get username by user_id
+    @GetMapping("/username/{userId}")
+    @Operation(summary = "get username")
+    public ResponseEntity<ResponseMessages<String>> getUserName(@PathVariable UUID userId){
+        ResponseMessages<String> currentUserInfo = new ResponseMessages<>();
+        currentUserInfo.setDate(LocalDateTime.now());
+        currentUserInfo.setStatus(true);
+        currentUserInfo.setPayload(userService.getUsername(userId));
         return ResponseEntity.ok().body(currentUserInfo);
     }
 

@@ -119,6 +119,7 @@ public interface ProjectRepository {
             """)
     List<UUID> getUserId(UUID id);
 
+
     @Select("""
             SELECT project_name from project where project_id = #{num}
             """)
@@ -466,4 +467,16 @@ public interface ProjectRepository {
             Select project_name from project where project_id = #{projectId}
             """)
     String getProjectNameByProjectId(UUID projectId);
+
+    @Select("""
+             SELECT au.username
+             FROM app_user au
+             WHERE au.user_id IN (
+                 SELECT user_id
+                 FROM project_user
+                 WHERE project_id = #{projectId}
+             );
+             
+            """)
+    List<String> getAllUsernameByProjectId(UUID projectId);
 }
