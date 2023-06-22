@@ -189,7 +189,7 @@ public interface ProjectRepository {
     List<UUID> getMemberId(UUID projectId);
 
     @Select("""
-            Select project_id from project_user where user_id = #{currentId} AND group_role = 'OWNER'
+            Select project_id from project_user where user_id = #{currentId}
             """)
     List<UUID> getProjectIdById(UUID currentId);
 
@@ -453,4 +453,17 @@ public interface ProjectRepository {
             Select sub_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
             """)
     String getSubRole(UUID currentId, UUID projectId);
+
+    @Select("""
+            SELECT project.project_name
+            FROM project
+            INNER JOIN project_user ON project.project_id = project_user.project_id
+            WHERE project.project_id =  #{currentId}   
+            """)
+    List<String> getAllProjectName(UUID currentId);
+
+    @Select("""
+            Select project_name from project where project_id = #{projectId}
+            """)
+    String getProjectNameByProjectId(UUID projectId);
 }

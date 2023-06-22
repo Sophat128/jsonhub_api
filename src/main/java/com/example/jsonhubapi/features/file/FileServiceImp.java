@@ -29,28 +29,24 @@ public class FileServiceImp implements FileService {
     public String uploadProfileImage(MultipartFile file) throws IOException {
 
         String uploadPath = fileStorageProperties.getUploadPath();
-
-        // Create the target directory if it doesn't exist
         Path directoryPath = Paths.get(uploadPath).toAbsolutePath().normalize();
         File directory = directoryPath.toFile();
         if (!directory.exists()) {
             directory.mkdirs();
         }
-
-        // Save the file to the upload directory
         String fileName = file.getOriginalFilename();
-        File dest = new File(directoryPath.toFile(), fileName);
+        String strWithoutSpaces = fileName.replaceAll("\\s+", "");
+        String fileRandom = UUID.randomUUID()+strWithoutSpaces;
+        File dest = new File(directoryPath.toFile(), fileRandom);
         file.transferTo(dest);
-        fileRepository.insertProfile(fileName,currentId());
-        return fileName;
+        fileRepository.insertProfile(fileRandom,currentId());
+        return fileRandom;
     }
 
     // Get file image
     public ByteArrayResource getFileByFileName(String fileName) throws IOException {
         String uploadPath = fileStorageProperties.getUploadPath();
-
         Path path = Paths.get(uploadPath + fileName);
-        // get and response as images
         Resource file = new ByteArrayResource(Files.readAllBytes(path));
         return (ByteArrayResource) file;
     }
@@ -68,10 +64,12 @@ public class FileServiceImp implements FileService {
 
         // Save the file to the upload directory
         String fileName = file.getOriginalFilename();
-        File dest = new File(directoryPath.toFile(), fileName);
+        String strWithoutSpaces = fileName.replaceAll("\\s+", "");
+        String fileRandom = UUID.randomUUID()+strWithoutSpaces;
+        File dest = new File(directoryPath.toFile(), fileRandom);
         file.transferTo(dest);
-        fileRepository.insertCover(fileName,currentId());
-        return fileName;
+        fileRepository.insertCover(fileRandom,currentId());
+        return fileRandom;
     }
 
     @Override

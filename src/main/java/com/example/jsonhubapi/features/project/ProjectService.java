@@ -43,4 +43,5 @@ public interface ProjectService {
     List<ResponseInfo> getPublicOfOtherUser(String username);
     Integer getPrivateProjectSize(String username);
     String getMemberRoleInProject(UUID projectId);
+    String getProjectNameByProjectId(UUID projectId);
 }
