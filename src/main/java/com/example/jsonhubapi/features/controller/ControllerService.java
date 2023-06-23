@@ -14,8 +14,6 @@ public interface ControllerService {
 
     String deleteController(UUID controllerId);
 
-    List<String> endpointController(String controllerName, UUID projectId);
-
     List<ResponseInfoController> getAll(String projectName);
 
     AllInfoController informationController(UUID projectId) throws JsonProcessingException;

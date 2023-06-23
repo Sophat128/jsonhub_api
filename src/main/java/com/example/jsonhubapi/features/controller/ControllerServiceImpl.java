@@ -31,7 +31,6 @@ public class ControllerServiceImpl implements ControllerService{
     public String insertController(Controller myController, UUID projectId) {
 
         List<UUID> allProjectId = controllerRepository.getAllProjectOfCurrentId(currentId());
-
         String strWithoutSpaces = myController.getControllerName().replaceAll("\\s+", "");
         String projectName = controllerRepository.getProjectName(projectId);
         String username = controllerRepository.getUsername(getUsernameOfCurrentUser());
@@ -47,7 +46,7 @@ public class ControllerServiceImpl implements ControllerService{
                         throw new IllegalArgumentException(strWithoutSpaces+" is already exists");
                     }
                 }
-                if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.EDITOR))) ) {
+                if(groupRole.equals(String.valueOf(Role.OWNER)) || subRole.equals(String.valueOf(SubRole.EDITOR)) ) {
                     myController.setControllerName(strWithoutSpaces);
                     controllerRepository.insertController(myController,baseRoute, currentId(), projectId);
                     return "Controller "+strWithoutSpaces+ " create successfully.";
@@ -61,6 +60,7 @@ public class ControllerServiceImpl implements ControllerService{
             }
         }
         throw new IllegalArgumentException("This project has not been found.");
+
     }
 
     @Override
@@ -68,22 +68,31 @@ public class ControllerServiceImpl implements ControllerService{
         LocalDateTime updateDate = LocalDateTime.now();
         UUID projectId = controllerRepository.getProjectIdByController(controllerId);
         UUID ownerId = controllerRepository.getOwnerId(projectId,String.valueOf(Role.OWNER));
-        if(ownerId == null){
-            throw new NotFoundExceptionClass(controllerName+" Doesn't exits");
-        }else if(ownerId.equals(currentId())){
+        List<String> allControllerName = controllerRepository.getAllControllerName(projectId);
+
+        if(projectId == null){
+            throw new IllegalArgumentException("This project have not been found in your storage.");
+        }
+        if(String.valueOf(ownerId).equalsIgnoreCase(String.valueOf(currentId()))){
+            if(allControllerName.contains(controllerName)){
+                throw new IllegalArgumentException("This controller name must be unique.");
+            }
             controllerRepository.updateController(controllerName,controllerId,updateDate);
-            return "Successfully";
+            return "Controller name updated successfully.";
         }else{
-            String roles = controllerRepository.getRole(currentId(),projectId);
-            if(roles==null){
-                throw new NotFoundExceptionClass("You're not member in this Groups");
-            }else if (roles.equals(String.valueOf(SubRole.VIEWER))){
+            String roles = controllerRepository.getSubRole(currentId(),projectId);
+            if(roles == null){
+                throw new IllegalArgumentException("Illegal to change the controller name.");
+            }
+            if(roles.equalsIgnoreCase(String.valueOf(SubRole.EDITOR))){
+                if(allControllerName.contains(controllerName)){
+                    throw new IllegalArgumentException("This controller name must be unique.");
+                }
                 controllerRepository.updateController(controllerName,controllerId,updateDate);
-                return "Successfully";
-            }else{
-                throw new IllegalArgumentException("You can only View");
+                return "Controller name updated successfully.";
             }
         }
+        throw new IllegalArgumentException("You can only view.");
     }
     @Override
     public String deleteController(UUID controllerId) {
@@ -93,28 +102,11 @@ public class ControllerServiceImpl implements ControllerService{
 
         if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.EDITOR)))){
             controllerRepository.deleteController(controllerId,currentId());
-            return "Successfully";
+            return "Controller had been deleted successfully.";
         }else if((groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.VIEWER)))){
             throw new IllegalArgumentException("You can only View.");
         }
         throw new IllegalArgumentException("You're not the owner.");
-    }
-
-    @Override
-    public List<String> endpointController(String controllerName, UUID projectId) {
-        UUID controllerId = controllerRepository.getControllerId(controllerName,projectId,currentId());
-        List<String> getControllerName = controllerRepository.getControllerName(projectId);
-        List<String> responses = new ArrayList<>();
-        for (String name: getControllerName) {
-            if(controllerName.equals(name)){
-                List<UUID> url = controllerRepository.getEndpointURL(controllerId);
-                for (UUID s: url) {
-                    responses.add("http://localhost:8080/api/mock/"+s);
-                    return responses;
-                }
-            }
-        }
-        return null;
     }
         public List<ResponseInfoController> getAll(String projectName) {
             List<ResponseInfoController> responseInfoControllers = new ArrayList<>();
@@ -144,53 +136,67 @@ public class ControllerServiceImpl implements ControllerService{
 
         List<String> controllerName = controllerRepository.getControllerNameByProjectId(projectId, currentId());
         List<UUID> controllerId = controllerRepository.getControllerIdByProjectId(projectId, currentId());
+        List<UUID> getMember = controllerRepository.getAllMember(projectId);
 
-        for (int i = 0; i < controllerName.size(); i++) {
-            ControllerInfo controllerInfo = new ControllerInfo();
-            controllerInfo.setControllerName(controllerName.get(i));
+        if(getMember.contains(currentId())){
+            for (int i = 0; i < controllerName.size(); i++) {
+                ControllerInfo controllerInfo = new ControllerInfo();
+                controllerInfo.setControllerName(controllerName.get(i));
 
-            List<EndpointResponse> listInfoEndpoint = controllerRepository.getListInfoEndpoint(controllerId.get(i));
+                List<EndpointResponse> listInfoEndpoint = controllerRepository.getListInfoEndpoint(controllerId.get(i));
 
-            for (EndpointResponse endpointResponse : listInfoEndpoint) {
-                ObjectMapper objectMapper = new ObjectMapper();
-                objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-                JsonNode jsonNode = objectMapper.readTree(endpointResponse.getResponseBody().toString());
-                Object responseBody = extractFields(jsonNode);
+                for (EndpointResponse endpointResponse : listInfoEndpoint) {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                    JsonNode jsonNode = objectMapper.readTree(endpointResponse.getResponseBody().toString());
+                    Object responseBody = extractFields(jsonNode);
 
-                ObjectMapper objectMapper1 = new ObjectMapper();
-                objectMapper1.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-                JsonNode jsonNode1 = objectMapper1.readTree(endpointResponse.getHeader().toString());
-                Object header = extractFields(jsonNode1);
+                    ObjectMapper objectMapper1 = new ObjectMapper();
+                    objectMapper1.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                    JsonNode jsonNode1 = objectMapper1.readTree(endpointResponse.getHeader().toString());
+                    Object header = extractFields(jsonNode1);
 
-                ObjectMapper objectMapper2 = new ObjectMapper();
-                objectMapper2.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-                JsonNode jsonNode2 = objectMapper.readTree(endpointResponse.getRequestBody().toString());
-                Object requestBody = extractFields(jsonNode2);
+                    ObjectMapper objectMapper2 = new ObjectMapper();
+                    objectMapper2.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
+                    JsonNode jsonNode2 = objectMapper.readTree(endpointResponse.getRequestBody().toString());
+                    Object requestBody = extractFields(jsonNode2);
 
-                endpointResponse.setResponseBody(responseBody);
-                endpointResponse.setHeader(header);
-                endpointResponse.setRequestBody(requestBody);
+                    endpointResponse.setResponseBody(responseBody);
+                    endpointResponse.setHeader(header);
+                    endpointResponse.setRequestBody(requestBody);
+                }
+
+                controllerInfo.setEndpointResponse(listInfoEndpoint);
+                listControllerInfo.add(controllerInfo);
             }
-
-            controllerInfo.setEndpointResponse(listInfoEndpoint);
-            listControllerInfo.add(controllerInfo);
+            infoController.setProjectId(String.valueOf(projectId));
+            infoController.setControllerInfo(listControllerInfo);
+            return infoController;
         }
-
-        infoController.setProjectId(String.valueOf(projectId));
-        infoController.setControllerInfo(listControllerInfo);
-        return infoController;
+        throw new IllegalArgumentException("You are not member of this project.");
     }
     @Override
     public UUID controllerId(String controllerName, UUID projectId) {
-        return controllerRepository.getControllerID(controllerName,projectId);
+        List<UUID> getAllMember = controllerRepository.getAllMember(projectId);
+        if(getAllMember.contains(currentId())){
+            UUID controllerId = controllerRepository.getControllerID(controllerName,projectId);
+            if(controllerId == null){
+                throw new NotFoundExceptionClass("This controller have not been found in this project.");
+            }
+            return controllerId;
+        }
+        throw new IllegalArgumentException("You have not been found in this project.");
     }
     @Override
     public List<ResponseListAndInfoEndpoint> listEndpointController(String controllerName, UUID projectId) throws JsonProcessingException {
         String strWithoutSpaces = controllerName.replaceAll("\\s+", "");
+
         List<String> nameAllController = controllerRepository.getAllControllerName(projectId);
-        List<UUID> allProjectId = controllerRepository.getAllProjectOfCurrentUser(currentId());
-        for (UUID pId: allProjectId) {
-            if(String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
+        UUID ownerId = controllerRepository.getOwnerId(projectId,String.valueOf(Role.OWNER));
+        List<UUID> getAllMember = controllerRepository.getAllMember(projectId);
+        List<UUID> allProjectId = controllerRepository.getAllProjectOfCurrentUser(ownerId);
+        if(allProjectId.contains(projectId)){
+            if(getAllMember.contains(currentId())){
                 for (String name : nameAllController) {
                     if(name.equalsIgnoreCase(strWithoutSpaces)){
                         List<ResponseListAndInfoEndpoint> infoListEndpoint;
@@ -198,7 +204,6 @@ public class ControllerServiceImpl implements ControllerService{
                         infoListEndpoint = controllerRepository.getListEndpoint(controllerId);
                         ObjectMapper objectMapper = new ObjectMapper();
                         objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, false);
-
                         for (ResponseListAndInfoEndpoint endpoint : infoListEndpoint) {
                             String headerJson = endpoint.getHeader().toString();
                             String requestBodyJson = endpoint.getRequestBody().toString();
@@ -222,8 +227,9 @@ public class ControllerServiceImpl implements ControllerService{
                         return infoListEndpoint;
                     }
                 }
-                throw new IllegalArgumentException("This controller has not been found.");
+                throw new IllegalArgumentException("This controller have not been found in the project.");
             }
+            throw new IllegalArgumentException("You have not been found as member in this project.");
         }
         throw new IllegalArgumentException("This project has not been found.");
     }
