@@ -156,4 +156,9 @@ public interface UserRepository {
             Select username from app_user where user_id = #{userId}
             """)
     String getUsername(UUID userId);
+
+    @Select("""
+            Select username from app_user
+            """)
+    List<String> getAllUsername();
 }

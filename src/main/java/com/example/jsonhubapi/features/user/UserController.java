@@ -111,6 +111,17 @@ public class UserController {
         return ResponseEntity.ok().body(response);
     }
 
+    //Get UserId by username
+    @GetMapping("/user-id/{username}")
+    @Operation(summary = "get userid by username")
+    public ResponseEntity<ResponseMessages<UUID>> userId(@PathVariable String username){
+        ResponseMessages<UUID> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(userService.getUserId(username));
+        return ResponseEntity.ok().body(responses);
+    }
+
     //Get all username
 //    @GetMapping("/list-username")
 //    @Operation(summary = "get-all-username")
