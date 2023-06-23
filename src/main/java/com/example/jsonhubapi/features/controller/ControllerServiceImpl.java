@@ -90,6 +90,7 @@ public class ControllerServiceImpl implements ControllerService{
         UUID projectId = controllerRepository.getProjectId(controllerId);
         String groupRole = controllerRepository.getRole(currentId(),projectId);
         String subRole = controllerRepository.getSubRole(currentId(),projectId);
+
         if(groupRole.equals(String.valueOf(Role.OWNER)) || (groupRole.equals(String.valueOf(Role.USER)) && subRole.equals(String.valueOf(SubRole.EDITOR)))){
             controllerRepository.deleteController(controllerId,currentId());
             return "Successfully";

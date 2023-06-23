@@ -459,7 +459,7 @@ public interface ProjectRepository {
             SELECT project.project_name
             FROM project
             INNER JOIN project_user ON project.project_id = project_user.project_id
-            WHERE project.project_id =  #{currentId}   
+            WHERE project_user.user_id =  #{currentId}
             """)
     List<String> getAllProjectName(UUID currentId);
 
@@ -479,4 +479,36 @@ public interface ProjectRepository {
              
             """)
     List<String> getAllUsernameByProjectId(UUID projectId);
+
+    @Select("""
+            Select api_key from project where project_id = #{projectId}
+            """)
+    String getApikey(UUID projectId);
+
+    @Select("""
+            SELECT p.project_id
+            FROM project_user pu
+            INNER JOIN project p ON pu.project_id = p.project_id
+            WHERE pu.user_id = #{currentId};    
+            """)
+    List<UUID> getAllProjectIds(UUID currentId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getAllProjectIdByUserId(UUID currentId);
+
+    @Select("""
+            Select authentication_method from project where project_id = #{projectId}
+            """)
+    String getAuthenticationMethod(UUID projectId);
+
+    @Select("""
+        SELECT p.project_id
+        FROM project p
+        INNER JOIN project_user pu ON pu.project_id = p.project_id
+        WHERE p.project_name = #{projectName} AND pu.user_id = #{currentId}
+        """)
+
+    UUID getProjectIdByProjectNameAndUser(String projectName, UUID currentId);
 }
