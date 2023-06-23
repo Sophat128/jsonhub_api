@@ -961,35 +961,39 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public String addUserToProject(UUID userId, UUID projectId){
+
+        UUID ownerId = projectRepository.getOwnerIdOfProject(projectId,"OWNER");
         List<UUID> allProject = projectRepository.getAllProjectIdByCurrentId(currentId());
-        for (UUID id: allProject) {
-            if(String.valueOf(id).equalsIgnoreCase(String.valueOf(projectId))){
-                List<UUID> allUser = projectRepository.getAllUser();
-                for (UUID ids : allUser) {
-                    if(String.valueOf(ids).equalsIgnoreCase(String.valueOf(userId))){
-                        List<UUID> eachProjectId = projectRepository.getAllProjectId();
-                        for (UUID integer : eachProjectId) {
-                            if (String.valueOf(integer).equalsIgnoreCase(String.valueOf(projectId))) {
-                                String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
-                                if (userRoles == null) {
-                                    projectRepository.addUserToProject(userId, projectId,LocalDateTime.now());
-                                    return "You have successfully collaborated.";
-                                } else {
-                                    if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
-                                        throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
-                                    } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
-                                        throw new IllegalArgumentException("Existing Membership: This user are Already a Member of the Project");
+        List<UUID> getAllProjectOfOwner = projectRepository.getAllProjectIdByOwerID(ownerId);
+        if(getAllProjectOfOwner.contains(projectId)) {
+            if(allProject.contains(projectId)){
+                throw new IllegalArgumentException("You are already in project.");
+            }
+                    List<UUID> allUser = projectRepository.getAllUser();
+                    for (UUID ids : allUser) {
+                        if (String.valueOf(ids).equalsIgnoreCase(String.valueOf(userId))) {
+                            List<UUID> eachProjectId = projectRepository.getAllProjectId();
+                            for (UUID integer : eachProjectId) {
+                                if (String.valueOf(integer).equalsIgnoreCase(String.valueOf(projectId))) {
+                                    String userRoles = projectRepository.getUserRolesInGroup(userId, projectId);
+                                    if (userRoles == null) {
+                                        projectRepository.addUserToProject(userId, projectId, LocalDateTime.now());
+                                        return "You have successfully collaborated.";
+                                    } else {
+                                        if (userRoles.equalsIgnoreCase(String.valueOf(Role.OWNER))) {
+                                            throw new IllegalArgumentException("Ownership Already Established: You are the Project Owner");
+                                        } else if (userRoles.equalsIgnoreCase(String.valueOf(Role.USER))) {
+                                            throw new IllegalArgumentException("Existing Membership: This user are Already a Member of the Project");
+                                        }
                                     }
                                 }
                             }
+                            throw new NotFoundExceptionClass("This project has not been found.");
                         }
-                        throw new NotFoundExceptionClass("This project has not been found.");
                     }
-                }
-                throw new IllegalArgumentException("This account has not been registered yet.");
+                    throw new IllegalArgumentException("This account has not been registered yet.");
             }
-        }
-        throw new IllegalArgumentException("You are not owner of this project.");
+            throw new IllegalArgumentException("Project is not exist.");
 
     }
 

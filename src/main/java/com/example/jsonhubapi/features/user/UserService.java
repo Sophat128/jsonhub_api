@@ -22,4 +22,6 @@ public interface UserService{
     ResponseInfoProfile getUserInformation(String username);
 
     String getUsername(UUID userId);
+
+    UUID getUserId(String username);
 }

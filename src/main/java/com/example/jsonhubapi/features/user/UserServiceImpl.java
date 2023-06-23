@@ -253,6 +253,15 @@ public class UserServiceImpl implements UserService {
         return userRepository.getUsername(userId);
     }
 
+    @Override
+    public UUID getUserId(String username) {
+        List<String> getAllUsername = userRepository.getAllUsername();
+        if(!getAllUsername.contains(username)){
+            throw new NotFoundExceptionClass("This user have not been register yet.");
+        }
+        return userRepository.getUserIdByUsername(username);
+    }
+
 
     UUID currentId()  {
         return userRepository.getCurrentId(getUsernameOfCurrentUser());

@@ -101,16 +101,7 @@ public class MyController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Get Endpoint of Controller
-//    @GetMapping("/list-endpoint")
-//    @Operation(summary = "endpoint-Controller")
-//    public ResponseEntity<ResponseMessages<List<String>>> endpointController(@RequestParam String controllerName, @RequestParam UUID projectId){
-//        ResponseMessages<List<String>> responses = new ResponseMessages<>();
-//        responses.setDate(LocalDateTime.now());
-//        responses.setStatus(true);
-//        responses.setPayload(controllerService.endpointController(controllerName,projectId));
-//        return ResponseEntity.ok().body(responses);
-//    }
+
 
 
 }
