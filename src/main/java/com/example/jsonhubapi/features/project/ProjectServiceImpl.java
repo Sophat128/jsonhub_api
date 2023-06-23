@@ -366,9 +366,6 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getFavoriteProject() {
-
-
-
         List<UUID> projectID = projectRepository.getFavoriteProject(currentId());
         List<String> responseProjectName = new ArrayList<>();
         for (UUID item : projectID) {
@@ -408,14 +405,24 @@ public class ProjectServiceImpl implements ProjectService {
         List<ResponseUser> responseUserInfo = new ArrayList<>();
 
         //get info project
-        IntStream.range(0, projectId.size()).forEach(i -> {
+//        IntStream.range(0, projectId.size()).forEach(i -> {
+//            List<UUID> listUserIdOfProject = projectRepository.getListOwnerIdOfProject(projectId.get(i), String.valueOf(Role.OWNER));
+//            listUserId.addAll(listUserIdOfProject);
+//            List<ProjectInfo> projectInfo = projectRepository.getProjectInfo(projectId.get(i));
+//            projectInfos.addAll(projectInfo);
+//            List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
+//            responseUserInfo.addAll(userInfo);
+//        });
+
+        for (int i = 0; i < projectId.size(); i++) {
             List<UUID> listUserIdOfProject = projectRepository.getListOwnerIdOfProject(projectId.get(i), String.valueOf(Role.OWNER));
             listUserId.addAll(listUserIdOfProject);
             List<ProjectInfo> projectInfo = projectRepository.getProjectInfo(projectId.get(i));
             projectInfos.addAll(projectInfo);
             List<ResponseUser> userInfo = projectRepository.getDataUser(listUserId.get(i), projectId.get(i));
             responseUserInfo.addAll(userInfo);
-        });
+
+        }
 
 
         Map<UUID, MergedObject> setAll = new HashMap<>();
@@ -790,31 +797,6 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-//    public String removeMember(UUID projectId, UUID userId) {
-//        List<UUID> getAllProject = projectRepository.getProjectIdById(currentId());
-//        for (UUID pId : getAllProject) {
-//            if (String.valueOf(pId).equalsIgnoreCase(String.valueOf(projectId))){
-//                String groupRole = projectRepository.getGroupRole(currentId(),projectId);
-//                if(groupRole == null){
-//                    throw new NotFoundExceptionClass("This user have not been found in project.");
-//                } else if(groupRole.equalsIgnoreCase(String.valueOf(Role.OWNER))){
-//                    List<UUID> getAllUserInProject = projectRepository.getUserId(projectId);
-//                    if (!getAllUserInProject.contains(userId)) {
-//                        throw new NotFoundExceptionClass("This user not in the project.");
-//                    }
-//                    if(String.valueOf(userId).equalsIgnoreCase(String.valueOf(currentId()))){
-//                        throw new IllegalArgumentException("You cannot remove yourself.");
-//                    }
-//                    projectRepository.removeUser(projectId,userId);
-//                    return "Member removed successfully.";
-//                }else{
-//                    projectRepository.removeUser(projectId,userId);
-//                    return "You have removed yourself successfully.";
-//                }
-//            }
-//        }
-//        throw new IllegalArgumentException("This project have not been found in your repository.");
-//    }
     public String removeMember(UUID projectId, String username) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentName = authentication.getName();
