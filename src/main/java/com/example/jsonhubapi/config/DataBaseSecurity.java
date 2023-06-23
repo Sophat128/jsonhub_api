@@ -69,6 +69,7 @@ public class DataBaseSecurity{
                                 "/api/v1/auth/login",
                                 "/api/v1/username/**",
                                 "/api/v1/auth/register",
+                                "api/link/**",
                                 "/api/gmail/login",
                                 "/api/gmail/register",
                                 "/api/list-username",

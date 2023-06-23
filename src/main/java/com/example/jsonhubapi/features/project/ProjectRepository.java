@@ -390,7 +390,7 @@ public interface ProjectRepository {
     ResponseProjectCreation getSpecific(@Param("projectId") UUID projectId, @Param("currentId") UUID currentId);
 
     @Select("""
-            Select user_id from app_user
+            Select user_id from app_user where is_verify = true;
             """)
     List<UUID> getAllUser();
 
@@ -511,4 +511,9 @@ public interface ProjectRepository {
         """)
 
     UUID getProjectIdByProjectNameAndUser(String projectName, UUID currentId);
+
+    @Select("""
+            Select project_id from project_user where user_id = #{ownerId}
+            """)
+    List<UUID> getAllProjectIdByOwerID(UUID ownerId);
 }
