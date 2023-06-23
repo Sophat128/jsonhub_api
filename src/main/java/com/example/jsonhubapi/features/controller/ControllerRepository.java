@@ -65,16 +65,6 @@ public interface ControllerRepository{
     List<String> getAllProject(UUID projectId);
 
     @Select("""
-            Select controller_id from controller where controller_name = #{controllerName} AND user_id = #{currentId} AND project_id = #{projectId}
-            """)
-    UUID getControllerId(String controllerName,UUID projectId, UUID currentId);
-
-    @Select("""
-            select endpoint_url from endpoint where controller_id = #{controllerId}
-            """)
-    List<UUID> getEndpointURL(UUID controllerId);
-
-    @Select("""
             Select project_id from controller where controller_id = #{controllerId}
             """)
     UUID getProjectIdByController(UUID controllerId);
@@ -87,11 +77,6 @@ public interface ControllerRepository{
             Select sub_role from project_user where user_id = #{currentId} AND project_id = #{projectId}
             """)
     String getSubRole(UUID currentId, UUID projectId);
-
-    @Select("""
-            Select controller_name from controller where project_id = #{projectId}
-            """)
-    List<String> getControllerName(UUID projectId);
 
     @Select("""
             Select controller_id from controller where controller_name = #{s} AND project_id = #{projectId} AND user_id = #{currentId}
@@ -153,10 +138,6 @@ public interface ControllerRepository{
     UUID getControllerID(String controllerName, UUID projectId);
 
     @Select("""
-            Select controller_id from controller where project_id = #{projectId}
-            """)
-    List<UUID> getAllControllerId(UUID projectId);
-    @Select("""
             Select endpoint_id,method,response_body,request_body,header,path,mock_identify,created_date from endpoint
             where controller_id = #{controllerId}
             """)
@@ -192,4 +173,8 @@ public interface ControllerRepository{
             """)
     List<UUID> getAllProjectOfCurrentId(UUID currentId);
 
+    @Select("""
+            Select user_id from project_user where project_id = #{projectId}
+            """)
+    List<UUID> getAllMember(UUID projectId);
 }

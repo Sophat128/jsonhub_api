@@ -366,9 +366,6 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ResponseInfo> getFavoriteProject() {
-
-
-
         List<UUID> projectID = projectRepository.getFavoriteProject(currentId());
         List<String> responseProjectName = new ArrayList<>();
         for (UUID item : projectID) {

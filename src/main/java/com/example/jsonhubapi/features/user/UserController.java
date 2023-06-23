@@ -122,17 +122,6 @@ public class UserController {
         return ResponseEntity.ok().body(responses);
     }
 
-    //Get all username
-//    @GetMapping("/list-username")
-//    @Operation(summary = "get-all-username")
-//    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
-//        ResponseMessages<List<String>> response = new ResponseMessages<>();
-//        response.setPayload(userService.listUsername());
-//        response.setDate(LocalDateTime.now());
-//        response.setStatus(true);
-//        return ResponseEntity.ok().body(response);
-//    }
-
     private boolean isImageFile(MultipartFile file) {
         String contentType = file.getContentType();
         if (contentType != null) {
