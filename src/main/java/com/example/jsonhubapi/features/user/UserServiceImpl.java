@@ -1,6 +1,7 @@
 package com.example.jsonhubapi.features.user;
 
 import com.example.jsonhubapi.config.FileStorageProperties;
+import com.example.jsonhubapi.exception.NotFoundExceptionClass;
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
     private final FileStorageProperties fileStorageProperties;
     private final UserRepository userRepository;
+    ResponseInfoProfile response = new ResponseInfoProfile();
 
     public UserServiceImpl(FileStorageProperties fileStorageProperties, UserRepository userRepository) {
         this.fileStorageProperties = fileStorageProperties;
@@ -66,13 +68,18 @@ public class UserServiceImpl implements UserService {
         }
 
         if(fullName != null){
+
             if(profileImage != null){
                 String profileFile = profileImage.getOriginalFilename();
                 File dest = new File(directoryPath.toFile(), profileFile);
                 profileImage.transferTo(dest);
 
                 if(coverImage != null){
-                    userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
+                    String coverFile = coverImage.getOriginalFilename();
+                    File destCover = new File(directoryPath.toFile(), coverFile);
+                    coverImage.transferTo(destCover);
+
+                    userRepository.updateUserInfo(fullName,profileFile,coverFile,updated_at,getUsernameOfCurrentUser());
                     return "Update Successfully";
                 }else{
                     userRepository.updateFullNameAndProfileImage(fullName,profileFile,updated_at,getUsernameOfCurrentUser());
@@ -117,8 +124,8 @@ public class UserServiceImpl implements UserService {
                 }
             }
         }
-        userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
-        return "Update Successfully";
+//        userRepository.updateUserInfo(fullName,profileImage,coverImage,updated_at,getUsernameOfCurrentUser());
+        return "";
     }
     @Override
     public String updateUsername(String username) {
@@ -135,34 +142,81 @@ public class UserServiceImpl implements UserService {
 
     public Integer getPersonalProjects() {
         List<UUID> projectIds = userRepository.getProjectIdById(currentId());
-
-        List<UUID> userId = new ArrayList<>();
-        List<UUID> id = new ArrayList<>();
-
+        List<UUID> response = new ArrayList<>();
         for (UUID projectId : projectIds) {
             List<UUID> projectUserIds = userRepository.getListUserId(projectId);
-            userId.addAll(projectUserIds);
-            if(userId.size() == 1) {
-                id = userRepository.getPersonProjects();
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
             }
         }
-        return id.size();
+        return response.size();
+    }
+
+    public Integer getPersonalProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getProjectIdById(userId);
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
+            }
+        }
+        return response.size();
+    }
+
+    public Integer getPersonalPrivateProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getPrivateProjectIdById(userId);
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() <= 1) {
+                response.addAll(projectUserIds);
+            }
+        }
+        return response.size();
     }
 
     public Integer getGroupProjects() {
-
-        List<UUID> projectIds = userRepository.getProjectIdById(currentId());
-        List<UUID> userId = new ArrayList<>();
-        List<UUID> id = new ArrayList<>();
-
+        List<UUID> projectIds = userRepository.getProjectIdByIdForGroup(currentId());
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
         for (UUID projectId : projectIds) {
-            List<UUID> projectUserIds = userRepository.getListUserId(projectId);
-            userId.addAll(projectUserIds);
-            if (userId.size() >= 2) {
-                id = userRepository.getGroupProjects();
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
             }
         }
-        return id.size();
+        return response.size();
+    }
+
+    public Integer getGroupProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getProjectIdByIdForGroup(userId);
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
+            }
+        }
+        return response.size();
+    }
+
+    public Integer getGroupPrivateProjectsByUser(String username) {
+        UUID userId = userRepository.getUserIdByUsername(username);
+        List<UUID> projectIds = userRepository.getPrivateProjectIdByIdForGroup(userId);
+        List<UUID> projectUserIds;
+        List<UUID> response = new ArrayList<>();
+        for (UUID projectId : projectIds) {
+            projectUserIds = userRepository.getListUserId(projectId);
+            if (projectUserIds.size() >= 2) {
+                response.add(projectId);
+            }
+        }
+        return response.size();
     }
 
 
@@ -170,6 +224,45 @@ public class UserServiceImpl implements UserService {
     public List<String> listUsername() {
         return userRepository.getListUsername();
     }
+    @Override
+    public ResponseInfoProfile getUserInformation(String username) {
+
+        UUID isExist = userRepository.isUsernameExist(username);
+
+        if(isExist == null){
+            throw new NotFoundExceptionClass("User have not been found.");
+        }
+        InfoProfile infoProfile;
+        infoProfile = userRepository.getUserInfo(username);
+        LocalDateTime now = infoProfile.getCreatedAt();
+        YearMonth yearMonth = YearMonth.from(now);
+
+        response.setUserEmail(infoProfile.getUserEmail());
+        response.setUserName(infoProfile.getUserName());
+        response.setFullName(infoProfile.getFullName());
+        response.setProfileImages(infoProfile.getProfileImages());
+        response.setCoverImages(infoProfile.getCoverImages());
+        response.setCreated_at(yearMonth);
+        response.setPersonalProject(getPersonalProjectsByUser(username)-getPersonalPrivateProjectsByUser(username));
+        response.setGroupProject(getGroupProjectsByUser(username)-getGroupPrivateProjectsByUser(username));
+        return response;
+    }
+
+    @Override
+    public String getUsername(UUID userId) {
+        return userRepository.getUsername(userId);
+    }
+
+    @Override
+    public UUID getUserId(String username) {
+        List<String> getAllUsername = userRepository.getAllUsername();
+        if(!getAllUsername.contains(username)){
+            throw new NotFoundExceptionClass("This user have not been register yet.");
+        }
+        return userRepository.getUserIdByUsername(username);
+    }
+
+
     UUID currentId()  {
         return userRepository.getCurrentId(getUsernameOfCurrentUser());
     }

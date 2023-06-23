@@ -1,7 +1,10 @@
 package com.example.jsonhubapi.features.predefindendpoint.sportPredefined.repository;
 
-import com.example.jsonhubapi.features.predefindendpoint.sportPredefined.model.JsonModel;
-import org.apache.ibatis.annotations.*;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Select;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,22 +13,33 @@ import java.util.List;
 @Mapper
 public interface PlayerRepository {
     @Select("""
-            select * from player
+            select jsonb_array_elements(predefined_data)
+            from predefined_endpoint
+            where predefined_name = 'Sport';
             """)
-    @Results(
-            id = "jsonMapping", value = {
-            @Result(column = "id", property = "id"),
-            @Result(column = "players", property = "data"),
-    })
-    List<JsonModel> getAllPlayers();
+
+    List<Object> getAllPlayers();
 
 
     @Select("""
-            select players from playerbyid
-            where data_id = #{id}
+            SELECT jsonb_build_object('id', obj ->> 'id',
+                                      'born', (obj::jsonb -> 'born'),
+                                      'name', (obj ->> 'name'),
+                                      'team', (obj ->> 'team'),
+                                      'shirt', (obj ->> 'shirt'),
+                                      'height', (obj ->> 'height'),
+                'position', (obj ->> 'position'),
+                                      'username', (obj ->> 'username')
+                       
+                                      ) AS predefined_data
+            FROM predefined_endpoint,
+                 jsonb_array_elements(predefined_data) AS obj
+            WHERE obj ->> 'id' = #{id}::text and predefined_name = 'Sport'
+            LIMIT 1;
             """)
-    @Result(column = "players", property = "data")
-    JsonModel getById(Integer id);
+//    @Result(column = "players", property = "data")
+    @Result(column = "predefined_data", property = "data")
+    Object getPlayerById(@Param("id") Integer id);
 
 
     @Select("""
@@ -33,6 +47,5 @@ public interface PlayerRepository {
             values(CAST(#{data} AS JSON))
             returning players
             """)
-    @ResultMap("jsonMapping")
     JsonModel insertPlayer(JsonModel jsonModel);
 }

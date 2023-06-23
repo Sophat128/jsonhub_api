@@ -10,41 +10,37 @@ import java.util.UUID;
 @Service
 public interface ProjectService {
 
-    String addUserToProject(UUID userId, UUID projectId) throws MessagingException;
-
+    String addUserToManuallyProject(String gmail, UUID projectId, ProjectController.RoleUser roleUser) throws MessagingException;
+    String addUserToProject(UUID userId, UUID projectId);
     String updateApiKey(String projectName, String newApiKey);
-
     String deleteProject(String projectName);
-
     List<ResponseProject> getAllProjectOfUser();
-
-    List<UUID> getProjectIdViaProName(String projectName);
-
-    String getUserEmail(UUID userId);
-
     List<String> publicProjects();
-
     List<String> privateProjects();
-
     String changePrivacy(UUID projectId, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
-
     List<ResponseInfo> getPersonalProjects();
     List<ResponseInfo> getGroupProjects();
     String isFavorite(UUID projectId);
-
     List<ResponseProjectAndControllerInfo> getAllController();
-
     ResponseDetailProject listMember(UUID projectId);
-
     List<ResponseInfo> getInfoProject(String projectName);
-
     List<ResponseInfo> getFavoriteProject();
-
     String modifyUserRole(UUID userId, ProjectController.RoleUser roleUser, UUID projectId);
-
     List<ResponseInfo> getAllInfoProject();
-
-    String addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
-
+    ResponseProjectCreated addProjectName(String projectName, Boolean isPublic, ProjectController.AuthenticationMethod authenticationMethod);
     List<ResponseInfo> getAllInfoPublicProject();
+    String updateProject(UUID projectId,String newProjectName);
+    List<ResponseInfo> sortMyProjectByName();
+    List<ResponseInfo> sortGroupProjectByName();
+    List<ResponseInfo> sortGroupProjectByDate();
+    List<ResponseInfo> sortMyProjectByDate();
+    List<ResponseInfo> sortFavoriteProjectByName();
+    List<ResponseInfo> sortFavoriteProjectByDate();
+    ResponseProjectCreation getSpecificApikey(UUID projectId);
+    String removeMember(UUID projectId, String username);
+    List<ResponseInfo> getPublicOfOtherUser(String username);
+    Integer getPrivateProjectSize(String username);
+    String getMemberRoleInProject(UUID projectId);
+    String getProjectNameByProjectId(UUID projectId);
+    String getApiKey(UUID projectId);
 }

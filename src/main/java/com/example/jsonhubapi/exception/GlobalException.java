@@ -39,7 +39,6 @@ public class GlobalException extends ResponseEntityExceptionHandler {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, exception.getMessage()
         );
-        problemDetail.setType(URI.create("localhost:8080/error/not-found"));
         problemDetail.setProperty("timestamp", LocalDateTime.now());
         return problemDetail;
     }

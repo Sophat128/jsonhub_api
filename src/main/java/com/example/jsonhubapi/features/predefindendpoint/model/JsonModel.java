@@ -1,4 +1,4 @@
-package com.example.jsonhubapi.features.predefindendpoint.productPredefined.model;
+package com.example.jsonhubapi.features.predefindendpoint.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

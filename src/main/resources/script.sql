@@ -3,7 +3,6 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Create the user_tb table
 DROP TABLE app_user CASCADE;
-
 CREATE TABLE IF NOT EXISTS app_user
 (
     user_id       uuid    DEFAULT uuid_generate_v4() PRIMARY KEY,
@@ -17,7 +16,6 @@ CREATE TABLE IF NOT EXISTS app_user
     updated_date  timestamp,
     is_verify     boolean DEFAULT false
 );
-
 -- Create the role table
 DROP TABLE IF EXISTS role CASCADE;
 CREATE TABLE IF NOT EXISTS role
@@ -34,9 +32,20 @@ VALUES ('ROLE_USER'),
 DROP TABLE IF EXISTS user_role CASCADE;
 CREATE TABLE IF NOT EXISTS user_role
 (
-    role_id uuid references role,
-    user_id uuid references app_user
+    role_id uuid references role on update cascade on delete cascade,
+    user_id uuid references app_user on update cascade on delete cascade
 );
+
+    WITH new_user AS (
+        INSERT INTO app_user (full_name, username, email, password, profile_image, cover_image, created_date, updated_date, is_verify)
+            VALUES ('ADMIN', 'admin', 'jsonhub.info@gmail.com', '$2a$12$BAUofQ7OCrpEb5hQaO9.gOQZFRYbtSROW97Muh.SflH2gbDfgtGBq', 'https://firebasestorage.googleapis.com/v0/b/jsonhub-52e30.appspot.com/o/logo_JSONHub.png?alt=media&token=6ee18b79-535b-457f-a173-a2bc04465cd4', 'https://firebasestorage.googleapis.com/v0/b/jsonhub-52e30.appspot.com/o/logo_JSONHub.png?alt=media&token=6ee18b79-535b-457f-a173-a2bc04465cd4', NOW(), NOW(), true)
+            RETURNING user_id
+    )
+INSERT INTO user_role (role_id, user_id)
+SELECT role_id, user_id
+FROM new_user
+         CROSS JOIN role
+WHERE role_name = 'ROLE_ADMIN';
 
 
 -- Create temp_otp
@@ -46,7 +55,7 @@ CREATE TABLE IF NOT EXISTS temp_otp
     temp_id      uuid default uuid_generate_v4() primary key,
     otp_code     varchar(15),
     expired_date timestamp,
-    user_id      uuid references app_user
+    user_id      uuid references app_user on delete cascade on update cascade
 );
 
 --Create the pre-defined table
@@ -72,25 +81,24 @@ CREATE TABLE IF NOT EXISTS project
     updated_date          timestamp
 );
 
-
 -- Create the controller table
 DROP TABLE IF EXISTS controller CASCADE;
-CREATE TABLE IF NOT EXISTS controller
-(
-    controller_id   uuid default uuid_generate_v4() primary key,
-    controller_name varchar(255) not null,
-    created_date    timestamp,
-    updated_date    timestamp,
-    base_route      varchar(255) not null,
-    project_id      uuid references project
+CREATE TABLE IF NOT EXISTS controller(
+        controller_id uuid default uuid_generate_v4() primary key,
+        controller_name varchar(255),
+        created_date timestamp,
+        updated_date timestamp,
+        base_route varchar(255) not null,
+        user_id uuid references app_user on delete cascade on update cascade ,
+        project_id uuid references project on delete cascade on update cascade
 );
 
 -- Create the favourite table
 DROP TABLE IF EXISTS favourite CASCADE;
 CREATE TABLE IF NOT EXISTS favourite
 (
-    user_id    uuid references app_user,
-    project_id uuid references project
+    user_id    uuid references app_user on delete cascade on update cascade,
+    project_id uuid references project on delete cascade on update cascade
 );
 
 -- Create the project_user table
@@ -111,9 +119,9 @@ CREATE TABLE IF NOT EXISTS endpoint
     endpoint_id   uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
     endpoint_url  uuid        NOT NULL,
     method        varchar(10) not null,
-    response_body jsonb       not null,
+    response_body jsonb,
     request_body  jsonb,
-    header        jsonb       not null,
+    header        jsonb,
     mock_identify varchar(255),
     path          varchar(255),
     created_date  timestamp,
@@ -121,8 +129,6 @@ CREATE TABLE IF NOT EXISTS endpoint
     controller_id uuid REFERENCES controller ON DELETE CASCADE ON UPDATE CASCADE,
     created_by    uuid REFERENCES app_user (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
-
-
 
 drop trigger if exists set_user_role_trigger on app_user CASCADE;
 drop trigger if exists set_user_role_trigger on role CASCADE;
@@ -145,6 +151,21 @@ BEGIN
     RETURN NEW;
 END
 $$ LANGUAGE plpgsql;
+
+
+DELETE FROM user_role
+WHERE user_id IN (
+    SELECT user_id
+    FROM user_role
+    GROUP BY user_id
+    HAVING COUNT(*) > 1
+)
+  AND role_id = (
+    SELECT role_id
+    FROM role
+    WHERE role_name = 'ROLE_USER'
+);
+
 
 
 -- Create the set_user_roles_trigger trigger for the app_user table
@@ -2987,10 +3008,5 @@ values ('Product',
         ',(SELECT user_id
         FROM user_role
         WHERE role_id = (SELECT role_id FROM public.role WHERE role_name = 'ROLE_ADMIN'))
-
-
-
-
-
 
        );

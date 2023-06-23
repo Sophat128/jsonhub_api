@@ -13,11 +13,12 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 //@CrossOrigin(origins = "*", allowedHeaders = "*")
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
@@ -29,7 +30,7 @@ public class UserController {
 
     //get-all-user
     @GetMapping("/all-user-info")
-    @Operation(summary = "get-all-user")
+    @Operation(summary = "getting all user information")
     public ResponseEntity<List<ResponseUserInfo>> userInfo (){
         List<ResponseUserInfo> info = userService.getInfo();
         return ResponseEntity.ok().body(info);
@@ -37,7 +38,7 @@ public class UserController {
 
     //current-user
     @GetMapping("/user-info")
-    @Operation(summary = "current-user-info")
+    @Operation(summary = "get current user information")
     public ResponseEntity<ResponseMessages<ResponseInfoProfile>> currentUserInfo(){
         ResponseMessages<ResponseInfoProfile> currentUserInfo = new ResponseMessages<>();
         currentUserInfo.setDate(LocalDateTime.now());
@@ -46,10 +47,32 @@ public class UserController {
         return ResponseEntity.ok().body(currentUserInfo);
     }
 
+    //info-user-by-username
+    @GetMapping("/user-detail/{username}")
+    @Operation(summary = "get user information")
+    public ResponseEntity<ResponseMessages<ResponseInfoProfile>> userInfoByUsername(@PathVariable String username){
+        ResponseMessages<ResponseInfoProfile> currentUserInfo = new ResponseMessages<>();
+        currentUserInfo.setDate(LocalDateTime.now());
+        currentUserInfo.setStatus(true);
+        currentUserInfo.setPayload(userService.getUserInformation(username));
+        return ResponseEntity.ok().body(currentUserInfo);
+    }
+
+    //Get username by user_id
+    @GetMapping("/username/{userId}")
+    @Operation(summary = "get username")
+    public ResponseEntity<ResponseMessages<String>> getUserName(@PathVariable UUID userId){
+        ResponseMessages<String> currentUserInfo = new ResponseMessages<>();
+        currentUserInfo.setDate(LocalDateTime.now());
+        currentUserInfo.setStatus(true);
+        currentUserInfo.setPayload(userService.getUsername(userId));
+        return ResponseEntity.ok().body(currentUserInfo);
+    }
+
     //update info
     @PutMapping(value = "/info-update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    @Operation(summary = "update-info")
+    @Operation(summary = "update information of current user")
     public ResponseEntity<ResponseMessages<String>> updateInfo(
             @RequestParam(required = false) String fullName,
             @RequestParam(required = false) MultipartFile profileImage,
@@ -79,7 +102,7 @@ public class UserController {
 
     //update username
     @PutMapping("/username")
-    @Operation(summary = "update-username")
+    @Operation(summary = "change username")
     public ResponseEntity<ResponseMessages<String>> updateUsername(@RequestParam String username){
         ResponseMessages<String> response = new ResponseMessages<>();
         response.setPayload(userService.updateUsername(username));
@@ -88,15 +111,15 @@ public class UserController {
         return ResponseEntity.ok().body(response);
     }
 
-    //Get all username
-    @GetMapping("/list-username")
-    @Operation(summary = "get-all-username")
-    public ResponseEntity<ResponseMessages<List<String>>> listUsername(){
-        ResponseMessages<List<String>> response = new ResponseMessages<>();
-        response.setPayload(userService.listUsername());
-        response.setDate(LocalDateTime.now());
-        response.setStatus(true);
-        return ResponseEntity.ok().body(response);
+    //Get UserId by username
+    @GetMapping("/user-id/{username}")
+    @Operation(summary = "get userid by username")
+    public ResponseEntity<ResponseMessages<UUID>> userId(@PathVariable String username){
+        ResponseMessages<UUID> responses = new ResponseMessages<>();
+        responses.setDate(LocalDateTime.now());
+        responses.setStatus(true);
+        responses.setPayload(userService.getUserId(username));
+        return ResponseEntity.ok().body(responses);
     }
 
     private boolean isImageFile(MultipartFile file) {

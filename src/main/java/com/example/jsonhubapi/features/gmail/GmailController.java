@@ -34,7 +34,7 @@ public class GmailController {
 
     //register with gmail
     @PostMapping("/gmail/register")
-    @Operation(summary = "register")
+    @Operation(summary = "google account register")
     public ResponseEntity<ResponseMessages<MyUserDTO>> register(@Valid @RequestBody UserRequestGmail userRequestGmail){
 
         ResponseMessages<MyUserDTO> responseMessagesObjects = new ResponseMessages<>();
@@ -45,13 +45,8 @@ public class GmailController {
     }
 
     @PostMapping("/gmail/login")
-    @Operation(summary = "login")
+    @Operation(summary = "google account login")
     public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationGmailRequest authenticationGmailRequest) throws Exception {
-//        try {
-//            authenticate(authenticationGmailRequest.getEmail(), authenticationGmailRequest.getPassword());
-//        } catch (BadCredentialsException e) {
-//            throw new BadCredentialsException("Invalid email or password");
-//        }
 
         AuthenticationGmailResponse authenticationResponse = new AuthenticationGmailResponse();
         final UserDetails userDetails = gmailService
@@ -77,15 +72,5 @@ public class GmailController {
         responseMessagesObjects.setStatus(true);
         return ResponseEntity.ok().body(responseMessagesObjects);
     }
-
-//    private void authenticate(String username, String password) throws Exception {
-//        try {
-//            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-//        } catch (DisabledException e) {
-//            throw new Exception("USER_DISABLED", e);
-//        } catch (BadCredentialsException e) {
-//            throw new Exception("INVALID_CREDENTIALS", e);
-//        }
-//    }
 
 }

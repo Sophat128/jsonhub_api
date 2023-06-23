@@ -1,12 +1,20 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.service;
 
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.util.List;
 
 public interface ProductService {
-    List<Object> getAllGoods();
+    List<Object> getAllProducts();
 
-    JsonModel getGoodById(Long id);
+    JsonModel getProductById(Long id);
 
+    Object postProductPredefine(String requestBody) throws JsonProcessingException;
+
+    String deleteProductPredefine();
+
+    String updateProductPredefine();
+
+    Object updateProductPredefineById(String newData) throws JsonProcessingException;
 }

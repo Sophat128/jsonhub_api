@@ -1,19 +1,19 @@
 package com.example.jsonhubapi.features.predefindendpoint.productPredefined.controller;
 
 
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.JsonModel;
-import com.example.jsonhubapi.features.predefindendpoint.productPredefined.model.response.JsonModelResponse;
+import com.example.jsonhubapi.features.predefindendpoint.model.JsonModel;
+import com.example.jsonhubapi.features.predefindendpoint.model.response.JsonModelResponse;
+import com.example.jsonhubapi.model.response.ResponseMessages;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 /* So we map json in controller*/
@@ -25,14 +25,12 @@ public class ProductController {
     public final com.example.jsonhubapi.features.predefindendpoint.productPredefined.service.ProductService ProductService;
 
     // get all
-    @GetMapping("/products")
-    @Operation(summary = "getting Get Json Object")
+    @GetMapping("/get-all-products")
+    @Operation(summary = "getting all products")
     public ResponseEntity<?> getAllObject() {
 
         JsonModelResponse jsonModel = new JsonModelResponse();
-
-        List<Object> objects = ProductService.getAllGoods();
-
+        List<Object> objects = ProductService.getAllProducts();
         List<Map<String, Object>> responseList = new ArrayList<>();
 
         for (Object obj : objects) {
@@ -53,10 +51,11 @@ public class ProductController {
     }
 
     // get by id
-    @GetMapping("/products/{id}")
+    @GetMapping("/get-products-by-id/{id}")
+    @Operation(summary = "getting products by id")
     public ResponseEntity<?> getGoodById(@PathVariable Long id) {
         JsonModelResponse jsonModel = new JsonModelResponse();
-        JsonModel object = ProductService.getGoodById(id);
+        JsonModel object = ProductService.getProductById(id);
 
         if (object == null) {
             jsonModel.setError("Object not found.");
@@ -75,6 +74,66 @@ public class ProductController {
             jsonModel.setError("Internal server error.");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(jsonModel);
         }
+    }
+
+
+    // Predefine Post Method
+    @PostMapping("/insert/products")
+    @Operation(summary = "insert products")
+    public ResponseEntity<?> productsPOSTMethod (@RequestBody String requestBody) throws JsonProcessingException {
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(ProductService.postProductPredefine(requestBody));
+        responseMassagesString.setDate(LocalDateTime.now());
+        responseMassagesString.setStatus(true);
+        return ResponseEntity.ok().body(responseMassagesString);
+    }
+
+    // Predefine delete Method
+    @DeleteMapping("/delete-all-products")
+    @Operation(summary = "delete all predefine products")
+    public ResponseEntity<?> productDeleteMethod (){
+        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+        String response = ProductService.deleteProductPredefine();
+        responseMassagesString.setPayload(response);
+        responseMassagesString.setDate(LocalDateTime.now());
+        responseMassagesString.setStatus(true);
+        return ResponseEntity.ok().body(responseMassagesString);
+    }
+
+    // Predefine delete by id Method
+    @DeleteMapping("/delete-products-by-id/{id}")
+    @Operation(summary = "delete products by id")
+    public ResponseEntity<?> productDeleteMethodById (@PathVariable Integer id){
+        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+        String response = ProductService.deleteProductPredefine();
+        responseMassagesString.setPayload(response);
+        responseMassagesString.setDate(LocalDateTime.now());
+        responseMassagesString.setStatus(true);
+        return ResponseEntity.ok().body(responseMassagesString);
+    }
+
+    // Predefine Update Method
+    @PutMapping("/update-all-products")
+    @Operation(summary = "update all predefine products")
+    public ResponseEntity<?> productUpdateMethod (@RequestBody(required = false) String newData){
+        ResponseMessages<String> responseMassagesString = new ResponseMessages<>();
+        String response = ProductService.updateProductPredefine();
+        responseMassagesString.setPayload(response);
+        responseMassagesString.setDate(LocalDateTime.now());
+        responseMassagesString.setStatus(true);
+        return ResponseEntity.ok().body(responseMassagesString);
+    }
+
+    // Predefine Update by id Method
+    @PutMapping("/products/{id}")
+    @Operation(summary = "update products by id")
+    public ResponseEntity<?> productUpdateMethodById (@PathVariable Integer id,
+                                                      @RequestBody String newData) throws JsonProcessingException {
+        ResponseMessages<Object> responseMassagesString = new ResponseMessages<>();
+        responseMassagesString.setPayload(ProductService.updateProductPredefineById(newData));
+        responseMassagesString.setDate(LocalDateTime.now());
+        responseMassagesString.setStatus(true);
+        return ResponseEntity.ok().body(responseMassagesString);
     }
 
     private Map<String, Object> extractFields(JsonNode node) {

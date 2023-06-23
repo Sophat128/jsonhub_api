@@ -3,7 +3,6 @@ package com.example.jsonhubapi.features.user;
 import com.example.jsonhubapi.model.response.ResponseUserInfo;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -47,7 +46,7 @@ public interface UserRepository {
     @Select("""
             update app_user set full_name = #{fullName}, profile_image = #{profileImage}, cover_image = #{coverImage}, updated_date = #{updatedAt} where email = #{email}
             """)
-    void updateUserInfo(String fullName, MultipartFile profileImage, MultipartFile coverImage, LocalDateTime updatedAt, String email);
+    void updateUserInfo(String fullName, String profileImage, String coverImage, LocalDateTime updatedAt, String email);
 
     @Select("""
             update app_user set username = #{username} where email = #{email}
@@ -65,9 +64,9 @@ public interface UserRepository {
     void updateCode(int otp, UUID id, LocalDateTime updateDate);
 
     @Select("""
-            Select user_id from app_user where email = #{usernameOfCurrentUser}
+            Select user_id from app_user where email = #{email}
             """)
-    UUID getUserId(String email);
+    UUID getUserId(String usernameOfCurrentUser);
 
     @Select("""
             update app_user set profile_image = #{profileImages}, cover_image = #{coverImages}, updated_date = #{updatedAt} where email = #{usernameOfCurrentUser}
@@ -102,7 +101,7 @@ public interface UserRepository {
     List<String> getListUsername();
 
     @Select("""
-            Select project_id from project_user where user_id = #{currentId}
+            Select project_id from project_user where user_id = #{currentId} and group_role = 'OWNER'
             """)
     List<UUID> getProjectIdById(UUID currentId);
 
@@ -112,20 +111,54 @@ public interface UserRepository {
     List<UUID> getListUserId(UUID projectId);
 
     @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) = 1;
-            """)
-    List<UUID> getPersonProjects();
-
-    @Select("""
-            SELECT project_id FROM project_user\s
-            GROUP BY project_id\s
-            HAVING COUNT(DISTINCT user_id) >= 2;
-            """)
-    List<UUID> getGroupProjects();
-    @Select("""
             select user_id from app_user where email = #{usernameOfCurrentUser}
             """)
     UUID getCurrentId(String usernameOfCurrentUser);
+    @Select("""
+            Select project_id from project_user where user_id = #{currentId}
+            """)
+    List<UUID> getProjectIdByIdForGroup(UUID currentId);
+
+    @Select("""
+            SELECT full_name,username,email,profile_image,cover_image,created_date from app_user where username = #{username}
+            """)
+    @ResultMap("infoProfile")
+    InfoProfile getUserInfo(String username);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID getUserIdByUsername(String username);
+
+    @Select("""
+            Select user_id from app_user where username = #{username}
+            """)
+    UUID isUsernameExist(String username);
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE group_role = 'OWNER' AND user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectIdById(UUID userId);
+
+    @Select("""
+            SELECT project_id
+                FROM project
+                WHERE is_public = false
+                  AND project_id IN (SELECT project_id FROM project_user WHERE user_id = #{currentId})
+                ORDER BY project_id ASC;
+            """)
+    List<UUID> getPrivateProjectIdByIdForGroup(UUID userId);
+
+    @Select("""
+            Select username from app_user where user_id = #{userId}
+            """)
+    String getUsername(UUID userId);
+
+    @Select("""
+            Select username from app_user
+            """)
+    List<String> getAllUsername();
 }

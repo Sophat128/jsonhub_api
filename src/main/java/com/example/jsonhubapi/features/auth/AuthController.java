@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1/auth")
 @SecurityRequirement(name = "bearerAuth")
 @CrossOrigin
 public class AuthController {
@@ -42,7 +42,7 @@ public class AuthController {
 
     //Register
     @PostMapping("/register")
-    @Operation(summary = "register")
+    @Operation(summary = "auth-register")
     public ResponseEntity<ResponseMessages<MyUserDTO>> register(@Valid @RequestBody MyUserRequest myUserRequest) throws MessagingException {
         MyUserDTO myUserDTO = authService.insertUser(myUserRequest);
         //getVerifyCode
@@ -55,13 +55,13 @@ public class AuthController {
 
     //Code Verify
     @PostMapping("/verification")
-    @Operation(summary = "Verify-Code OTP")
+    @Operation(summary = "otp verification code")
     public ResponseEntity<ResponseMessages<String>> verifyOTP(@RequestParam String email,@RequestParam String otp) {
-        boolean isVerified = authService.checkVerify(email,otp);
+        boolean isVerified = authService.checkVerify(email.toLowerCase(),otp);
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
         if (isVerified) {
             responseMessagesObjects.setPayload("Verification Successfully");
-            authService.isVerified(email);
+            authService.isVerified(email.toLowerCase());
             responseMessagesObjects.setStatus(true);
         } else {
             responseMessagesObjects.setPayload("Verification failed");
@@ -73,10 +73,10 @@ public class AuthController {
 
     //resendCode
     @PostMapping("/resend-code")
-    @Operation(summary = "Resend-Code by Email")
+    @Operation(summary = "resend otp verification")
     public ResponseEntity<String> resendCode(@RequestParam String email) {
         try {
-            emailService.resendCode(email);
+            emailService.resendCode(email.toLowerCase());
             return ResponseEntity.ok("Verification code sent successfully!");
         } catch (MessagingException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send verification code.");
@@ -84,13 +84,13 @@ public class AuthController {
     }
 
     //Input Email(forgetPassword)
-    @Operation(summary = "Input Email for Navigator to Reset Password")
+    @Operation(summary = "input email for navigate to forget password")
     @PostMapping("/forget-password")
     public Boolean username(@RequestParam String email) throws MessagingException {
         List<String> myEmailRepo = authService.getEmailRepo();
         for(String s : myEmailRepo) {
             if (email.equalsIgnoreCase(s)) {
-                emailService.resendCode(email);
+                emailService.resetPassword(email.toLowerCase());
                 return true;
             }
         }
@@ -99,62 +99,72 @@ public class AuthController {
 
     //Changed password
     @PostMapping("/change-password")
-    @Operation(summary = "change-Password")
-    public ResponseEntity<ResponseMessages<String>> changePassword(@RequestParam String currentPassword,
-                                                                   @RequestParam String newPassword,
-                                                                   @RequestParam String email){
+    @Operation(summary = "change password")
+    public ResponseEntity<ResponseMessages<String>> changePassword(@RequestBody InfoChangePassword password){
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
+
         // Validate password
-        if (!isValidPassword(newPassword) || !isValidPassword(currentPassword)) {
+        if (!isValidPassword(password.getNewPassword()) || !isValidPassword(password.getCurrentPassword())) {
             responseMessagesObjects.setPayload("Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.");
             responseMessagesObjects.setDate(LocalDateTime.now());
             responseMessagesObjects.setStatus(false);
             return ResponseEntity.badRequest().body(responseMessagesObjects);
         }
 
-        responseMessagesObjects.setPayload(authService.changePassword(currentPassword, newPassword,email));
+        responseMessagesObjects.setPayload(authService.changePassword(password.getCurrentPassword(), password.getNewPassword(), password.getEmail().toLowerCase()));
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setStatus(true);
         return ResponseEntity.ok().body(responseMessagesObjects);
     }
 
     //Forget Password
-    @PostMapping("/reset-password/{email}")
-    @Operation(summary = "Reset-Password")
-    public ResponseEntity<ResponseMessages<String>> forgetPassword(@RequestParam String newPassword,
-                                                                   @PathVariable String email){
+    @PostMapping("/reset-password")
+    @Operation(summary = "reset new password")
+    public ResponseEntity<ResponseMessages<String>> forgetPassword(@RequestParam String otpCode,
+                                                                   @RequestBody InfoResetPassword resetPassword){
         ResponseMessages<String> responseMessagesObjects = new ResponseMessages<>();
-        // Validate password
-        if (!isValidPassword(newPassword)) {
-            responseMessagesObjects.setPayload("Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.");
-            responseMessagesObjects.setDate(LocalDateTime.now());
-            responseMessagesObjects.setStatus(false);
-            return ResponseEntity.badRequest().body(responseMessagesObjects);
-        }
+        boolean isVerified = authService.checkVerify(resetPassword.getEmail().toLowerCase(),otpCode);
 
-        responseMessagesObjects.setPayload(authService.forgetPassword(email, newPassword));
-        responseMessagesObjects.setDate(LocalDateTime.now());
-        responseMessagesObjects.setStatus(true);
-        return ResponseEntity.ok().body(responseMessagesObjects);
+        if (isVerified) {
+            // Validate password
+            if (!isValidPassword(resetPassword.getNewPassword())) {
+                responseMessagesObjects.setPayload("Password must contain at least one digit, one lowercase letter, one uppercase letter, and be at least 8 characters long.");
+                responseMessagesObjects.setDate(LocalDateTime.now());
+                responseMessagesObjects.setStatus(false);
+                return ResponseEntity.badRequest().body(responseMessagesObjects);
+            }
+
+            responseMessagesObjects.setPayload(authService.forgetPassword(resetPassword.getEmail().toLowerCase(), resetPassword.getNewPassword()));
+            responseMessagesObjects.setDate(LocalDateTime.now());
+            responseMessagesObjects.setStatus(true);
+            return ResponseEntity.ok().body(responseMessagesObjects);
+        }
+        throw new IllegalArgumentException("Verification failed");
     }
 
     //Login
     @PostMapping("/login")
-    @Operation(summary = "login")
-    public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest) throws Exception {
+    @Operation(summary = "auth login")
+    public ResponseEntity<?> createAuthenticationToken(@Valid @RequestBody AuthenticationRequest authenticationRequest){
 
         try {
-            authenticate(authenticationRequest.getEmail(), authenticationRequest.getPassword());
-        } catch (BadCredentialsException e) {
-            throw new BadCredentialsException("Invalid email or password");
+            authenticate(authenticationRequest.getEmail().toLowerCase(), authenticationRequest.getPassword());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid email or password");
         }
+
+        Boolean isVerified = authService.gotVerified(authenticationRequest.getEmail().toLowerCase());
+        if(!isVerified){
+            throw new IllegalArgumentException("This account has not been verified.");
+        }
+
         AuthenticationResponse authenticationResponse = new AuthenticationResponse();
         final UserDetails userDetails = authService
-                    .loadUserByUsername(authenticationRequest.getEmail());
+                    .loadUserByUsername(authenticationRequest.getEmail().toLowerCase());
         final String token = jwtTokenUtils.generateToken(userDetails);
 
-        String loginUsername = authenticationRequest.getEmail();
-        String equalsUsername = authService.getUserName(loginUsername);
+        String loginUsername = authenticationRequest.getEmail().toLowerCase();
+        String equalsUsername = authService.getUserName(loginUsername).toLowerCase();
 
         if (loginUsername.equals(equalsUsername)) {
             UUID userId = authService.getUserId(equalsUsername);
@@ -162,7 +172,7 @@ public class AuthController {
         }
 
         authenticationResponse.setToken(token);
-        authenticationResponse.setEmail(authenticationRequest.getEmail());
+        authenticationResponse.setEmail(authenticationRequest.getEmail().toLowerCase());
         ResponseMessages<Object> responseMessagesObjects = new ResponseMessages<>();
         responseMessagesObjects.setDate(LocalDateTime.now());
         responseMessagesObjects.setPayload(authenticationResponse);
@@ -172,7 +182,7 @@ public class AuthController {
 
     private void authenticate(String username, String password) throws Exception {
         try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username.toLowerCase(), password));
         } catch (DisabledException e) {
             throw new Exception("USER_DISABLED", e);
         } catch (BadCredentialsException e) {
